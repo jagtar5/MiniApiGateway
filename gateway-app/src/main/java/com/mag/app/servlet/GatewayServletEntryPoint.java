@@ -12,6 +12,7 @@ import com.mag.core.filter.impl.AuthFilter;
 import com.mag.core.filter.impl.ForwardFilter;
 import com.mag.core.filter.impl.RateLimitFilter;
 import com.mag.core.filter.impl.RequestIdFilter;
+import com.mag.core.http.HeaderPolicy;
 import com.mag.core.model.GatewayRequest;
 import com.mag.core.model.GatewayResponse;
 import com.mag.core.upstream.UpstreamClient;
@@ -149,13 +150,16 @@ public class GatewayServletEntryPoint {
             throws IOException {
         httpResponse.setStatus(response.getStatusCode());
         for (Map.Entry<String, String> header : response.getHeaders().entrySet()) {
-            httpResponse.setHeader(header.getKey(), header.getValue());
+            if (!HeaderPolicy.isHopByHop(header.getKey())) {
+                httpResponse.setHeader(header.getKey(), header.getValue());
+            }
         }
         if (requestId != null) {
             httpResponse.setHeader(HEADER_REQUEST_ID, requestId);
         }
         httpResponse.getWriter().write(response.getBody());
     }
+
 
     private RouteConfig findMatchingRoute(String path, String method) {
         for (RouteConfig route : configStore.getSnapshot().getRoutes()) {

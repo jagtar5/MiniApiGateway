@@ -2,6 +2,66 @@
 
 This log records only verified M3 AI-assisted activity. Each member should add and maintain their own entries. Do not copy M2 history into this file or claim human review, adoption, or verification without evidence.
 
+## Ahmad Nawaz (2023085)
+
+### M3-AN-01 - Phase 1 M-A pipeline, forwarding and CI preparation
+
+- **Date:** 2026-12-07
+- **Module / deliverables:** M-A proxy pipeline response/forwarding boundaries and Maven CI Java runtime.
+- **AI tool / model version:** AI assistant using Copilot SDK in VS Code. The exact underlying model and version are not exposed in this session.
+- **Purpose and activity:** Review the AN-owned M-A forwarding path, identify the cacheable response-framing defect recorded during M-C live verification, add focused red/green coverage, strip hop-by-hop headers at the upstream and servlet boundaries, and align the workflow runtime with Java 24.
+- **Merge failure correction:** PR #11's Java 24 Maven run failed because `RequestIdFilter` used `UUID` without `java.util.UUID` import. Restored the missing import and reran the local AN verification scope.
+- **Material generated and retained:** Changes in `ForwardFilter`, `SimpleHttpUpstreamClient`, `GatewayServletEntryPoint`, `ForwardFilterTest`, `GatewayIntegrationTest`, and `.github/workflows/maven-tests.yml`; this AI-log entry; AN Phase 1 rows in the M3 SE423 and SE431 documents.
+- **Human modifications / review:** No independent human edits or peer review are evidenced. The changes are uncommitted at the time of this entry. Ahmad Nawaz must review the diff and provide or obtain the planned peer reviewer/PR evidence.
+- **Verification performed:** The AN focused core `ForwardFilterTest` run passed 3/3. The app integration/HTTP contract run passed 8/8. The full Maven test phase passed 163 core tests and 20 app tests (183 total): 180 passed, 3 skipped, 0 failures and 0 errors. The workflow change itself has not been exercised by a genuine GitHub Actions run.
+- **Post-merge failure verification:** PR #11 failed at gateway-core compilation because `RequestIdFilter` referenced `UUID` without import. After restoring `java.util.UUID`, the focused request-ID/forwarding run passed 6/6 and the current worktree full Maven suite passed 72 tests: 69 passed, 3 skipped, 0 failures and 0 errors. A genuine GitHub Actions rerun is still required.
+- **Commands / versions:** OpenJDK 21.0.13.1. `mvn -B -ntp -pl gateway-core -Dtest=ForwardFilterTest -Dnet.bytebuddy.experimental=true test`; `mvn -B -ntp -pl gateway-app -am -Dtest=GatewayIntegrationTest,SimpleHttpUpstreamClientLspContractTest -Dsurefire.failIfNoSpecifiedTests=false -Dnet.bytebuddy.experimental=true test`; `mvn -B -ntp test -Dnet.bytebuddy.experimental=true`.
+- **Related files:** `gateway-core/src/main/java/com/mag/core/filter/impl/ForwardFilter.java`; `gateway-core/src/test/java/com/mag/core/filter/impl/ForwardFilterTest.java`; `gateway-app/src/main/java/com/mag/app/upstream/SimpleHttpUpstreamClient.java`; `gateway-app/src/main/java/com/mag/app/servlet/GatewayServletEntryPoint.java`; `gateway-app/src/test/java/com/mag/app/GatewayIntegrationTest.java`; `.github/workflows/maven-tests.yml`; `docs/Milestone 3/Software construction and Development.tex`; `docs/Milestone 3/Software Quality Assurance.tex`.
+- **Commit / PR:** None at the time of this entry.
+- **Open confirmation:** Confirm the exact AI model/version, human adoption/review, commit/PR, reviewer, and a real Actions run on the candidate revision.
+
+### M3-AN-02 - Phase 2 M-A refactoring and injected failures
+
+- **Date:** 2026-12-07
+- **Module / deliverables:** M-A HTTP header policy, forwarding/servlet refactoring, and upstream failure evidence.
+- **AI tool / model version:** AI assistant using Copilot SDK in VS Code. Exact underlying model and version are not exposed in this session.
+- **Purpose and activity:** Centralize duplicated hop-by-hop HTTP-header handling under an AN-owned core utility and add local transport-failure regression coverage for timeout and unavailable upstream scenarios.
+- **Material generated and retained:** `HeaderPolicy.java`, `HeaderPolicyTest.java`, refactoring in `ForwardFilter.java`, `SimpleHttpUpstreamClient.java`, and `GatewayServletEntryPoint.java`, timeout/unavailable tests in `SimpleHttpUpstreamClientLspContractTest.java`, AN Phase 2 rows in the M3 SE423 and SE431 documents.
+- **Human modifications / review:** No independent human edits or peer review are evidenced. The work is uncommitted at the time of this entry. Ahmad Nawaz must review/adopt it and obtain the planned Jagtar peer review.
+- **Verification performed:** Targeted core tests passed 8/8; targeted app tests passed 9/9. The current branch full Maven test phase passed 76 tests: 73 passed, 3 skipped, 0 failures and 0 errors. The timeout fixture used 50 ms against a 300 ms delayed response; the unavailable fixture used a stopped local HttpServer.
+- **Commands / versions:** OpenJDK 21.0.13.1. `mvn -B -ntp -pl gateway-core -Dtest=HeaderPolicyTest,ForwardFilterTest,RequestIdFilterTest -Dnet.bytebuddy.experimental=true test`; `mvn -B -ntp -pl gateway-app -am -Dtest=SimpleHttpUpstreamClientLspContractTest,GatewayIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false -Dnet.bytebuddy.experimental=true test`; `mvn -B -ntp test -Dnet.bytebuddy.experimental=true`.
+- **Related files:** `gateway-core/src/main/java/com/mag/core/http/HeaderPolicy.java`; `gateway-core/src/test/java/com/mag/core/http/HeaderPolicyTest.java`; `gateway-core/src/main/java/com/mag/core/filter/impl/ForwardFilter.java`; `gateway-app/src/main/java/com/mag/app/upstream/SimpleHttpUpstreamClient.java`; `gateway-app/src/main/java/com/mag/app/servlet/GatewayServletEntryPoint.java`; `gateway-app/src/test/java/com/mag/app/upstream/SimpleHttpUpstreamClientLspContractTest.java`; M3 construction/SQA documents.
+- **Commit / PR:** None at the time of this entry.
+- **Open confirmation:** Confirm exact AI model/version, human adoption/review, commit/PR, integrated-candidate rerun and peer reviewer.
+
+### M3-AN-03 - Phase 3 M-A test execution, coverage and GQM evidence
+
+- **Date:** 2026-12-07
+- **Module / deliverables:** M-A final verification data, coverage, Checkstyle triage, CI evidence, and GQM preparation.
+- **AI tool / model version:** AI assistant using Copilot SDK in VS Code. Exact underlying model and version are not exposed in this session.
+- **Purpose and activity:** Execute the candidate Maven verification lifecycle, extract actual module coverage, run static Checkstyle analysis, summarize PR #11 CI failure and correction, and add AN-only M-A GQM/test evidence without claiming a final integrated candidate.
+- **Material generated and retained:** Phase 3 rows in the M3 construction and SQA documents, AN GQM subsection, JaCoCo reports under `gateway-core/target/site/jacoco/jacoco.xml` and `gateway-app/target/site/jacoco/jacoco.xml`, this log entry.
+- **Human modifications / review:** No independent human edits or peer review are evidenced. The verification is branch-local and uncommitted. Ahmad Nawaz must confirm adoption and obtain review/PR evidence.
+- **Verification performed:** Candidate `59a2f5fe455614de684c2a3efab5abd0ff6df90c` with local Java 21 ran `mvn clean verify`: gateway-core 165 tests (162 passed, 3 skipped), gateway-app 22 tests (22 passed), 187 total (184 passed, 3 skipped), 0 failures/errors. JaCoCo core line coverage was 90.81% (899/990) and app line coverage 64.52% (311/482); both checks met. `mvn checkstyle:check` had 0 violations and warnings for AN-adjacent cyclomatic complexity 12 in `GatewayServletEntryPoint.handle()` and `SimpleHttpUpstreamClient.execute()`.
+- **Commands / versions:** Apache Maven 3.9.11, OpenJDK 21.0.13.1 locally. `mvn -B -ntp clean verify -Dnet.bytebuddy.experimental=true`; `mvn -B -ntp checkstyle:check`.
+- **CI evidence:** PR #11 Java 24 run `47700086329/job/146241908479` failed before tests because `RequestIdFilter` lacked `java.util.UUID`. The import was corrected; a genuine rerun on the corrected PR/final candidate remains required.
+- **Commit / PR:** Branch candidate `59a2f5f`; no PR merge or final integrated commit was verified.
+- **Open confirmation:** Confirm exact AI model/version, Java 24 rerun, final candidate commit, peer review and PR status.
+
+### M3-AN-04 - Phase 4 M-A documentation and submission evidence
+
+- **Date:** 2026-12-07
+- **Module / deliverables:** M-A reproducible setup, README/build guidance, final contribution/Q&A evidence and M3 consistency review.
+- **AI tool / model version:** AI assistant using Copilot SDK in VS Code. Exact underlying model and version are not exposed in this session.
+- **Purpose and activity:** Update the README and AN-owned M3 entries with exact mock/PostgreSQL startup paths, Maven verification command, Java 21 local versus Java 24 CI distinction, AN contribution, design decision, test/refactor/failure evidence and unresolved final-candidate limitations.
+- **Material generated and retained:** README prerequisite/build updates; AN Phase 4 reproducible-demo, contribution and final-status rows in the construction report; AN presentation and consistency entries in the SQA report; this log entry.
+- **Human modifications / review:** No independent human edits or peer review are evidenced. Ahmad Nawaz must verify the setup instructions and adopted evidence against the final candidate.
+- **Verification performed:** `git diff --check` is used for documentation/worktree validation. No PDF build or live final-candidate demonstration was executed in this Phase 4 pass. Branch-local Maven verification remains 184 passed / 187 total tests, 3 skipped, 0 failures/errors; core and app JaCoCo line coverage remain 90.81% and 64.52%.
+- **Commands / versions:** Apache Maven 3.9.11 and local OpenJDK 21.0.13.1 for verification evidence; GitHub Actions workflow target is Temurin Java 24.
+- **Related files:** `README.md`; `.github/workflows/maven-tests.yml`; `docs/Milestone 3/Software construction and Development.tex`; `docs/Milestone 3/Software Quality Assurance.tex`.
+- **Commit / PR:** No Phase 4 commit or PR created.
+- **Open confirmation:** Confirm exact AI model/version, final candidate, JDK 24 rerun, peer review, PDF compilation and rehearsal status.
+
 ## Jagtar Singh (2023266)
 
 ### M3-JS-01 — Phase 1 M-C, M-D, dashboard, and quality preparation

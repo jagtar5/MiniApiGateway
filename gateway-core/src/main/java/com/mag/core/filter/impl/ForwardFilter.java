@@ -3,6 +3,7 @@ package com.mag.core.filter.impl;
 import com.mag.core.filter.FilterChain;
 import com.mag.core.filter.GatewayContext;
 import com.mag.core.filter.GatewayFilter;
+import com.mag.core.http.HeaderPolicy;
 import com.mag.core.model.GatewayRequest;
 import com.mag.core.model.GatewayResponse;
 import com.mag.core.upstream.UpstreamClient;
@@ -42,7 +43,8 @@ public class ForwardFilter implements GatewayFilter {
                 .statusCode(upstreamResponse.getStatusCode())
                 .body(upstreamResponse.getBody());
         for (Map.Entry<String, String> header : upstreamResponse.getHeaders().entrySet()) {
-            if (!RequestIdFilter.HEADER_REQUEST_ID.equalsIgnoreCase(header.getKey())) {
+            if (!HeaderPolicy.isHopByHop(header.getKey())
+                    && !RequestIdFilter.HEADER_REQUEST_ID.equalsIgnoreCase(header.getKey())) {
                 response.header(header.getKey(), header.getValue());
             }
         }
@@ -57,7 +59,8 @@ public class ForwardFilter implements GatewayFilter {
                 .method(original.getMethod())
                 .path(original.getPath());
         for (Map.Entry<String, String> header : original.getHeaders().entrySet()) {
-            if (!RequestIdFilter.HEADER_REQUEST_ID.equalsIgnoreCase(header.getKey())) {
+            if (!HeaderPolicy.isHopByHop(header.getKey())
+                    && !RequestIdFilter.HEADER_REQUEST_ID.equalsIgnoreCase(header.getKey())) {
                 request.header(header.getKey(), header.getValue());
             }
         }

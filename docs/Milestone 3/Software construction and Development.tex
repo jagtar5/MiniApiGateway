@@ -97,7 +97,7 @@ Document owner-scoped work completed on separate branches after the interface fr
 
 \begin{longtable}{L{1.4cm} L{3.0cm} L{3.0cm} L{3.0cm} L{4.0cm}}\toprule
 \textbf{Owner} & \textbf{Module / change} & \textbf{Red evidence} & \textbf{Green / refactor evidence} & \textbf{PR, reviewer and requirement IDs}\\\midrule\endhead
-\ma & M-A pipeline, errors, CI & \todo{test/commit} & \todo{test/commit} & \todo{links and IDs}\\
+\ma & M-A pipeline, upstream forwarding, response framing and CI & The existing cacheable live check showed conflicting \texttt{Content-Length}/\texttt{Transfer-Encoding} framing; \texttt{ForwardFilterTest} also gained a hop-by-hop header regression. PR \#11 then failed compilation because \texttt{RequestIdFilter} referenced \texttt{UUID} without an import. & \texttt{ForwardFilter} and \texttt{SimpleHttpUpstreamClient} now remove hop-by-hop request/response headers, and \texttt{GatewayServletEntryPoint} applies the same response boundary rule. The missing \texttt{java.util.UUID} import was restored. Focused request-ID/forwarding tests (6/6) pass; the current worktree full Maven test phase passed 72 tests with 69 passed, 0 failures, 0 errors and 3 skipped. & Worktree changes only; no commit or peer-reviewed PR yet. MAG-FR-04, MAG-QR-03/11. GitHub Actions uses Java 24; rerun on the corrected candidate is required.\\
 \mb & M-B rate limiting; M-E config/admin/persistence & \todo{test/commit} & \todo{test/commit} & \todo{links and IDs}\\
 \mc & M-C/M-D regression fixes; dashboard metric and route-label accuracy & Red: targeted run reproduced 5 failures across cache and probe-budget tests. & Targeted/full tests and Checkstyle pass; live mock UI loaded metrics/routes and displayed \texttt{/api/slow} as 504 in about 5 seconds. \texttt{/api/cacheable} remains blocked by response framing. & Initial Phase 1 work: PR \#9 merged as \texttt{3e52cbc}, approved by Ahmad Nawaz; two Maven Tests checks passed. Follow-up boundary test/evidence awaits PR. MAG-FR-03, MAG-QR-02/06/10.\\\bottomrule
 \end{longtable}
@@ -109,7 +109,7 @@ The following are owner-scoped candidates, not confirmed defects. Phase~2 valida
 \item \texttt{ClosedState.FailureWindow} represents the failure count and window start in separate atomics. Add a focused concurrent reset/failure test before treating a consistency race as confirmed.
 \item Dashboard \texttt{loadRoutes()} combined API/authentication handling and route-table generation. Phase~2 separates rendering into \texttt{renderRouteTable()} and records it as R-3 below.
 \end{itemize}
-Live mock-profile evidence: \texttt{/index.html}, \texttt{/dashboard.js}, authenticated \texttt{/admin/metrics} and \texttt{/admin/routes} returned successfully; the browser displayed all three panels and the \texttt{/api/slow} request tester showed HTTP 504 after about 5 seconds against the 10-second dummy endpoint. A browser request to \texttt{/api/cacheable} remained pending. \texttt{curl} observed HTTP 200 with both \texttt{Transfer-Encoding: chunked} and \texttt{Content-Length: 50}, then exited 56 because the JSON body began where a chunk length was expected. This response-framing defect is in the M-A servlet response writer, outside Jagtar's owned files; it was not changed and remains an integration/demo blocker.
+Live mock-profile evidence: \texttt{/index.html}, \texttt{/dashboard.js}, authenticated \texttt{/admin/metrics} and \texttt{/admin/routes} returned successfully; the browser displayed all three panels and the \texttt{/api/slow} request tester showed HTTP 504 after about 5 seconds against the 10-second dummy endpoint. A browser request to \texttt{/api/cacheable} remained pending. \texttt{curl} observed HTTP 200 with both \texttt{Transfer-Encoding: chunked} and \texttt{Content-Length: 50}, then exited 56 because the JSON body began where a chunk length was expected. Ahmad Nawaz subsequently corrected the M-A forwarding and servlet response boundaries in Phase~1; the live cacheable rerun and final integration PR remain pending.
 
 \subsection{Final Module and Persistent-Data Status}
 \begin{longtable}{L{2.0cm} L{3.2cm} L{3.0cm} L{3.2cm} L{3.0cm}}\toprule
@@ -136,6 +136,9 @@ R-2 & \todo{verified smell} & \todo{member} & \todo{commits/diff} & \todo{tests/
 R-3 & \texttt{dashboard.js}: \texttt{loadRoutes()} mixed API/auth/error handling with route-table and control rendering. & JS & Base \texttt{71874c4} to current uncommitted diff; extracted \texttt{renderRouteTable()}. & \texttt{node --check}; authenticated dashboard rendered all 5 routes and controls; full Maven tests passed. & Implemented; peer review/merge pending.\\\bottomrule
 \end{longtable}
 
+\subsubsection{Ahmad Nawaz Phase 2 Refactoring Evidence}
+R-AN-1 is a genuine duplication/single-source-of-truth smell in the M-A HTTP boundary: three private copies of hop-by-hop-header classification existed in \texttt{ForwardFilter}, \texttt{SimpleHttpUpstreamClient}, and \texttt{GatewayServletEntryPoint}. This could allow inconsistent policy, especially if a header is added or removed. The AN refactor introduced shared \texttt{com.mag.core.http.HeaderPolicy.isHopByHop()} and replaced all three private implementations. \texttt{HeaderPolicyTest} verifies case-insensitive standard headers and preservation of end-to-end headers. The targeted core run passed 8/8 and the targeted app run passed 9/9. The current branch full Maven run passed 76 tests with 73 passed, 3 skipped, 0 failures and 0 errors. This change is branch-local and awaits commit and peer review.
+
 \subsection{Concurrency and Injected-Failure Evidence}
 Describe the actual concurrency mechanisms and cite tests. Record at least two deliberate failure scenarios, their injection method, expected and actual behavior, recovery, relevant logs/tests and responsible member. Include races/deadlocks considered and the evidence used to assess them.
 
@@ -144,6 +147,8 @@ Describe the actual concurrency mechanisms and cite tests. Record at least two d
 C/F-1 & Upstream delegate throws two timeouts, then succeeds on recovery probe. & Breaker opens at threshold, rejects while OPEN, then closes after successful HALF-OPEN probe. & Tests asserted timeout failures, fail-fast rejection, recovery probe success and normal request after recovery. & \texttt{ResilientUpstreamClientTest.testTripCircuitBreakerFailsFast}; \texttt{testCircuitRecoversViaProbe}. & JS\\
 C/F-2 & Upstream delegate returns HTTP 500 twice. & Each 5xx counts as failure; threshold opens breaker and next request fails fast. & Two 500 responses opened circuit; third request was rejected. & \texttt{ResilientUpstreamClientTest.testUpstream5xxRecordsFailure}. & JS\\\bottomrule
 \end{longtable}
+\subsubsection{Ahmad Nawaz Phase 2 Injected-Failure Evidence}
+Two AN-owned transport failures were executed with local \texttt{HttpServer} scenarios. C/F-AN-1 injected a 300\,ms upstream response with a 50\,ms read timeout; \texttt{SimpleHttpUpstreamClient} raised \texttt{UpstreamTimeoutException}, which maps to HTTP 504. C/F-AN-2 stopped a local \texttt{HttpServer} before invoking the client; the connection failure raised \texttt{UpstreamUnavailableException}, which maps to HTTP 502. Both tests passed in the targeted app suite, 9/9 overall including the existing real-HTTP and gateway integration tests. These tests verify mapped failure behavior but do not claim final integrated-candidate or circuit-recovery evidence.
 Concurrency evidence on this branch: \texttt{testSingleFlight100ConcurrentRequests} observed one upstream call for 100 concurrent same-key misses; \texttt{concurrentRequestsRespectProbeBudget} allowed exactly the configured three probes across 20 competing threads; \texttt{testConcurrentFailuresTriggerExactlyOneTransition} left the breaker OPEN after 20 concurrent failures. The focused M-C/M-D suite passed 32/32 tests (0 failures, 0 errors, 0 skipped). These are unit-level results on the current branch, not sign-off for the final integrated candidate.
 
 \subsection{Architecture, SOLID and Pattern Integrity}
@@ -167,7 +172,8 @@ gateway-core & \texttt{mvn -B -ntp clean verify}; Maven 3.9.11, Temurin JDK 21.0
 gateway-app & Same reactor command; Spring integration tests use \texttt{mock} profile & 22 passed / 0 failed / 0 skipped & 64.52\% lines (311/482); 43.59\% branches & \texttt{docs/test-results/m3-2026-12-07}; \texttt{docs/static-analysis/raw/m3-2026-12-07/gateway-app-jacoco.xml}; \texttt{b781330}\\
 Core business logic total & JaCoCo counters for \texttt{gateway-core}; Maven 3.9.11, JDK 21.0.13.1 & 184 passed / 0 failed / 3 skipped (187 total) & \texttt{gateway-core} line coverage 90.81\%, above the 60\% gate & \texttt{mvn clean verify} passed at \texttt{b781330}; all reports are retained in the dated test/static-analysis folders.\\\bottomrule
 \end{longtable}
-The three skips are TokenBucket, FixedWindow and SlidingWindowCounter contract tests whose recorded skip reasons say they await AA's implementation; they are not counted as passes. No tests failed. The complete Jagtar-owned BB/WB execution matrix and its WB-10 coverage gap are in the SE431 SQA Phase 3 table. SpotBugs findings and Checkstyle warnings are itemized in \texttt{docs/static-analysis/m3-static-analysis-report.md}.
+Ahmad Nawaz Phase~3 evidence: branch \texttt{ahmed} candidate \texttt{59a2f5fe455614de684c2a3efab5abd0ff6df90c} was verified with Maven 3.9.11 and Java 21 locally using \texttt{mvn -B -ntp clean verify -Dnet.bytebuddy.experimental=true}. This was not Java 24 and is not a final integrated-candidate claim. The core suite ran 165 tests: 162 passed, 3 skipped, 0 failures/errors. The app suite ran 22 tests: 22 passed, 0 failures/errors/skips. Total 187 tests: 184 passed, 3 skipped, 0 failures/errors. JaCoCo reported core line coverage 90.81\% (899 of 990 lines) and app line coverage 64.52\% (311 of 482 lines); both configured coverage checks met. AN-owned M-A tests include \texttt{RequestIdFilterTest}, \texttt{ForwardFilterTest}, \texttt{HeaderPolicyTest}, \texttt{SimpleHttpUpstreamClientLspContractTest}, and gateway integration framing coverage. \texttt{mvn -B -ntp checkstyle:check} passed with 0 reported violations; it emitted complexity warnings for \texttt{GatewayServletEntryPoint.handle()} (12) and \texttt{SimpleHttpUpstreamClient.execute()} (12), both outside or at the threshold set to 10.
+List previously designed black-box and white-box test IDs actually executed, their requirement IDs, results and any failure/CAPA links. Explain exclusions and skipped tests.
 
 \subsection{CI and Repository Evidence}
 \begin{longtable}{L{2.1cm} L{2.4cm} L{3.0cm} L{2.4cm} L{3.0cm} L{2.1cm}}\toprule
@@ -186,17 +192,17 @@ GitHub reports \texttt{main.protected=true}, and the observed PR check context i
 Provide exact prerequisites, environment variables (without secret values), database setup/migration, build/test/run commands, profiles and ports. Distinguish the persistent-data submission configuration from any mock/demo profile. Link to the current README and note any setup caveats.
 
 \begin{enumerate}[label=\arabic*.]
-\item \todo{Start the persistent data layer and apply migrations.}
-\item \todo{Build and run the submitted candidate using exact commands.}
-\item \todo{Demonstrate core successful request path and dashboard.}
-\item \todo{Demonstrate authentication/rate limit/cache/resilience behavior and at least two failure cases.}
-\item \todo{Show metrics/logs/tests that support the observed behavior.}
+\item Persistent-data profile: start PostgreSQL 16 and set \texttt{MAG\_DB\_URL}, \texttt{MAG\_DB\_USER}, \texttt{MAG\_DB\_PASS}; Flyway \texttt{V1\_\_initial\_schema.sql} runs at gateway startup.
+\item Mock/demo profile: JDK 21 or newer, Maven 3.9+, run \texttt{mvn -pl gateway-app -am spring-boot:run -Dspring-boot.run.profiles=mock} and keep the dummy upstream on port 9090. The final CI runtime is Temurin Java 24.
+\item Candidate verification: \texttt{mvn -B -ntp clean verify -Dnet.bytebuddy.experimental=true}; current branch candidate \texttt{59a2f5fe455614de684c2a3efab5abd0ff6df90c} produced 187 tests, 184 passed, 3 skipped, 0 failures/errors.
+\item AN demo evidence: demonstrate a normal \texttt{/api/slow} or \texttt{/api/flaky} request, an auth-required \texttt{/api/items/**} 401, the central 502/504 mappings, generated \texttt{X-Request-Id}, and the forwarding response/header boundary.
+\item Evidence: show Surefire/JaCoCo reports, Checkstyle output, \texttt{HeaderPolicyTest}, \texttt{ForwardFilterTest}, \texttt{SimpleHttpUpstreamClientLspContractTest}, and PR/CI status. No final integrated or Java 24 green CI claim is made until rerun evidence exists.
 \end{enumerate}
 
 \subsection{Individual Contribution and Q\&A Preparation}
 \begin{longtable}{L{2.0cm} L{3.5cm} L{3.5cm} L{3.5cm} L{2.0cm}}\toprule
 \textbf{Member} & \textbf{Owned contribution} & \textbf{Design decision to defend} & \textbf{Test/refactor/failure evidence to explain} & \textbf{Reviewer}\\\midrule\endhead
-\ma & \todo{actual contribution} & \todo{decision} & \todo{evidence} & \todo{name}\\
+\ma & M-A proxy pipeline, request identification, auth/forwarding integration seam, upstream HTTP forwarding, header policy, exception mapping and Maven CI runtime & Preserve a single Hop-by-Hop header policy at the core/HTTP/servlet boundaries and keep upstream failures as typed exceptions mapped centrally & 2026-12-07 branch candidate verification: 187 tests, 184 passed, 3 skipped, 0 failures/errors; core 90.81\% and app 64.52\% JaCoCo line coverage; 504/502 local-failure tests; AN refactoring R-AN-1 & Jagtar Singh (planned), no final review evidence yet\\
 \mb & \todo{actual contribution} & \todo{decision} & \todo{evidence} & \todo{name}\\
 \mc & \todo{actual contribution} & \todo{decision} & \todo{evidence} & \todo{name}\\\bottomrule
 \end{longtable}
@@ -206,7 +212,7 @@ Confirm that the M3 AI usage log is current and that each member can explain and
 \begin{longtable}{L{4.0cm} L{3.0cm} L{4.0cm} L{3.5cm}}\toprule
 \textbf{Gate} & \textbf{Status} & \textbf{Evidence} & \textbf{Owner / date}\\\midrule\endhead
 All rubric criteria addressed & \todo{status} & \todo{link} & \todo{name/date}\\
-Build, tests and coverage checked & \todo{status} & \todo{link} & \todo{name/date}\\
+Build, tests and coverage checked & Branch-local partial pass & Candidate \texttt{59a2f5f}: 187 tests, 184 passed, 3 skipped, core 90.81\%, app 64.52\%; final integrated/Java 24 rerun pending & Ahmad Nawaz / 2026-12-07\\
 PDF and demo rehearsal reviewed & \todo{status} & \todo{link} & \todo{name/date}\\
 Open defects/deviations disclosed & \todo{status} & \todo{link} & \todo{name/date}\\\bottomrule
 \end{longtable}

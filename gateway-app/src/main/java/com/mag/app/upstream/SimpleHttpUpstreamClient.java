@@ -2,6 +2,7 @@ package com.mag.app.upstream;
 
 import com.mag.core.exception.UpstreamTimeoutException;
 import com.mag.core.exception.UpstreamUnavailableException;
+import com.mag.core.http.HeaderPolicy;
 import com.mag.core.model.GatewayRequest;
 import com.mag.core.upstream.UpstreamClient;
 import com.mag.core.upstream.UpstreamResponse;
@@ -70,7 +71,7 @@ public class SimpleHttpUpstreamClient implements UpstreamClient {
                     .body(httpResponse.body() == null ? "" : httpResponse.body());
 
             httpResponse.headers().map().forEach((k, vList) -> {
-                if (vList != null && !vList.isEmpty()) {
+                if (vList != null && !vList.isEmpty() && !HeaderPolicy.isHopByHop(k)) {
                     respBuilder.header(k, vList.get(0));
                 }
             });
@@ -112,8 +113,6 @@ public class SimpleHttpUpstreamClient implements UpstreamClient {
     }
 
     private boolean isRestrictedHeader(String name) {
-        return "content-length".equalsIgnoreCase(name)
-                || "host".equalsIgnoreCase(name)
-                || "connection".equalsIgnoreCase(name);
+        return "host".equalsIgnoreCase(name) || HeaderPolicy.isHopByHop(name);
     }
 }

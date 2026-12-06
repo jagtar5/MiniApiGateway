@@ -134,6 +134,17 @@ class GatewayIntegrationTest {
     }
 
     @Test
+    @DisplayName("Gateway response does not expose conflicting framing headers (MAG-FR-04)")
+    void testCacheableResponseDoesNotExposeHopByHopFraming() {
+        ResponseEntity<String> response =
+                restTemplate.getForEntity(getBaseUrl() + "/api/items/123", String.class);
+
+        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertFalse(response.getHeaders().containsKey("Transfer-Encoding"));
+        assertNotNull(response.getHeaders().getFirst("X-Request-Id"));
+    }
+
+    @Test
     @DisplayName("Circuit breaker fail-fast: circuit in OPEN state blocks requests with 503 (MAG-QR-02)")
     void testCircuitBreakerFailsFastInGateway() {
         // Manually trip breaker to OPEN to test gateway response mapping
