@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.mag.core.filter.impl.RequestIdFilterTest" time="0.031" tests="3" errors="0" skipped="0" failures="0">
+  <testcase name="setsRequestIdInContextUnderHeaderKey" classname="com.mag.core.filter.impl.RequestIdFilterTest" time="0.008"/>
+  <testcase name="passesControlToTheNextFilter" classname="com.mag.core.filter.impl.RequestIdFilterTest" time="0.006"/>
+  <testcase name="generatesUniqueRequestIdsForSeparateRequests" classname="com.mag.core.filter.impl.RequestIdFilterTest" time="0.008"/>
+</testsuite>

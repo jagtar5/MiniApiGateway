@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.mag.gateway.config.ConfigManagerTest" time="0.615" tests="7" errors="0" skipped="0" failures="0">
+  <testcase name="reloadSwapsSnapshotAndIncrementsVersion" classname="com.mag.gateway.config.ConfigManagerTest" time="0.003"/>
+  <testcase name="reloadFromStoreAppliesPersistedConfig" classname="com.mag.gateway.config.ConfigManagerTest" time="0.001"/>
+  <testcase name="hotReloadUnderConcurrentReadersDropsNoReads" classname="com.mag.gateway.config.ConfigManagerTest" time="0.537"/>
+  <testcase name="lastKnownGoodIsKeptWhenNewConfigIsInvalid" classname="com.mag.gateway.config.ConfigManagerTest" time="0.01"/>
+  <testcase name="listenersAreCalledAfterSuccessfulSwapOnly" classname="com.mag.gateway.config.ConfigManagerTest" time="0.006"/>
+  <testcase name="snapshotIsImmutable" classname="com.mag.gateway.config.ConfigManagerTest" time="0.002"/>
+  <testcase name="aFailingListenerDoesNotUndoTheSwap" classname="com.mag.gateway.config.ConfigManagerTest" time="0.038">
+    <system-err><![CDATA[Dec 07, 2026 2:25:23 AM com.mag.gateway.config.ConfigManager reload
+WARNING: config listener failed: boom
+]]></system-err>
+  </testcase>
+</testsuite>

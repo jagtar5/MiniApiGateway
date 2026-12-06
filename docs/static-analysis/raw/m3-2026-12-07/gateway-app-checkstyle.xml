@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="9.3">
+<file name="D:\MiniApiGateway\gateway-app\src\main\java\com\mag\app\admin\AdminController.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-app\src\main\java\com\mag\app\auth\JjwtTokenVerifier.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-app\src\main\java\com\mag\app\config\AtomicConfigStore.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-app\src\main\java\com\mag\app\config\InfrastructureConfig.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-app\src\main\java\com\mag\app\GatewayApplication.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-app\src\main\java\com\mag\app\metrics\GatewayMetrics.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-app\src\main\java\com\mag\app\servlet\GatewayServletEntryPoint.java">
+<error line="65" column="5" severity="warning" message="Cyclomatic Complexity is 12 (max allowed is 10)." source="com.puppycrawl.tools.checkstyle.checks.metrics.CyclomaticComplexityCheck"/>
+</file>
+<file name="D:\MiniApiGateway\gateway-app\src\main\java\com\mag\app\upstream\SimpleHttpUpstreamClient.java">
+<error line="40" column="5" severity="warning" message="Cyclomatic Complexity is 12 (max allowed is 10)." source="com.puppycrawl.tools.checkstyle.checks.metrics.CyclomaticComplexityCheck"/>
+</file>
+<file name="D:\MiniApiGateway\gateway-app\src\main\java\com\mag\gateway\config\persistence\ConfigRepository.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-app\src\main\java\com\mag\gateway\config\persistence\ConfigVersionEntity.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-app\src\main\java\com\mag\gateway\config\persistence\ConfigVersionJpaRepository.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-app\src\main\java\com\mag\gateway\config\persistence\RouteEntity.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-app\src\main\java\com\mag\gateway\config\persistence\RouteJpaRepository.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-app\src\main\java\com\mag\gateway\config\persistence\RuleEntity.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-app\src\main\java\com\mag\gateway\config\persistence\RuleJpaRepository.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-app\src\main\java\com\mag\gateway\config\web\AdminAuthFilter.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-app\src\main\java\com\mag\gateway\config\web\AdminConfiguration.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-app\src\main\java\com\mag\gateway\config\web\AdminController.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-app\src\main\java\com\mag\gateway\config\web\AdminExceptionHandler.java">
+</file>
+</checkstyle>

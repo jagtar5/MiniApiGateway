@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.mag.app.auth.JjwtTokenVerifierTest" time="1.545" tests="7" errors="0" skipped="0" failures="0">
+  <testcase name="rejectsSignedTokensUsingAnAlgorithmOtherThanHs256" classname="com.mag.app.auth.JjwtTokenVerifierTest" time="0.414"/>
+  <testcase name="rejectsMissingToken" classname="com.mag.app.auth.JjwtTokenVerifierTest" time="0.003"/>
+  <testcase name="rejectsMalformedToken" classname="com.mag.app.auth.JjwtTokenVerifierTest" time="0.002"/>
+  <testcase name="rejectsExpiredToken" classname="com.mag.app.auth.JjwtTokenVerifierTest" time="0.018"/>
+  <testcase name="rejectsUnsecuredAlgNoneToken" classname="com.mag.app.auth.JjwtTokenVerifierTest" time="0.004"/>
+  <testcase name="rejectsBadSignature" classname="com.mag.app.auth.JjwtTokenVerifierTest" time="0.004"/>
+  <testcase name="acceptsValidSignedTokenAndReturnsClaims" classname="com.mag.app.auth.JjwtTokenVerifierTest" time="0.008"/>
+</testsuite>

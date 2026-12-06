@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="9.3">
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\auth\TokenVerifier.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\cache\BoundedLruCache.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\cache\CacheEntry.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\cache\CacheKey.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\clock\Clock.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\clock\SystemClock.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\config\ConfigProvider.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\config\ConfigPublisher.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\config\ConfigRepository.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\config\ConfigSnapshot.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\config\ConfigValidator.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\config\RouteConfig.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\exception\AuthenticationException.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\exception\AuthorizationException.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\exception\CircuitOpenException.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\exception\GatewayException.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\exception\GatewayExceptionMapper.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\exception\InvalidConfigurationException.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\exception\RateLimitExceededException.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\exception\UpstreamTimeoutException.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\exception\UpstreamUnavailableException.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\filter\FilterChain.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\filter\GatewayContext.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\filter\GatewayFilter.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\filter\impl\AuthFilter.java">
+<error line="34" column="5" severity="warning" message="Cyclomatic Complexity is 11 (max allowed is 10)." source="com.puppycrawl.tools.checkstyle.checks.metrics.CyclomaticComplexityCheck"/>
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\filter\impl\ForwardFilter.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\filter\impl\RateLimitFilter.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\filter\impl\RequestIdFilter.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\filter\PipelineBuilder.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\http\HeaderPolicy.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\model\GatewayRequest.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\model\GatewayResponse.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\ratelimit\algorithm\ClientIpKeyExtractor.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\ratelimit\algorithm\FixedWindow.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\ratelimit\algorithm\JwtSubjectKeyExtractor.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\ratelimit\algorithm\SlidingWindowCounter.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\ratelimit\algorithm\TokenBucket.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\ratelimit\KeyExtractor.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\ratelimit\LimiterRegistry.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\ratelimit\RateLimitAlgorithm.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\ratelimit\RateLimitDecision.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\ratelimit\RateLimiterFactory.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\resilience\BreakerConfig.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\resilience\CircuitBreaker.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\resilience\CircuitState.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\resilience\impl\ClosedState.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\resilience\impl\HalfOpenState.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\resilience\impl\OpenState.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\upstream\impl\CachingUpstreamClient.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\upstream\impl\HttpUpstreamClient.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\upstream\impl\ResilientUpstreamClient.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\upstream\UpstreamClient.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\upstream\UpstreamResponse.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\config\AdminCredentialChecker.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\config\AdminService.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\config\ConfigManager.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\config\ConfigNotFoundException.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\config\ConfigProvider.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\config\ConfigSnapshot.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\config\ConfigStore.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\config\ConfigValidationException.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\config\ConfigValidator.java">
+<error line="25" column="5" severity="warning" message="Cyclomatic Complexity is 18 (max allowed is 10)." source="com.puppycrawl.tools.checkstyle.checks.metrics.CyclomaticComplexityCheck"/>
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\config\FieldError.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\config\RateLimiterRegistryRefresher.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\config\RateLimitRuleConfig.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\config\RouteConfig.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\ratelimit\ClientIpKeyExtractor.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\ratelimit\FixedWindowAlgorithm.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\ratelimit\JwtSubjectKeyExtractor.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\ratelimit\KeyExtractor.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\ratelimit\Keys.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\ratelimit\RateLimitAlgorithm.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\ratelimit\RateLimitConfig.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\ratelimit\RateLimiterFactory.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\ratelimit\RateLimiterRegistry.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\ratelimit\RateLimitGuard.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\ratelimit\RequestView.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\ratelimit\SlidingWindowCounterAlgorithm.java">
+</file>
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\ratelimit\TokenBucketAlgorithm.java">
+</file>
+</checkstyle>

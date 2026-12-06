@@ -64,7 +64,7 @@ This is a Milestone~3 evidence template, not a claim that work or results are co
 \textbf{Member} & \textbf{Primary module} & \textbf{Phase contribution} & \textbf{Evidence (commit/PR/test)} & \textbf{Peer review / status}\\\midrule\endhead
 \ma & M-A; build/CI & \todo{complete per phase} & \todo{link actual evidence} & \todo{reviewer and status}\\
 \mb & M-B, M-E & \todo{complete per phase} & \todo{link actual evidence} & \todo{reviewer and status}\\
-\mc & M-C, M-D, dashboard & \todo{complete per phase} & \todo{link actual evidence} & \todo{reviewer and status}\\\bottomrule
+\mc & M-C, M-D, dashboard & Phase 3: reran M-C/M-D designs on the integrated candidate, archived Surefire/JaCoCo/analysis reports, and recorded open audit/SCM items. & Candidate \texttt{b781330}; \texttt{docs/test-results/m3-2026-12-07}; \texttt{docs/static-analysis/m3-static-analysis-report.md}; \texttt{docs/scm/m3-scm-evidence.md}. & No independent review of this evidence yet; current owner follow-ups are listed in the reports.\\\bottomrule
 \end{longtable}
 
 \section{Scope, Ownership and M3 Rubric Coverage}
@@ -168,9 +168,9 @@ Record results from the final integrated candidate, not an earlier branch or an 
 \subsection{TDD, Test Execution and Coverage}
 \begin{longtable}{L{3.0cm} L{3.0cm} L{2.7cm} L{3.0cm} L{3.0cm}}\toprule
 \textbf{Module / suite} & \textbf{Command and tool version} & \textbf{Passed / failed / skipped} & \textbf{Coverage result} & \textbf{Raw report / commit}\\\midrule\endhead
-gateway-core & \todo{command/version} & \todo{actual counts} & \todo{actual percentage} & \todo{path/link}\\
-gateway-app & \todo{command/version} & \todo{actual counts} & \todo{actual percentage} & \todo{path/link}\\
-Core business logic total & \todo{measurement method} & \todo{actual counts} & \todo{actual percentage; confirm at least 60\%} & \todo{raw report/link}\\\bottomrule
+gateway-core & \texttt{mvn -B -ntp clean verify}; Maven 3.9.11, Temurin JDK 21.0.13.1, JaCoCo 0.8.12 & 162 passed / 0 failed / 3 skipped & 90.81\% lines (899/990); 79.84\% branches & \texttt{docs/test-results/m3-2026-12-07}; \texttt{docs/static-analysis/raw/m3-2026-12-07/gateway-core-jacoco.xml}; \texttt{b781330}\\
+gateway-app & Same reactor command; Spring integration tests use \texttt{mock} profile & 22 passed / 0 failed / 0 skipped & 64.52\% lines (311/482); 43.59\% branches & \texttt{docs/test-results/m3-2026-12-07}; \texttt{docs/static-analysis/raw/m3-2026-12-07/gateway-app-jacoco.xml}; \texttt{b781330}\\
+Core business logic total & JaCoCo counters for \texttt{gateway-core}; Maven 3.9.11, JDK 21.0.13.1 & 184 passed / 0 failed / 3 skipped (187 total) & \texttt{gateway-core} line coverage 90.81\%, above the 60\% gate & \texttt{mvn clean verify} passed at \texttt{b781330}; all reports are retained in the dated test/static-analysis folders.\\\bottomrule
 \end{longtable}
 Ahmad Nawaz Phase~3 evidence: branch \texttt{ahmed} candidate \texttt{59a2f5fe455614de684c2a3efab5abd0ff6df90c} was verified with Maven 3.9.11 and Java 21 locally using \texttt{mvn -B -ntp clean verify -Dnet.bytebuddy.experimental=true}. This was not Java 24 and is not a final integrated-candidate claim. The core suite ran 165 tests: 162 passed, 3 skipped, 0 failures/errors. The app suite ran 22 tests: 22 passed, 0 failures/errors/skips. Total 187 tests: 184 passed, 3 skipped, 0 failures/errors. JaCoCo reported core line coverage 90.81\% (899 of 990 lines) and app line coverage 64.52\% (311 of 482 lines); both configured coverage checks met. AN-owned M-A tests include \texttt{RequestIdFilterTest}, \texttt{ForwardFilterTest}, \texttt{HeaderPolicyTest}, \texttt{SimpleHttpUpstreamClientLspContractTest}, and gateway integration framing coverage. \texttt{mvn -B -ntp checkstyle:check} passed with 0 reported violations; it emitted complexity warnings for \texttt{GatewayServletEntryPoint.handle()} (12) and \texttt{SimpleHttpUpstreamClient.execute()} (12), both outside or at the threshold set to 10.
 List previously designed black-box and white-box test IDs actually executed, their requirement IDs, results and any failure/CAPA links. Explain exclusions and skipped tests.
@@ -178,9 +178,14 @@ List previously designed black-box and white-box test IDs actually executed, the
 \subsection{CI and Repository Evidence}
 \begin{longtable}{L{2.1cm} L{2.4cm} L{3.0cm} L{2.4cm} L{3.0cm} L{2.1cm}}\toprule
 \textbf{Run / PR} & \textbf{Commit} & \textbf{Workflow and checks} & \textbf{Result} & \textbf{Evidence link} & \textbf{Reviewer}\\\midrule\endhead
-\text{PR 11 failed run} & \texttt{47700086329} & Maven Tests, Java 24, push/PR & Failed: missing \texttt{java.util.UUID} import in \texttt{RequestIdFilter} & \texttt{actions/runs/47700086329/job/146241908479} & Pending rerun review\\
-\text{Local branch candidate} & \texttt{59a2f5fe455614de684c2a3efab5abd0ff6df90c} & \texttt{mvn clean verify}; JaCoCo; Checkstyle & Passed locally: 187 tests, 184 passed, 3 skipped, 0 failures/errors & \texttt{gateway-core/target/site/jacoco/jacoco.xml}; \texttt{gateway-app/target/site/jacoco/jacoco.xml} & AN; integrated rerun pending\\\bottomrule
+\href{https://github.com/jagtar5/MiniApiGateway/actions/runs/47703482660}{Run \#19} & \texttt{b781330} & Maven Tests / \texttt{Run tests}, push to \texttt{main} & Success & Final candidate CI run & PR \#12 reviewer: Jagtar\\
+\href{https://github.com/jagtar5/MiniApiGateway/actions/runs/47702157910}{Run \#16} & \texttt{64fc23f} & Maven Tests / \texttt{Run tests}, push to \texttt{main} & Success & Post-PR \#11 merge & PR \#11 reviewer: Jagtar\\
+\href{https://github.com/jagtar5/MiniApiGateway/actions/runs/47696431702}{Run \#10} & \texttt{716a0cf} & Maven Tests / \texttt{Run tests}, push to \texttt{main} & Success & Post-PR \#10 merge & PR \#10 reviewer: Ahmad\\
+\href{https://github.com/jagtar5/MiniApiGateway/actions/runs/47682587809}{Run \#7} & \texttt{3e52cbc} & Maven Tests / \texttt{Run tests}, push to \texttt{main} & Success & Post-PR \#9 merge & PR \#9 reviewer: Ahmad\\
+\href{https://github.com/jagtar5/MiniApiGateway/actions/runs/47699597869}{Run \#11} and \href{https://github.com/jagtar5/MiniApiGateway/actions/runs/47700086329}{\#12} & PR \#11 branch & Maven Tests / \texttt{Run tests} & Failed & Corrected before merge; run \#13 then passed & Ahmad; PR reviewer Jagtar\\
+\href{https://github.com/jagtar5/MiniApiGateway/actions/runs/47700949620}{Run \#13} & \texttt{c5f1c4a} & Maven Tests / \texttt{Run tests} & Success & Missing UUID import restored & PR reviewer Jagtar\\\bottomrule
 \end{longtable}
+GitHub reports \texttt{main.protected=true}, and the observed PR check context is \texttt{Run tests}. The exact active ruleset requirements and proof that a failing check blocks merge could not be retrieved (API returned 403); the workflow does not run coverage, Checkstyle, or SpotBugs.
 
 \section{Phase 4 -- Final Documentation, Demo and Individual Q\&A}
 \subsection{Reproducible Build and Demo}
