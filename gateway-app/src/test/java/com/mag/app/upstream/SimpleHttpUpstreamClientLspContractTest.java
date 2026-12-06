@@ -1,5 +1,7 @@
 package com.mag.app.upstream;
 
+import com.mag.core.exception.UpstreamTimeoutException;
+import com.mag.core.exception.UpstreamUnavailableException;
 import com.mag.core.config.RouteConfig;
 import com.mag.core.filter.GatewayContext;
 import com.mag.core.filter.PipelineBuilder;
@@ -15,6 +17,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class SimpleHttpUpstreamClientLspContractTest {
 
@@ -51,5 +54,63 @@ class SimpleHttpUpstreamClientLspContractTest {
         } finally {
             server.stop(0);
         }
+    }
+
+    @Test
+    void mapsReadTimeoutToUpstreamTimeoutException() throws IOException {
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/slow", exchange -> {
+            try {
+                Thread.sleep(300);
+            } catch (InterruptedException interruptedException) {
+                Thread.currentThread().interrupt();
+            }
+            byte[] body = "too late".getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, body.length);
+            try (OutputStream responseBody = exchange.getResponseBody()) {
+                responseBody.write(body);
+            }
+        });
+        server.start();
+
+        try {
+            SimpleHttpUpstreamClient client = new SimpleHttpUpstreamClient(
+                    "http://127.0.0.1:" + server.getAddress().getPort(),
+                    Duration.ofSeconds(1),
+                    Duration.ofMillis(50));
+
+            GatewayRequest request = GatewayRequest.builder()
+                    .method("GET")
+                    .path("/slow")
+                    .build();
+
+            UpstreamTimeoutException failure =
+                    assertThrows(UpstreamTimeoutException.class, () -> client.execute(request));
+            assertEquals(504, failure.getHttpStatus());
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void mapsClosedUpstreamToUnavailableException() throws IOException {
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        int closedPort = server.getAddress().getPort();
+        server.start();
+        server.stop(0);
+
+        SimpleHttpUpstreamClient client = new SimpleHttpUpstreamClient(
+                "http://127.0.0.1:" + closedPort,
+                Duration.ofSeconds(1),
+                Duration.ofSeconds(1));
+
+        GatewayRequest request = GatewayRequest.builder()
+                .method("GET")
+                .path("/contract")
+                .build();
+
+        UpstreamUnavailableException failure =
+                assertThrows(UpstreamUnavailableException.class, () -> client.execute(request));
+        assertEquals(502, failure.getHttpStatus());
     }
 }

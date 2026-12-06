@@ -11,6 +11,7 @@ import com.mag.core.filter.PipelineBuilder;
 import com.mag.core.filter.impl.AuthFilter;
 import com.mag.core.filter.impl.ForwardFilter;
 import com.mag.core.filter.impl.RequestIdFilter;
+import com.mag.core.http.HeaderPolicy;
 import com.mag.core.model.GatewayRequest;
 import com.mag.core.model.GatewayResponse;
 import com.mag.core.upstream.UpstreamClient;
@@ -24,7 +25,6 @@ import java.io.IOException;
 import java.util.Enumeration;
 import java.util.Map;
 import java.util.UUID;
-import java.util.Locale;
 
 /**
  * Servlet entry point — maps incoming gateway requests to the upstream decorator chain.
@@ -141,7 +141,7 @@ public class GatewayServletEntryPoint {
             throws IOException {
         httpResponse.setStatus(response.getStatusCode());
         for (Map.Entry<String, String> header : response.getHeaders().entrySet()) {
-            if (!isHopByHopHeader(header.getKey())) {
+            if (!HeaderPolicy.isHopByHop(header.getKey())) {
                 httpResponse.setHeader(header.getKey(), header.getValue());
             }
         }
@@ -151,18 +151,6 @@ public class GatewayServletEntryPoint {
         httpResponse.getWriter().write(response.getBody());
     }
 
-    private boolean isHopByHopHeader(String name) {
-        String normalized = name == null ? "" : name.toLowerCase(Locale.ROOT);
-        return "connection".equals(normalized)
-                || "keep-alive".equals(normalized)
-                || "proxy-authenticate".equals(normalized)
-                || "proxy-authorization".equals(normalized)
-                || "te".equals(normalized)
-                || "trailer".equals(normalized)
-                || "transfer-encoding".equals(normalized)
-                || "upgrade".equals(normalized)
-                || "content-length".equals(normalized);
-    }
 
     private RouteConfig findMatchingRoute(String path, String method) {
         for (RouteConfig route : configStore.getSnapshot().getRoutes()) {

@@ -141,6 +141,11 @@ Identify the integrated candidate commit and branch. Review M2 black-box and whi
 \subsection{Jagtar Phase 2 Owner Evidence}
 The following is evidence from Jagtar's current owner branch, not the final integrated candidate. The dashboard route-table rendering was extracted from \texttt{loadRoutes()} into \texttt{renderRouteTable()} to separate API/authentication handling from view generation. The authenticated mock dashboard rendered all five configured routes and their controls after the change. The focused M-C/M-D suite passed 32/32 tests; the full local Maven test phase ran 181 tests (178 passed, 3 skipped, 0 failures/errors), and Checkstyle passed. The refactor is uncommitted and awaiting peer review; repeat verification on the integrated candidate.
 
+\subsection{Ahmad Nawaz Phase 2 Owner Evidence}
+Ahmad Nawaz completed one owner-scoped structural refactoring for M-A: duplicated private hop-by-hop-header classification in \texttt{ForwardFilter}, \texttt{SimpleHttpUpstreamClient}, and \texttt{GatewayServletEntryPoint} was replaced by shared \texttt{HeaderPolicy.isHopByHop()} logic. \texttt{HeaderPolicyTest} covers case-insensitive hop-by-hop matching and end-to-end-header preservation. The targeted core run passed 8/8; the targeted app run passed 9/9. The branch-local full Maven run passed 76 tests with 73 passed, 3 skipped, 0 failures and 0 errors.
+
+AN also exercised two deliberate upstream-failure scenarios through local HTTP fixtures. A 50\,ms read timeout against a delayed local upstream produced \texttt{UpstreamTimeoutException} and the expected HTTP 504 mapping; a stopped local upstream produced \texttt{UpstreamUnavailableException} and the expected HTTP 502 mapping. These results do not represent the final integrated candidate or a genuine CI run. They remain uncommitted and awaiting human review and the planned Jagtar peer review.
+
 \subsection{Final IEEE 730 SQAP Completion Matrix}
 Use the mandatory IEEE~730 section structure required by the course. List every required section from the team's approved SQAP outline, show where it is completed, and identify any justified omission or open gap. The matrix below is a tracker, not a substitute for the complete SQAP content.
 
