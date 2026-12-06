@@ -248,11 +248,13 @@ RTM and test reports & \todo{IDs, actual results, coverage} & \todo{result} & \t
 Risk/CAPA and repository & \todo{status and fix traceability} & \todo{result} & \todo{name/link}\\
 AI log and individual contributions & \todo{adopted material and verification} & \todo{result} & \todo{name/link}\\\bottomrule
 \end{longtable}
+\subsubsection{Ahmad Nawaz Phase 4 Consistency Review}
+For AN-owned evidence, the README, construction report, SQA report, JaCoCo/Surefire reports, workflow and AI log agree on candidate \texttt{59a2f5f}: 184 passed / 187 total tests, 3 skipped, core 90.81\% line coverage, app 64.52\%, and no claim of a final integrated or Java 24 green CI run. The README now distinguishes JDK 21 local verification, Temurin Java 24 Actions, mock/demo startup and PostgreSQL/Flyway startup. Discrepancies remain only where final artifacts require evidence not yet available: final integrated commit, PR rerun, independent peer review and release tag. Ahmad Nawaz should rerun and reconcile these items when the team provides the candidate and CI evidence.
 
 \subsection{Individual Presentation and Q\&A}
 \begin{longtable}{L{2.0cm} L{3.5cm} L{3.5cm} L{3.5cm} L{2.0cm}}\toprule
 \textbf{Member} & \textbf{Quality work owned} & \textbf{Finding/measurement to defend} & \textbf{Evidence and limitation to explain} & \textbf{Rehearsed}\\\midrule\endhead
-\ma & \todo{actual SQA contribution} & \todo{actual result} & \todo{link/limitation} & \todo{yes/no}\\
+\ma & AN test execution, coverage, GQM, CI-failure disposition and M-A static-analysis triage & Phase 3 candidate passed locally: 184/187 tests passed, core 90.81\%, app 64.52\%, 0 Checkstyle violations; PR #11 CI failure was a missing UUID import and remains to be rerun; local evidence is Java 21, CI target is Java 24 & Branch candidate \texttt{59a2f5f}; JaCoCo XML, Surefire reports and PR #11 Actions run & No, rehearse against final candidate\\
 \mb & \todo{actual SQA contribution} & \todo{actual result} & \todo{link/limitation} & \todo{yes/no}\\
 \mc & \todo{actual SQA contribution} & \todo{actual result} & \todo{link/limitation} & \todo{yes/no}\\\bottomrule
 \end{longtable}

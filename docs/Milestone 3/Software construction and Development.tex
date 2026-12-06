@@ -187,17 +187,17 @@ List previously designed black-box and white-box test IDs actually executed, the
 Provide exact prerequisites, environment variables (without secret values), database setup/migration, build/test/run commands, profiles and ports. Distinguish the persistent-data submission configuration from any mock/demo profile. Link to the current README and note any setup caveats.
 
 \begin{enumerate}[label=\arabic*.]
-\item \todo{Start the persistent data layer and apply migrations.}
-\item \todo{Build and run the submitted candidate using exact commands.}
-\item \todo{Demonstrate core successful request path and dashboard.}
-\item \todo{Demonstrate authentication/rate limit/cache/resilience behavior and at least two failure cases.}
-\item \todo{Show metrics/logs/tests that support the observed behavior.}
+\item Persistent-data profile: start PostgreSQL 16 and set \texttt{MAG\_DB\_URL}, \texttt{MAG\_DB\_USER}, \texttt{MAG\_DB\_PASS}; Flyway \texttt{V1\_\_initial\_schema.sql} runs at gateway startup.
+\item Mock/demo profile: JDK 21 or newer, Maven 3.9+, run \texttt{mvn -pl gateway-app -am spring-boot:run -Dspring-boot.run.profiles=mock} and keep the dummy upstream on port 9090. The final CI runtime is Temurin Java 24.
+\item Candidate verification: \texttt{mvn -B -ntp clean verify -Dnet.bytebuddy.experimental=true}; current branch candidate \texttt{59a2f5fe455614de684c2a3efab5abd0ff6df90c} produced 187 tests, 184 passed, 3 skipped, 0 failures/errors.
+\item AN demo evidence: demonstrate a normal \texttt{/api/slow} or \texttt{/api/flaky} request, an auth-required \texttt{/api/items/**} 401, the central 502/504 mappings, generated \texttt{X-Request-Id}, and the forwarding response/header boundary.
+\item Evidence: show Surefire/JaCoCo reports, Checkstyle output, \texttt{HeaderPolicyTest}, \texttt{ForwardFilterTest}, \texttt{SimpleHttpUpstreamClientLspContractTest}, and PR/CI status. No final integrated or Java 24 green CI claim is made until rerun evidence exists.
 \end{enumerate}
 
 \subsection{Individual Contribution and Q\&A Preparation}
 \begin{longtable}{L{2.0cm} L{3.5cm} L{3.5cm} L{3.5cm} L{2.0cm}}\toprule
 \textbf{Member} & \textbf{Owned contribution} & \textbf{Design decision to defend} & \textbf{Test/refactor/failure evidence to explain} & \textbf{Reviewer}\\\midrule\endhead
-\ma & \todo{actual contribution} & \todo{decision} & \todo{evidence} & \todo{name}\\
+\ma & M-A proxy pipeline, request identification, auth/forwarding integration seam, upstream HTTP forwarding, header policy, exception mapping and Maven CI runtime & Preserve a single Hop-by-Hop header policy at the core/HTTP/servlet boundaries and keep upstream failures as typed exceptions mapped centrally & 2026-12-07 branch candidate verification: 187 tests, 184 passed, 3 skipped, 0 failures/errors; core 90.81\% and app 64.52\% JaCoCo line coverage; 504/502 local-failure tests; AN refactoring R-AN-1 & Jagtar Singh (planned), no final review evidence yet\\
 \mb & \todo{actual contribution} & \todo{decision} & \todo{evidence} & \todo{name}\\
 \mc & \todo{actual contribution} & \todo{decision} & \todo{evidence} & \todo{name}\\\bottomrule
 \end{longtable}
@@ -207,7 +207,7 @@ Confirm that the M3 AI usage log is current and that each member can explain and
 \begin{longtable}{L{4.0cm} L{3.0cm} L{4.0cm} L{3.5cm}}\toprule
 \textbf{Gate} & \textbf{Status} & \textbf{Evidence} & \textbf{Owner / date}\\\midrule\endhead
 All rubric criteria addressed & \todo{status} & \todo{link} & \todo{name/date}\\
-Build, tests and coverage checked & \todo{status} & \todo{link} & \todo{name/date}\\
+Build, tests and coverage checked & Branch-local partial pass & Candidate \texttt{59a2f5f}: 187 tests, 184 passed, 3 skipped, core 90.81\%, app 64.52\%; final integrated/Java 24 rerun pending & Ahmad Nawaz / 2026-12-07\\
 PDF and demo rehearsal reviewed & \todo{status} & \todo{link} & \todo{name/date}\\
 Open defects/deviations disclosed & \todo{status} & \todo{link} & \todo{name/date}\\\bottomrule
 \end{longtable}

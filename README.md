@@ -135,7 +135,8 @@ mini-api-gateway/
 
 ## Prerequisites
 
-- JDK (version as specified in the root `pom.xml`)
+- JDK 21 or newer; the root Maven configuration compiles with Java 21 language level
+- GitHub Actions CI uses Temurin JDK 24
 - Apache Maven
 - Docker (for PostgreSQL and Testcontainers-based tests)
 
@@ -145,8 +146,8 @@ mini-api-gateway/
 
 ```bash
 # Clone
-git clone https://github.com/<org>/mini-api-gateway.git
-cd mini-api-gateway
+git clone https://github.com/jagtar5/MiniApiGateway.git
+cd MiniApiGateway
 
 # Start PostgreSQL (example)
 docker run -d --name mag-db \
@@ -155,6 +156,9 @@ docker run -d --name mag-db \
 
 # Build and run all tests (also produces the JaCoCo report)
 mvn clean verify
+
+# Run the local mock-profile gateway for the demo
+mvn -pl gateway-app -am spring-boot:run -Dspring-boot.run.profiles=mock
 
 # Run the gateway
 mvn -pl gateway-app spring-boot:run

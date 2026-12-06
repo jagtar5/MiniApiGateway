@@ -48,6 +48,20 @@ This log records only verified M3 AI-assisted activity. Each member should add a
 - **Commit / PR:** Branch candidate `59a2f5f`; no PR merge or final integrated commit was verified.
 - **Open confirmation:** Confirm exact AI model/version, Java 24 rerun, final candidate commit, peer review and PR status.
 
+### M3-AN-04 - Phase 4 M-A documentation and submission evidence
+
+- **Date:** 2026-12-07
+- **Module / deliverables:** M-A reproducible setup, README/build guidance, final contribution/Q&A evidence and M3 consistency review.
+- **AI tool / model version:** AI assistant using Copilot SDK in VS Code. Exact underlying model and version are not exposed in this session.
+- **Purpose and activity:** Update the README and AN-owned M3 entries with exact mock/PostgreSQL startup paths, Maven verification command, Java 21 local versus Java 24 CI distinction, AN contribution, design decision, test/refactor/failure evidence and unresolved final-candidate limitations.
+- **Material generated and retained:** README prerequisite/build updates; AN Phase 4 reproducible-demo, contribution and final-status rows in the construction report; AN presentation and consistency entries in the SQA report; this log entry.
+- **Human modifications / review:** No independent human edits or peer review are evidenced. Ahmad Nawaz must verify the setup instructions and adopted evidence against the final candidate.
+- **Verification performed:** `git diff --check` is used for documentation/worktree validation. No PDF build or live final-candidate demonstration was executed in this Phase 4 pass. Branch-local Maven verification remains 184 passed / 187 total tests, 3 skipped, 0 failures/errors; core and app JaCoCo line coverage remain 90.81% and 64.52%.
+- **Commands / versions:** Apache Maven 3.9.11 and local OpenJDK 21.0.13.1 for verification evidence; GitHub Actions workflow target is Temurin Java 24.
+- **Related files:** `README.md`; `.github/workflows/maven-tests.yml`; `docs/Milestone 3/Software construction and Development.tex`; `docs/Milestone 3/Software Quality Assurance.tex`.
+- **Commit / PR:** No Phase 4 commit or PR created.
+- **Open confirmation:** Confirm exact AI model/version, final candidate, JDK 24 rerun, peer review, PDF compilation and rehearsal status.
+
 ## Jagtar Singh (2023266)
 
 ### M3-JS-01 — Phase 1 M-C, M-D, dashboard, and quality preparation
