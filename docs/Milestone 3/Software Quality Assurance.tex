@@ -99,28 +99,28 @@ Do not defer quality work until the final week. Record code review, test develop
 \textbf{Member} & \textbf{Quality activity} & \textbf{Finding / change} & \textbf{Evidence and requirement IDs} & \textbf{Disposition / reviewer}\\\midrule\endhead
 \ma & \todo{tests, coverage, CI or GQM preparation} & \todo{actual item} & \todo{link/IDs} & \todo{status/name}\\
 \mb & \todo{SQAP, RTM, risks or module verification} & \todo{actual item} & \todo{link/IDs} & \todo{status/name}\\
-\mc & M-C/M-D verification and M2 carry-forward review; Phase 1 GQM/checklist & Authenticated cache identity now outranks client-supplied \texttt{X-User-Id}; half-open probe allowance saturates at zero. & Targeted 18 tests pass; full Maven test phase 179 tests, 0 failures/errors, 3 skipped; Checkstyle passes; MAG-QR-02/06. & Mitigated evidence only; peer review by AA pending; no PR evidenced.\\\bottomrule
+\mc & M-C/M-D verification and M2 carry-forward review; Phase 1 GQM/checklist & Authenticated cache identity now outranks client-supplied \texttt{X-User-Id}; exact open-timeout boundary and probe budget tested. & Targeted/full tests and Checkstyle pass; live mock UI metrics/routes pass; \texttt{/api/slow} returns 504 in about 5 seconds; \texttt{/api/cacheable} framing issue remains. & PR \#9 approved by Ahmad and merged; this follow-up test/evidence awaits PR and planned AA review.\\\bottomrule
 \end{longtable}
 
 \subsection{Jagtar Phase 1 Risk Evidence -- R3 and R5}
 This is an evidence addendum for the existing team risk register; it does not change the team's agreed risk status. For R3 (AI-generated code not explained or verified), the new regressions first failed against the implementation and passed after the fixes, and the full Maven test phase passed. This supports verification evidence but does not prove independent owner review or close the risk; Jagtar's review/defense and peer review remain to be recorded. For R5 (cross-user cache leakage), \texttt{testAuthenticatedIdentityTakesPrecedenceOverUserIdHeader} verifies distinct authenticated tokens do not collide even when both requests carry the same client-supplied user ID. Treat the risk as reduced, not closed, pending integrated runtime and peer-review evidence.
 
 \subsection{Jagtar M-C/M-D M2 Test Execution Checklist}
-This is a Phase~1 execution checklist, not final-candidate sign-off. The full Maven test phase ran on the current worktree; rerun and record results against the integrated Phase~3 candidate. WB-10 and BB-16 remain explicit gaps rather than assumed coverage.
+This is a Phase~1 execution checklist, not final-candidate sign-off. The full Maven test phase ran on the current worktree; rerun and record results against the integrated Phase~3 candidate. WB-10 remains an explicit design gap. BB-16 has a live timeout scenario result, but no exact-boundary automated case is claimed.
 \begin{longtable}{L{1.8cm} L{1.6cm} L{3.0cm} L{4.0cm} L{3.2cm}}\toprule
 \textbf{Case ID} & \textbf{Req.} & \textbf{Condition} & \textbf{JUnit reference} & \textbf{P1 status / next action}\\\midrule\endhead
 BB-10 & MAG-FR-03 & GET/200 cacheable & \texttt{testCacheHitAndMiss} & Passed in full test phase; rerun on candidate\\
 BB-11 & MAG-FR-03 & GET/non-200 not cached & \texttt{testNon200ResponsesNeverCached} & Passed; rerun on candidate\\
 BB-12 & MAG-FR-03 & Non-GET/200 bypasses cache & \texttt{testNonGetRequestsNeverCached} & Passed; rerun on candidate\\
 BB-13 & MAG-FR-03/MAG-QR-10 & TTL before/after expiry & \texttt{testTtlExpiry}, \texttt{testCacheControlMaxAgeTtl} & Passed; rerun on candidate\\
-BB-16 & MAG-QR-03 & Timeout boundary / after timeout & No direct timeout-boundary test identified in the reviewed Jagtar-owned suites & Open; coordinate with M-A owner; do not claim tested\\
+BB-16 & MAG-QR-03 & 10-second dummy upstream exceeds 5-second gateway timeout & Live browser request to \texttt{/api/slow} & HTTP 504 in about 5.007s; rerun on candidate; exact boundary not tested\\
 WB-01 & MAG-FR-03 & Non-GET bypass path & \texttt{testNonGetRequestsNeverCached} & Passed; rerun on candidate\\
 WB-02 & MAG-FR-03/MAG-QR-01/MAG-QR-06 & GET miss / single-flight load & \texttt{testCacheHitAndMiss}, \texttt{testSingleFlight100ConcurrentRequests} & Passed; rerun on candidate\\
 WB-03 & MAG-FR-03/MAG-QR-10 & Expired entry reload & \texttt{testTtlExpiry}, \texttt{testCacheControlMaxAgeTtl} & Passed; rerun on candidate\\
 WB-04 & MAG-FR-03/MAG-QR-02 & Valid cache hit & \texttt{testCacheHitAndMiss}, \texttt{testCacheHitBypassesResilientUpstreamClient} & Passed; rerun on candidate\\
 WB-06 & MAG-QR-02 & CLOSED allows requests & \texttt{testInitialStateClosed} & Passed; rerun on candidate\\
 WB-07 & MAG-QR-02 & OPEN rejects before timeout & \texttt{testTripCircuitBreakerFailsFast} & Passed; rerun on candidate\\
-WB-08 & MAG-QR-02/MAG-QR-10 & OPEN timeout; HALF-OPEN probe & \texttt{testOpenToHalfOpenTransition} & Passed; rerun on candidate\\
+WB-08 & MAG-QR-02/MAG-QR-10 & OPEN timeout; HALF-OPEN probe & \texttt{testOpenToHalfOpenTransition}; \texttt{openTimeoutBoundaryControlsHalfOpenTransition} & Passed; rerun on candidate\\
 WB-09 & MAG-QR-02 & Probe budget exhausted & \texttt{testHalfOpenLimitsProbes}; \texttt{rejectedRequestsDoNotOverdrawProbeBudget} & Passed; rerun on candidate\\
 WB-10 & MAG-QR-02 & OPEN-to-HALF-OPEN CAS loser & No direct JUnit found for the loser branch & Open design gap; add direct concurrency evidence if reachable\\
 WB-11 & MAG-QR-02 & HALF-OPEN probe admitted & \texttt{testOpenToHalfOpenTransition} & Passed; rerun on candidate\\
@@ -130,12 +130,16 @@ M3-JS-CACHE-03 & MAG-QR-01 & Retry after failed single-flight leader & \texttt{t
 M3-JS-CACHE-04 & MAG-QR-01 & Preserve Error type on single-flight failure & \texttt{testSingleFlightDoesNotWrapErrors} & Passed; new P1 regression\\
 M3-JS-BREAKER-01 & MAG-QR-02 & Rejected probes do not underflow budget & \texttt{rejectedRequestsDoNotOverdrawProbeBudget} & Passed; new P1 regression\\
 M3-JS-BREAKER-02 & MAG-QR-02 & Concurrent calls respect probe budget & \texttt{concurrentRequestsRespectProbeBudget} & Passed; new P1 regression\\
+M3-JS-BREAKER-03 & MAG-QR-02/MAG-QR-10 & Reject just before open timeout; admit at boundary & \texttt{openTimeoutBoundaryControlsHalfOpenTransition} & Passed; new P1 boundary regression\\
 \bottomrule\end{longtable}
 
-M2 carry-forward review: static-analysis report items MC-1 (oversized/malformed cache \texttt{max-age}) and MD-1 (null upstream response handling) are recorded as fixed in the existing M2 evidence; their related tests passed in this P1 test phase. The M2 SpotBugs run remains unusable under JDK~24 and needs a compatible rerun in the later static-analysis phase. The M2 SQA document still has an unfilled inspection/CAPA summary, so no inspection closure is claimed. M-C/M-D traceability for MAG-FR-03 and MAG-QR-02/06 is present, while MAG-QR-03 and the BB-16 timeout-boundary case need owner coordination and direct evidence.
+M2 carry-forward review: static-analysis report items MC-1 (oversized/malformed cache \texttt{max-age}) and MD-1 (null upstream response handling) are recorded as fixed in the existing M2 evidence; their related tests passed in this P1 test phase. The M2 SpotBugs run remains unusable under JDK~24 and needs a compatible rerun in the later static-analysis phase. The M2 SQA document still has an unfilled inspection/CAPA summary, so no inspection closure is claimed. M-C/M-D traceability for MAG-FR-03 and MAG-QR-02/06 is present. The live BB-16 \texttt{/api/slow} scenario returned HTTP 504 in about 5 seconds, but its exact boundary is not automated; coordinate that test with the M-A owner.
 
 \section{Phase 2 -- Integrated Candidate and Audit Preparation}
 Identify the integrated candidate commit and branch. Review M2 black-box and white-box designs, inspection defects, static-analysis findings, SCM deviations and open risks. Confirm that every issue has an owner and that only verified corrective actions are marked closed.
+
+\subsection{Jagtar Phase 2 Owner Evidence}
+The following is evidence from Jagtar's current owner branch, not the final integrated candidate. The dashboard route-table rendering was extracted from \texttt{loadRoutes()} into \texttt{renderRouteTable()} to separate API/authentication handling from view generation. The authenticated mock dashboard rendered all five configured routes and their controls after the change. The focused M-C/M-D suite passed 32/32 tests; the full local Maven test phase ran 181 tests (178 passed, 3 skipped, 0 failures/errors), and Checkstyle passed. The refactor is uncommitted and awaiting peer review; repeat verification on the integrated candidate.
 
 \subsection{Final IEEE 730 SQAP Completion Matrix}
 Use the mandatory IEEE~730 section structure required by the course. List every required section from the team's approved SQAP outline, show where it is completed, and identify any justified omission or open gap. The matrix below is a tracker, not a substitute for the complete SQAP content.
@@ -171,10 +175,10 @@ Define at least one measurable goal and 2--3 questions. For every question, iden
 
 \begin{longtable}{L{2.4cm} L{3.0cm} L{2.5cm} L{2.6cm} L{2.7cm} L{2.0cm}}\toprule
 \textbf{Goal / question} & \textbf{Metric and definition} & \textbf{Collection method} & \textbf{Actual value / period} & \textbf{Interpretation / limitation} & \textbf{Owner}\\\midrule\endhead
-Goal: improve M-C cache isolation and M-D probe admission & Regression tests passing / total; expected probe cap vs. admissions & Maven Surefire/JUnit on integrated candidate & P1 targeted 18/18 passed; full test phase 179 passed, 3 skipped & Preliminary only; final candidate and profile still required & JS\\
+Goal: improve M-C cache isolation and M-D probe admission & Regression tests passing / total; expected probe cap vs. admissions & Maven Surefire/JUnit on integrated candidate & P1 targeted 18/18 passed; full test phase 181 run, 178 passed, 3 skipped & Preliminary only; final candidate and profile still required & JS\\
 Q1: Do authenticated identities remain isolated when client-supplied user IDs match? & Regression result and upstream call count & JUnit \texttt{CachingUpstreamClientTest} & P1 identity regression passed & Does not replace integrated authorization/runtime checks & JS\\
-Q2: Does HALF-OPEN admit no more than its configured probe budget under contention? & Admitted requests compared with configured probes; remaining count & JUnit \texttt{CircuitBreakerProbeBudgetTest} & P1 concurrent case admitted only the remaining 2 of 3 probes; counter stayed at 0 & Unit-level evidence; repeat on final candidate & JS\\
-Q3: Does the dashboard avoid stale or fabricated metrics on API errors or absent fields? & Metric fields changed to unavailable/error rather than stale/default values & Browser/API test on final candidate & Not yet measured; \texttt{node --check} only confirms JavaScript syntax & Live UI verification remains open & JS\\\bottomrule
+Q2: Does HALF-OPEN admit no more than its configured probe budget and respect its timeout boundary? & Admitted requests vs. configured probes; state just before/at open duration & JUnit \texttt{CircuitBreakerProbeBudgetTest}, \texttt{CircuitBreakerTimeoutBoundaryTest} & P1 concurrency case admitted only 2 remaining probes; exact open-timeout boundary test passed & Unit-level evidence; repeat on final candidate & JS\\
+Q3: Does the dashboard avoid stale or fabricated metrics on API errors or absent fields? & Metric state and panel responses on authorized/unauthorized and success/failure paths & Browser against mock-profile gateway and dummy upstream & Unauthorized state showed unavailable values; authenticated metrics/routes loaded; \texttt{/api/slow} showed 504 in about 5s; \texttt{/api/cacheable} returned 200 headers but invalid chunk framing (curl exit 56) & Partial: response included both \texttt{Transfer-Encoding: chunked} and \texttt{Content-Length: 50}; request tester blocker is in M-A servlet writer & JS\\\bottomrule
 \end{longtable}
 
 \section{Phase 3 -- Final Risk Register}
