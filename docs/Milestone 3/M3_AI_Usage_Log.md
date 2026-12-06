@@ -20,6 +20,20 @@ This log records only verified M3 AI-assisted activity. Each member should add a
 - **Commit / PR:** None at the time of this entry.
 - **Open confirmation:** Confirm the exact AI model/version, human adoption/review, commit/PR, reviewer, and a real Actions run on the candidate revision.
 
+### M3-AN-02 - Phase 2 M-A refactoring and injected failures
+
+- **Date:** 2026-12-07
+- **Module / deliverables:** M-A HTTP header policy, forwarding/servlet refactoring, and upstream failure evidence.
+- **AI tool / model version:** AI assistant using Copilot SDK in VS Code. Exact underlying model and version are not exposed in this session.
+- **Purpose and activity:** Centralize duplicated hop-by-hop HTTP-header handling under an AN-owned core utility and add local transport-failure regression coverage for timeout and unavailable upstream scenarios.
+- **Material generated and retained:** `HeaderPolicy.java`, `HeaderPolicyTest.java`, refactoring in `ForwardFilter.java`, `SimpleHttpUpstreamClient.java`, and `GatewayServletEntryPoint.java`, timeout/unavailable tests in `SimpleHttpUpstreamClientLspContractTest.java`, AN Phase 2 rows in the M3 SE423 and SE431 documents.
+- **Human modifications / review:** No independent human edits or peer review are evidenced. The work is uncommitted at the time of this entry. Ahmad Nawaz must review/adopt it and obtain the planned Jagtar peer review.
+- **Verification performed:** Targeted core tests passed 8/8; targeted app tests passed 9/9. The current branch full Maven test phase passed 76 tests: 73 passed, 3 skipped, 0 failures and 0 errors. The timeout fixture used 50 ms against a 300 ms delayed response; the unavailable fixture used a stopped local HttpServer.
+- **Commands / versions:** OpenJDK 21.0.13.1. `mvn -B -ntp -pl gateway-core -Dtest=HeaderPolicyTest,ForwardFilterTest,RequestIdFilterTest -Dnet.bytebuddy.experimental=true test`; `mvn -B -ntp -pl gateway-app -am -Dtest=SimpleHttpUpstreamClientLspContractTest,GatewayIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false -Dnet.bytebuddy.experimental=true test`; `mvn -B -ntp test -Dnet.bytebuddy.experimental=true`.
+- **Related files:** `gateway-core/src/main/java/com/mag/core/http/HeaderPolicy.java`; `gateway-core/src/test/java/com/mag/core/http/HeaderPolicyTest.java`; `gateway-core/src/main/java/com/mag/core/filter/impl/ForwardFilter.java`; `gateway-app/src/main/java/com/mag/app/upstream/SimpleHttpUpstreamClient.java`; `gateway-app/src/main/java/com/mag/app/servlet/GatewayServletEntryPoint.java`; `gateway-app/src/test/java/com/mag/app/upstream/SimpleHttpUpstreamClientLspContractTest.java`; M3 construction/SQA documents.
+- **Commit / PR:** None at the time of this entry.
+- **Open confirmation:** Confirm exact AI model/version, human adoption/review, commit/PR, integrated-candidate rerun and peer reviewer.
+
 ## Jagtar Singh (2023266)
 
 ### M3-JS-01 — Phase 1 M-C, M-D, dashboard, and quality preparation

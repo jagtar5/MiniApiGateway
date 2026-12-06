@@ -3,6 +3,7 @@ package com.mag.core.filter.impl;
 import com.mag.core.filter.FilterChain;
 import com.mag.core.filter.GatewayContext;
 import com.mag.core.filter.GatewayFilter;
+import com.mag.core.http.HeaderPolicy;
 import com.mag.core.model.GatewayRequest;
 import com.mag.core.model.GatewayResponse;
 import com.mag.core.upstream.UpstreamClient;
@@ -10,7 +11,6 @@ import com.mag.core.upstream.UpstreamResponse;
 
 import java.util.Map;
 import java.util.Objects;
-import java.util.Locale;
 
 /**
  * M-A: Proxy Pipeline
@@ -43,7 +43,7 @@ public class ForwardFilter implements GatewayFilter {
                 .statusCode(upstreamResponse.getStatusCode())
                 .body(upstreamResponse.getBody());
         for (Map.Entry<String, String> header : upstreamResponse.getHeaders().entrySet()) {
-            if (!isHopByHopHeader(header.getKey())
+            if (!HeaderPolicy.isHopByHop(header.getKey())
                     && !RequestIdFilter.HEADER_REQUEST_ID.equalsIgnoreCase(header.getKey())) {
                 response.header(header.getKey(), header.getValue());
             }
@@ -59,7 +59,7 @@ public class ForwardFilter implements GatewayFilter {
                 .method(original.getMethod())
                 .path(original.getPath());
         for (Map.Entry<String, String> header : original.getHeaders().entrySet()) {
-            if (!isHopByHopHeader(header.getKey())
+            if (!HeaderPolicy.isHopByHop(header.getKey())
                     && !RequestIdFilter.HEADER_REQUEST_ID.equalsIgnoreCase(header.getKey())) {
                 request.header(header.getKey(), header.getValue());
             }
@@ -69,18 +69,5 @@ public class ForwardFilter implements GatewayFilter {
         }
         original.getQueryParams().forEach(request::queryParam);
         return request.build();
-    }
-
-    private boolean isHopByHopHeader(String name) {
-        String normalized = name == null ? "" : name.toLowerCase(Locale.ROOT);
-        return "connection".equals(normalized)
-                || "keep-alive".equals(normalized)
-                || "proxy-authenticate".equals(normalized)
-                || "proxy-authorization".equals(normalized)
-                || "te".equals(normalized)
-                || "trailer".equals(normalized)
-                || "transfer-encoding".equals(normalized)
-                || "upgrade".equals(normalized)
-                || "content-length".equals(normalized);
     }
 }

@@ -2,6 +2,7 @@ package com.mag.app.upstream;
 
 import com.mag.core.exception.UpstreamTimeoutException;
 import com.mag.core.exception.UpstreamUnavailableException;
+import com.mag.core.http.HeaderPolicy;
 import com.mag.core.model.GatewayRequest;
 import com.mag.core.upstream.UpstreamClient;
 import com.mag.core.upstream.UpstreamResponse;
@@ -13,7 +14,6 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
 import java.time.Duration;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -71,7 +71,7 @@ public class SimpleHttpUpstreamClient implements UpstreamClient {
                     .body(httpResponse.body() == null ? "" : httpResponse.body());
 
             httpResponse.headers().map().forEach((k, vList) -> {
-                if (vList != null && !vList.isEmpty() && !isHopByHopHeader(k)) {
+                if (vList != null && !vList.isEmpty() && !HeaderPolicy.isHopByHop(k)) {
                     respBuilder.header(k, vList.get(0));
                 }
             });
@@ -113,28 +113,6 @@ public class SimpleHttpUpstreamClient implements UpstreamClient {
     }
 
     private boolean isRestrictedHeader(String name) {
-        return "content-length".equalsIgnoreCase(name)
-                || "host".equalsIgnoreCase(name)
-                || "connection".equalsIgnoreCase(name)
-                || "keep-alive".equalsIgnoreCase(name)
-                || "proxy-authenticate".equalsIgnoreCase(name)
-                || "proxy-authorization".equalsIgnoreCase(name)
-                || "te".equalsIgnoreCase(name)
-                || "trailer".equalsIgnoreCase(name)
-                || "transfer-encoding".equalsIgnoreCase(name)
-                || "upgrade".equalsIgnoreCase(name);
-    }
-
-    private boolean isHopByHopHeader(String name) {
-        String normalized = name == null ? "" : name.toLowerCase(Locale.ROOT);
-        return "connection".equals(normalized)
-                || "keep-alive".equals(normalized)
-                || "proxy-authenticate".equals(normalized)
-                || "proxy-authorization".equals(normalized)
-                || "te".equals(normalized)
-                || "trailer".equals(normalized)
-                || "transfer-encoding".equals(normalized)
-                || "upgrade".equals(normalized)
-                || "content-length".equals(normalized);
+        return "host".equalsIgnoreCase(name) || HeaderPolicy.isHopByHop(name);
     }
 }
