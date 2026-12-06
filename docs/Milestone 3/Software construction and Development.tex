@@ -1,0 +1,210 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{parskip}
+\usepackage{xurl}
+\usepackage{xcolor}
+\usepackage{float}
+
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue}
+\newcommand{\ma}{Ahmad Nawaz}
+\newcommand{\mb}{Anamta Akmal}
+\newcommand{\mc}{Jagtar Singh}
+\newcommand{\todo}[1]{\textcolor{red!70!black}{\textbf{[TO COMPLETE: #1]}}}
+\newcommand{\evidence}[1]{\texttt{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Mini API Gateway (MAG)}
+\rhead{SE423 -- Milestone 3}
+\rfoot{Page \thepage}
+\setlength{\headheight}{14pt}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.5em}{}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+
+\begin{document}
+\begin{titlepage}\centering
+\IfFileExists{Giki Logo.png}{\includegraphics[width=0.3\textwidth]{Giki Logo.png}}{\mbox{}}\\[0.8cm]
+{\large\bfseries GHULAM ISHAQ KHAN INSTITUTE\\OF ENGINEERING SCIENCES AND TECHNOLOGY}\\[0.2cm]
+Faculty of Computer Science and Engineering\\[0.8cm]
+SE423 -- Software Construction and Development\\[0.5cm]
+{\LARGE\bfseries Milestone 3: Final Integrated System and Demonstration}\\[0.4cm]
+{\Large\bfseries Mini API Gateway (MAG)\\[2pt]\normalsize A Lightweight, Resilient Reverse Proxy}\\[1cm]
+Instructor: Dr.\ Mian Muaz Razaq\\[0.8cm]
+{\bfseries Team roster}\\[0.3cm]
+\begin{tabular}{lll}\toprule
+\textbf{Name} & \textbf{Reg. No.} & \textbf{Email}\\\midrule
+\ma & 2023085 & u2023085@giki.edu.pk\\
+\mb & 2023113 & u2023113@giki.edu.pk\\
+\mc & 2023266 & u2023266@giki.edu.pk\\\bottomrule
+\end{tabular}\\[0.6cm]
+Repository: \url{https://github.com/jagtar5/MiniApiGateway}\\[0.3cm]
+Verified submission deadline: \todo{date, time and time zone from Teams/instructor}\\
+Submitted source commit: \todo{full commit hash and branch}
+\end{titlepage}
+\tableofcontents
+\newpage
+
+\section{How to Complete This Template}
+This is a Milestone~3 evidence template, not a claim that work or results are complete. Each member must fill their own row in every phase with actual work, evidence and review information. Mark an item \texttt{N/A} with a reason when it does not apply. Do not estimate test results, coverage, CI status or refactoring outcomes. Keep M1 and M2 documents as historical records and cite them where useful; do not overwrite their evidence.
+
+\begin{longtable}{L{2.1cm} L{3.2cm} L{3.1cm} L{3.1cm} L{3.1cm}}\toprule
+\textbf{Member} & \textbf{Primary module} & \textbf{Phase contribution} & \textbf{Evidence (commit/PR/test)} & \textbf{Peer review / status}\\\midrule\endhead
+\ma & M-A; build/CI & \todo{complete per phase} & \todo{link actual evidence} & \todo{reviewer and status}\\
+\mb & M-B, M-E & \todo{complete per phase} & \todo{link actual evidence} & \todo{reviewer and status}\\
+\mc & M-C, M-D, dashboard & \todo{complete per phase} & \todo{link actual evidence} & \todo{reviewer and status}\\\bottomrule
+\end{longtable}
+
+\section{Scope, Ownership and M3 Rubric Coverage}
+Describe the final submitted build, its source revision, runtime profile/data store and any known limitations. State whether it is the persistent-data submission configuration or a local mock/demo configuration.
+
+\begin{longtable}{L{5.0cm} L{1.6cm} L{4.3cm} L{4.3cm}}\toprule
+\textbf{SE423 M3 criterion} & \textbf{Weight} & \textbf{Evidence section} & \textbf{Status / gap}\\\midrule\endhead
+Final system completeness and correctness & 20\% & \todo{section and evidence} & \todo{status}\\
+TDD test suite and coverage & 15\% & \todo{section and raw report} & \todo{status}\\
+Refactoring and code-smell remediation & 15\% & \todo{section and before/after} & \todo{status}\\
+Concurrency correctness and robustness & 10\% & \todo{section and test results} & \todo{status}\\
+CI/build pipeline & 10\% & \todo{section and genuine runs} & \todo{status}\\
+Architecture, SOLID and pattern integrity & 10\% & \todo{section and source/tests} & \todo{status}\\
+Final documentation & 10\% & \todo{section and repository paths} & \todo{status}\\
+Live demo and individual Q\&A & 10\% & \todo{section and rehearsal evidence} & \todo{status}\\\bottomrule
+\end{longtable}
+
+\section{Phase 0 -- Kickoff, Baseline and Interface Freeze}
+Record the verified deadline, starting commit, working-tree state, baseline build/test results, open defects, agreed interfaces, route/configuration contracts and task owners. List any changes to M1/M2 assumptions and explain why they were necessary.
+
+\begin{longtable}{L{2.0cm} L{3.1cm} L{3.2cm} L{3.1cm} L{3.1cm}}\toprule
+\textbf{Member} & \textbf{Work performed} & \textbf{Decision or artifact} & \textbf{Evidence} & \textbf{Review / status}\\\midrule\endhead
+\ma & \todo{AN work or N/A with reason} & \todo{contract/build decision} & \todo{link} & \todo{review/status}\\
+\mb & \todo{AA work or N/A with reason} & \todo{contract/requirement decision} & \todo{link} & \todo{review/status}\\
+\mc & \todo{JS work or N/A with reason} & \todo{demo/release decision} & \todo{link} & \todo{review/status}\\\bottomrule
+\end{longtable}
+
+\section{Phase 1 -- Parallel Implementation and TDD}
+Document owner-scoped work completed on separate branches after the interface freeze. For each change, show a failing test or other red evidence, the implementation commit, passing green evidence and any refactor commit. Link tests to requirement IDs where available.
+
+\begin{longtable}{L{1.4cm} L{3.0cm} L{3.0cm} L{3.0cm} L{4.0cm}}\toprule
+\textbf{Owner} & \textbf{Module / change} & \textbf{Red evidence} & \textbf{Green / refactor evidence} & \textbf{PR, reviewer and requirement IDs}\\\midrule\endhead
+\ma & M-A pipeline, upstream forwarding, response framing and CI & The existing cacheable live check showed conflicting \texttt{Content-Length}/\texttt{Transfer-Encoding} framing; \texttt{ForwardFilterTest} also gained a hop-by-hop header regression. & \texttt{ForwardFilter} and \texttt{SimpleHttpUpstreamClient} now remove hop-by-hop request/response headers, and \texttt{GatewayServletEntryPoint} applies the same response boundary rule. Focused \texttt{ForwardFilterTest} (3/3) and app integration/HTTP tests (8/8) pass; full Maven test phase is 183 tests with 180 passed, 0 failures, 0 errors and 3 skipped. & Worktree changes only; no commit or peer-reviewed PR yet. MAG-FR-04, MAG-QR-03/11. GitHub Actions is set to the project JDK 21 for push/PR triggers; no genuine M3 Actions run is claimed.\\
+\mb & M-B rate limiting; M-E config/admin/persistence & \todo{test/commit} & \todo{test/commit} & \todo{links and IDs}\\
+\mc & M-C/M-D regression fixes; dashboard metric and route-label accuracy & Red: targeted run reproduced 5 failures across cache and probe-budget tests. & Targeted/full tests and Checkstyle pass; live mock UI loaded metrics/routes and displayed \texttt{/api/slow} as 504 in about 5 seconds. \texttt{/api/cacheable} remains blocked by response framing. & Initial Phase 1 work: PR \#9 merged as \texttt{3e52cbc}, approved by Ahmad Nawaz; two Maven Tests checks passed. Follow-up boundary test/evidence awaits PR. MAG-FR-03, MAG-QR-02/06/10.\\\bottomrule
+\end{longtable}
+
+\subsection{Phase 1 Code-Smell Candidates (JS)}
+The following are owner-scoped candidates, not confirmed defects. Phase~2 validated the dashboard candidate below; the M-C and M-D candidates remain open for further review:
+\begin{itemize}
+\item \texttt{CachingUpstreamClient.executeSingleFlight()} coordinates leader election, cache recheck, upstream execution, cache insertion, future completion and in-flight cleanup. Validate whether this concentration impedes change or testing before proposing a refactor.
+\item \texttt{ClosedState.FailureWindow} represents the failure count and window start in separate atomics. Add a focused concurrent reset/failure test before treating a consistency race as confirmed.
+\item Dashboard \texttt{loadRoutes()} combined API/authentication handling and route-table generation. Phase~2 separates rendering into \texttt{renderRouteTable()} and records it as R-3 below.
+\end{itemize}
+Live mock-profile evidence: \texttt{/index.html}, \texttt{/dashboard.js}, authenticated \texttt{/admin/metrics} and \texttt{/admin/routes} returned successfully; the browser displayed all three panels and the \texttt{/api/slow} request tester showed HTTP 504 after about 5 seconds against the 10-second dummy endpoint. A browser request to \texttt{/api/cacheable} remained pending. \texttt{curl} observed HTTP 200 with both \texttt{Transfer-Encoding: chunked} and \texttt{Content-Length: 50}, then exited 56 because the JSON body began where a chunk length was expected. Ahmad Nawaz subsequently corrected the M-A forwarding and servlet response boundaries in Phase~1; the live cacheable rerun and final integration PR remain pending.
+
+\subsection{Final Module and Persistent-Data Status}
+\begin{longtable}{L{2.0cm} L{3.2cm} L{3.0cm} L{3.2cm} L{3.0cm}}\toprule
+\textbf{Module} & \textbf{Implemented behavior} & \textbf{Owner / reviewer} & \textbf{Tests and evidence} & \textbf{Open gap}\\\midrule\endhead
+M-A Proxy Pipeline & \todo{actual final behavior} & \ma / \todo{reviewer} & \todo{evidence} & \todo{gap or none}\\
+M-B Identity and Traffic Control & \todo{actual final behavior} & \mb / \todo{reviewer} & \todo{evidence} & \todo{gap or none}\\
+M-C Fast-Path Cache & \todo{actual final behavior} & \mc / \todo{reviewer} & \todo{evidence} & \todo{gap or none}\\
+M-D Resilience Engine & \todo{actual final behavior} & \mc / \todo{reviewer} & \todo{evidence} & \todo{gap or none}\\
+M-E Configuration and Admin & \todo{actual final behavior} & \mb / \todo{reviewer} & \todo{evidence} & \todo{gap or none}\\\bottomrule
+\end{longtable}
+Describe the database or structured storage schema, migrations, data actually persisted, and test/demo configuration. A mock/in-memory profile alone does not demonstrate the persistent-data requirement.
+
+\section{Phase 2 -- Integration, Refactoring and Robustness}
+\subsection{Integration and Final Architecture}
+Insert or link the final architecture/request-flow diagram. Explain any deviations from M1/M2 and cite the code/tests that prove the final behavior. Record merge order, integration build results and the candidate commit.
+
+\subsection{Three Code-Smell Refactorings}
+Use at least three genuine code smells or structural problems. For each, include the original location and symptom, the change, before/after commit or diff, affected tests and results. Do not count unrelated formatting as a refactoring.
+
+\begin{longtable}{L{0.8cm} L{2.9cm} L{2.7cm} L{3.0cm} L{2.8cm} L{2.1cm}}\toprule
+\textbf{ID} & \textbf{Smell and location} & \textbf{Owner} & \textbf{Before / after evidence} & \textbf{Regression tests} & \textbf{Status}\\\midrule\endhead
+R-1 & \todo{verified smell} & \todo{member} & \todo{commits/diff} & \todo{tests/results} & \todo{status}\\
+R-2 & \todo{verified smell} & \todo{member} & \todo{commits/diff} & \todo{tests/results} & \todo{status}\\
+R-3 & \texttt{dashboard.js}: \texttt{loadRoutes()} mixed API/auth/error handling with route-table and control rendering. & JS & Base \texttt{71874c4} to current uncommitted diff; extracted \texttt{renderRouteTable()}. & \texttt{node --check}; authenticated dashboard rendered all 5 routes and controls; full Maven tests passed. & Implemented; peer review/merge pending.\\\bottomrule
+\end{longtable}
+
+\subsection{Concurrency and Injected-Failure Evidence}
+Describe the actual concurrency mechanisms and cite tests. Record at least two deliberate failure scenarios, their injection method, expected and actual behavior, recovery, relevant logs/tests and responsible member. Include races/deadlocks considered and the evidence used to assess them.
+
+\begin{longtable}{L{1.0cm} L{3.0cm} L{3.0cm} L{3.0cm} L{3.0cm} L{1.5cm}}\toprule
+\textbf{ID} & \textbf{Hazard / failure injected} & \textbf{Expected behavior} & \textbf{Actual result} & \textbf{Test/log evidence} & \textbf{Owner}\\\midrule\endhead
+C/F-1 & Upstream delegate throws two timeouts, then succeeds on recovery probe. & Breaker opens at threshold, rejects while OPEN, then closes after successful HALF-OPEN probe. & Tests asserted timeout failures, fail-fast rejection, recovery probe success and normal request after recovery. & \texttt{ResilientUpstreamClientTest.testTripCircuitBreakerFailsFast}; \texttt{testCircuitRecoversViaProbe}. & JS\\
+C/F-2 & Upstream delegate returns HTTP 500 twice. & Each 5xx counts as failure; threshold opens breaker and next request fails fast. & Two 500 responses opened circuit; third request was rejected. & \texttt{ResilientUpstreamClientTest.testUpstream5xxRecordsFailure}. & JS\\\bottomrule
+\end{longtable}
+Concurrency evidence on this branch: \texttt{testSingleFlight100ConcurrentRequests} observed one upstream call for 100 concurrent same-key misses; \texttt{concurrentRequestsRespectProbeBudget} allowed exactly the configured three probes across 20 competing threads; \texttt{testConcurrentFailuresTriggerExactlyOneTransition} left the breaker OPEN after 20 concurrent failures. The focused M-C/M-D suite passed 32/32 tests (0 failures, 0 errors, 0 skipped). These are unit-level results on the current branch, not sign-off for the final integrated candidate.
+
+\subsection{Architecture, SOLID and Pattern Integrity}
+For each pattern, name the concrete implementation, problem solved, rejected alternative, and proof test. For each SOLID principle, use concrete code evidence and explain any limitation or deviation.
+
+\begin{longtable}{L{2.4cm} L{3.5cm} L{4.2cm} L{4.2cm}}\toprule
+\textbf{Decision} & \textbf{Implementation} & \textbf{Rationale / alternative} & \textbf{Code and test evidence}\\\midrule\endhead
+Creational pattern & \todo{pattern and class} & \todo{problem and rejected option} & \todo{file/test link}\\
+Structural pattern & \todo{pattern and class} & \todo{problem and rejected option} & \todo{file/test link}\\
+Behavioral pattern & \todo{pattern and class} & \todo{problem and rejected option} & \todo{file/test link}\\
+SOLID evidence & \todo{principle and module} & \todo{concrete design choice} & \todo{file/test link}\\\bottomrule
+\end{longtable}
+
+\section{Phase 3 -- Final Tests, Coverage and CI}
+Record results from the final integrated candidate, not an earlier branch or an estimate.
+
+\subsection{TDD, Test Execution and Coverage}
+\begin{longtable}{L{3.0cm} L{3.0cm} L{2.7cm} L{3.0cm} L{3.0cm}}\toprule
+\textbf{Module / suite} & \textbf{Command and tool version} & \textbf{Passed / failed / skipped} & \textbf{Coverage result} & \textbf{Raw report / commit}\\\midrule\endhead
+gateway-core & \todo{command/version} & \todo{actual counts} & \todo{actual percentage} & \todo{path/link}\\
+gateway-app & \todo{command/version} & \todo{actual counts} & \todo{actual percentage} & \todo{path/link}\\
+Core business logic total & \todo{measurement method} & \todo{actual counts} & \todo{actual percentage; confirm at least 60\%} & \todo{raw report/link}\\\bottomrule
+\end{longtable}
+List previously designed black-box and white-box test IDs actually executed, their requirement IDs, results and any failure/CAPA links. Explain exclusions and skipped tests.
+
+\subsection{CI and Repository Evidence}
+\begin{longtable}{L{2.1cm} L{2.4cm} L{3.0cm} L{2.4cm} L{3.0cm} L{2.1cm}}\toprule
+\textbf{Run / PR} & \textbf{Commit} & \textbf{Workflow and checks} & \textbf{Result} & \textbf{Evidence link} & \textbf{Reviewer}\\\midrule\endhead
+\todo{run 1} & \todo{hash} & \todo{checks} & \todo{actual result} & \todo{URL} & \todo{name}\\
+\todo{run 2} & \todo{hash} & \todo{checks} & \todo{actual result} & \todo{URL} & \todo{name}\\\bottomrule
+\end{longtable}
+
+\section{Phase 4 -- Final Documentation, Demo and Individual Q\&A}
+\subsection{Reproducible Build and Demo}
+Provide exact prerequisites, environment variables (without secret values), database setup/migration, build/test/run commands, profiles and ports. Distinguish the persistent-data submission configuration from any mock/demo profile. Link to the current README and note any setup caveats.
+
+\begin{enumerate}[label=\arabic*.]
+\item \todo{Start the persistent data layer and apply migrations.}
+\item \todo{Build and run the submitted candidate using exact commands.}
+\item \todo{Demonstrate core successful request path and dashboard.}
+\item \todo{Demonstrate authentication/rate limit/cache/resilience behavior and at least two failure cases.}
+\item \todo{Show metrics/logs/tests that support the observed behavior.}
+\end{enumerate}
+
+\subsection{Individual Contribution and Q\&A Preparation}
+\begin{longtable}{L{2.0cm} L{3.5cm} L{3.5cm} L{3.5cm} L{2.0cm}}\toprule
+\textbf{Member} & \textbf{Owned contribution} & \textbf{Design decision to defend} & \textbf{Test/refactor/failure evidence to explain} & \textbf{Reviewer}\\\midrule\endhead
+\ma & \todo{actual contribution} & \todo{decision} & \todo{evidence} & \todo{name}\\
+\mb & \todo{actual contribution} & \todo{decision} & \todo{evidence} & \todo{name}\\
+\mc & \todo{actual contribution} & \todo{decision} & \todo{evidence} & \todo{name}\\\bottomrule
+\end{longtable}
+Confirm that the M3 AI usage log is current and that each member can explain and justify the material recorded for their work.
+
+\section{Final Status and Sign-off}
+\begin{longtable}{L{4.0cm} L{3.0cm} L{4.0cm} L{3.5cm}}\toprule
+\textbf{Gate} & \textbf{Status} & \textbf{Evidence} & \textbf{Owner / date}\\\midrule\endhead
+All rubric criteria addressed & \todo{status} & \todo{link} & \todo{name/date}\\
+Build, tests and coverage checked & \todo{status} & \todo{link} & \todo{name/date}\\
+PDF and demo rehearsal reviewed & \todo{status} & \todo{link} & \todo{name/date}\\
+Open defects/deviations disclosed & \todo{status} & \todo{link} & \todo{name/date}\\\bottomrule
+\end{longtable}
+\textbf{Unresolved gaps and accepted risks:} \todo{list each item, owner and disposition; write ``None'' only after review}
+
+\end{document}

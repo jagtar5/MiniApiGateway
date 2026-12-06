@@ -1,0 +1,264 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{parskip}
+\usepackage{xurl}
+\usepackage{xcolor}
+\usepackage{float}
+
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue}
+\newcommand{\ma}{Ahmad Nawaz}
+\newcommand{\mb}{Anamta Akmal}
+\newcommand{\mc}{Jagtar Singh}
+\newcommand{\todo}[1]{\textcolor{red!70!black}{\textbf{[TO COMPLETE: #1]}}}
+\newcommand{\evidence}[1]{\texttt{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Mini API Gateway (MAG)}
+\rhead{SE431 -- Milestone 3}
+\rfoot{Page \thepage}
+\setlength{\headheight}{14pt}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.5em}{}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+
+\begin{document}
+\begin{titlepage}\centering
+\IfFileExists{Giki Logo.png}{\includegraphics[width=0.3\textwidth]{Giki Logo.png}}{\mbox{}}\\[0.8cm]
+{\large\bfseries GHULAM ISHAQ KHAN INSTITUTE\\OF ENGINEERING SCIENCES AND TECHNOLOGY}\\[0.2cm]
+Faculty of Computer Science and Engineering\\[0.8cm]
+SE431 -- Software Quality Assurance\\[0.5cm]
+{\LARGE\bfseries Milestone 3: Final SQAP and Quality Evidence}\\[0.4cm]
+{\Large\bfseries Mini API Gateway (MAG)\\[2pt]\normalsize A Lightweight, Resilient Reverse Proxy}\\[1cm]
+Instructor: Dr.\ Mian Muaz Razaq\\[0.8cm]
+{\bfseries Team roster}\\[0.3cm]
+\begin{tabular}{lll}\toprule
+\textbf{Name} & \textbf{Reg. No.} & \textbf{Email}\\\midrule
+\ma & 2023085 & u2023085@giki.edu.pk\\
+\mb & 2023113 & u2023113@giki.edu.pk\\
+\mc & 2023266 & u2023266@giki.edu.pk\\\bottomrule
+\end{tabular}\\[0.6cm]
+Repository: \url{https://github.com/jagtar5/MiniApiGateway}\\[0.3cm]
+Verified submission deadline: \todo{date, time and time zone from Teams/instructor}\\
+Submitted source commit: \todo{full commit hash and branch}
+\end{titlepage}
+\tableofcontents
+\newpage
+
+\section{How to Complete This Template}
+This is a Milestone~3 SQA evidence template. It must be completed from the final integrated candidate and actual repository evidence. Each member fills their own contribution row in every phase, cites evidence, records their reviewer, and marks non-applicable work as \texttt{N/A} with a reason. Do not invent inspection participants, findings, test results, coverage, GQM data, PRs, reviews or CI runs. Preserve M1/M2 records as historical evidence and integrate or cross-reference them rather than copying disconnected sections.
+
+\begin{longtable}{L{2.0cm} L{3.1cm} L{3.1cm} L{3.3cm} L{3.1cm}}\toprule
+\textbf{Member} & \textbf{M3 SQA lead area} & \textbf{Phase contribution} & \textbf{Evidence (artifact/run/link)} & \textbf{Peer review / status}\\\midrule\endhead
+\ma & Final execution, coverage and GQM data & \todo{complete per phase} & \todo{actual evidence} & \todo{reviewer/status}\\
+\mb & Final SQAP and RTM integration & \todo{complete per phase} & \todo{actual evidence} & \todo{reviewer/status}\\
+\mc & Risk register, final audit/CAPA and SCM evidence & \todo{complete per phase} & \todo{actual evidence} & \todo{reviewer/status}\\\bottomrule
+\end{longtable}
+All owners supply evidence from their own construction modules. Proposed cross-review rotation: AN reviews AA, AA reviews JS, and JS reviews AN. Confirm any role change in Phase~0 and record it here.
+
+\section{Scope, Source Revision and Rubric Coverage}
+Identify the submitted build, source commit, branch, runtime profile/data store, tool versions, test environment and known limitations. Ensure every result in this report is reproducible or linked to machine-generated evidence.
+
+\begin{longtable}{L{5.0cm} L{1.6cm} L{4.2cm} L{4.4cm}}\toprule
+\textbf{SE431 M3 criterion} & \textbf{Weight} & \textbf{Evidence section} & \textbf{Status / gap}\\\midrule\endhead
+Final IEEE 730 SQAP & 25\% & \todo{sections/evidence} & \todo{status}\\
+Final test execution and coverage & 20\% & \todo{sections/raw reports} & \todo{status}\\
+GQM measurement program & 15\% & \todo{section/data} & \todo{status}\\
+Final risk register & 15\% & \todo{section/evidence} & \todo{status}\\
+Final audit and CAPA closure & 10\% & \todo{section/evidence} & \todo{status}\\
+Final RTM, SCM and defect traceability & 5\% & \todo{sections/evidence} & \todo{status}\\
+Final presentation and individual Q\&A & 10\% & \todo{section/rehearsal evidence} & \todo{status}\\\bottomrule
+\end{longtable}
+
+\section{Phase 0 -- Baseline and SQA Planning}
+Record the exact verified deadline, starting revision, build/test state, existing RTM and risk-register revision, open M2 findings/CAPA, available analysis/test tools and evidence-storage paths. Confirm the final-build identity and evidence naming rules.
+
+\begin{longtable}{L{2.0cm} L{3.2cm} L{3.2cm} L{3.0cm} L{3.0cm}}\toprule
+\textbf{Member} & \textbf{Work performed} & \textbf{Artifact / decision} & \textbf{Evidence} & \textbf{Review / status}\\\midrule\endhead
+\ma & \todo{AN work or N/A with reason} & \todo{test/coverage baseline} & \todo{link} & \todo{review/status}\\
+\mb & \todo{AA work or N/A with reason} & \todo{SQAP/RTM plan} & \todo{link} & \todo{review/status}\\
+\mc & \todo{JS work or N/A with reason} & \todo{risk/audit/SCM plan} & \todo{link} & \todo{review/status}\\\bottomrule
+\end{longtable}
+
+\section{Phase 1 -- Continuous Quality Evidence Collection}
+Do not defer quality work until the final week. Record code review, test development, risk changes, static-analysis corrections and relevant AI-assisted work as they occur. Draft measurement questions now, but collect and interpret actual final-build values in Phase~3.
+
+\begin{longtable}{L{2.0cm} L{3.2cm} L{3.3cm} L{3.0cm} L{2.9cm}}\toprule
+\textbf{Member} & \textbf{Quality activity} & \textbf{Finding / change} & \textbf{Evidence and requirement IDs} & \textbf{Disposition / reviewer}\\\midrule\endhead
+\ma & M-A pipeline, response framing, HTTP forwarding and CI preparation & Added hop-by-hop header filtering at the upstream and servlet boundaries, preserving end-to-end headers and preventing conflicting \texttt{Transfer-Encoding}/\texttt{Content-Length} responses. Added AN-owned forwarding and servlet regression coverage and aligned the Maven CI runtime with the Java 21 project. & \texttt{ForwardFilterTest}: 3/3 passed; app integration/HTTP contract tests: 8/8 passed; full Maven test phase: 183 tests, 180 passed, 3 skipped, 0 failures/errors. MAG-FR-04, MAG-QR-03/11. & Worktree change awaiting human review, commit and PR; no claimed reviewer or green Actions run yet.\\
+\mb & \todo{SQAP, RTM, risks or module verification} & \todo{actual item} & \todo{link/IDs} & \todo{status/name}\\
+\mc & M-C/M-D verification and M2 carry-forward review; Phase 1 GQM/checklist & Authenticated cache identity now outranks client-supplied \texttt{X-User-Id}; exact open-timeout boundary and probe budget tested. & Targeted/full tests and Checkstyle pass; live mock UI metrics/routes pass; \texttt{/api/slow} returns 504 in about 5 seconds; \texttt{/api/cacheable} framing issue remains. & PR \#9 approved by Ahmad and merged; this follow-up test/evidence awaits PR and planned AA review.\\\bottomrule
+\end{longtable}
+
+\subsection{Jagtar Phase 1 Risk Evidence -- R3 and R5}
+This is an evidence addendum for the existing team risk register; it does not change the team's agreed risk status. For R3 (AI-generated code not explained or verified), the new regressions first failed against the implementation and passed after the fixes, and the full Maven test phase passed. This supports verification evidence but does not prove independent owner review or close the risk; Jagtar's review/defense and peer review remain to be recorded. For R5 (cross-user cache leakage), \texttt{testAuthenticatedIdentityTakesPrecedenceOverUserIdHeader} verifies distinct authenticated tokens do not collide even when both requests carry the same client-supplied user ID. Treat the risk as reduced, not closed, pending integrated runtime and peer-review evidence.
+
+\subsection{Jagtar M-C/M-D M2 Test Execution Checklist}
+This is a Phase~1 execution checklist, not final-candidate sign-off. The full Maven test phase ran on the current worktree; rerun and record results against the integrated Phase~3 candidate. WB-10 remains an explicit design gap. BB-16 has a live timeout scenario result, but no exact-boundary automated case is claimed.
+\begin{longtable}{L{1.8cm} L{1.6cm} L{3.0cm} L{4.0cm} L{3.2cm}}\toprule
+\textbf{Case ID} & \textbf{Req.} & \textbf{Condition} & \textbf{JUnit reference} & \textbf{P1 status / next action}\\\midrule\endhead
+BB-10 & MAG-FR-03 & GET/200 cacheable & \texttt{testCacheHitAndMiss} & Passed in full test phase; rerun on candidate\\
+BB-11 & MAG-FR-03 & GET/non-200 not cached & \texttt{testNon200ResponsesNeverCached} & Passed; rerun on candidate\\
+BB-12 & MAG-FR-03 & Non-GET/200 bypasses cache & \texttt{testNonGetRequestsNeverCached} & Passed; rerun on candidate\\
+BB-13 & MAG-FR-03/MAG-QR-10 & TTL before/after expiry & \texttt{testTtlExpiry}, \texttt{testCacheControlMaxAgeTtl} & Passed; rerun on candidate\\
+BB-16 & MAG-QR-03 & 10-second dummy upstream exceeds 5-second gateway timeout & Live browser request to \texttt{/api/slow} & HTTP 504 in about 5.007s; rerun on candidate; exact boundary not tested\\
+WB-01 & MAG-FR-03 & Non-GET bypass path & \texttt{testNonGetRequestsNeverCached} & Passed; rerun on candidate\\
+WB-02 & MAG-FR-03/MAG-QR-01/MAG-QR-06 & GET miss / single-flight load & \texttt{testCacheHitAndMiss}, \texttt{testSingleFlight100ConcurrentRequests} & Passed; rerun on candidate\\
+WB-03 & MAG-FR-03/MAG-QR-10 & Expired entry reload & \texttt{testTtlExpiry}, \texttt{testCacheControlMaxAgeTtl} & Passed; rerun on candidate\\
+WB-04 & MAG-FR-03/MAG-QR-02 & Valid cache hit & \texttt{testCacheHitAndMiss}, \texttt{testCacheHitBypassesResilientUpstreamClient} & Passed; rerun on candidate\\
+WB-06 & MAG-QR-02 & CLOSED allows requests & \texttt{testInitialStateClosed} & Passed; rerun on candidate\\
+WB-07 & MAG-QR-02 & OPEN rejects before timeout & \texttt{testTripCircuitBreakerFailsFast} & Passed; rerun on candidate\\
+WB-08 & MAG-QR-02/MAG-QR-10 & OPEN timeout; HALF-OPEN probe & \texttt{testOpenToHalfOpenTransition}; \texttt{openTimeoutBoundaryControlsHalfOpenTransition} & Passed; rerun on candidate\\
+WB-09 & MAG-QR-02 & Probe budget exhausted & \texttt{testHalfOpenLimitsProbes}; \texttt{rejectedRequestsDoNotOverdrawProbeBudget} & Passed; rerun on candidate\\
+WB-10 & MAG-QR-02 & OPEN-to-HALF-OPEN CAS loser & No direct JUnit found for the loser branch & Open design gap; add direct concurrency evidence if reachable\\
+WB-11 & MAG-QR-02 & HALF-OPEN probe admitted & \texttt{testOpenToHalfOpenTransition} & Passed; rerun on candidate\\
+M3-JS-CACHE-01 & MAG-QR-06 & Auth token outranks shared client-supplied user ID & \texttt{testAuthenticatedIdentityTakesPrecedenceOverUserIdHeader} & Passed; new P1 regression\\
+M3-JS-CACHE-02 & MAG-FR-03 & PRIVATE directive under Turkish locale & \texttt{testPrivateDirectiveUsesLocaleIndependentCaseMatching} & Passed; new P1 regression\\
+M3-JS-CACHE-03 & MAG-QR-01 & Retry after failed single-flight leader & \texttt{testFailedLoadCanBeRetried} & Passed; new P1 regression\\
+M3-JS-CACHE-04 & MAG-QR-01 & Preserve Error type on single-flight failure & \texttt{testSingleFlightDoesNotWrapErrors} & Passed; new P1 regression\\
+M3-JS-BREAKER-01 & MAG-QR-02 & Rejected probes do not underflow budget & \texttt{rejectedRequestsDoNotOverdrawProbeBudget} & Passed; new P1 regression\\
+M3-JS-BREAKER-02 & MAG-QR-02 & Concurrent calls respect probe budget & \texttt{concurrentRequestsRespectProbeBudget} & Passed; new P1 regression\\
+M3-JS-BREAKER-03 & MAG-QR-02/MAG-QR-10 & Reject just before open timeout; admit at boundary & \texttt{openTimeoutBoundaryControlsHalfOpenTransition} & Passed; new P1 boundary regression\\
+\bottomrule\end{longtable}
+
+M2 carry-forward review: static-analysis report items MC-1 (oversized/malformed cache \texttt{max-age}) and MD-1 (null upstream response handling) are recorded as fixed in the existing M2 evidence; their related tests passed in this P1 test phase. The M2 SpotBugs run remains unusable under JDK~24 and needs a compatible rerun in the later static-analysis phase. The M2 SQA document still has an unfilled inspection/CAPA summary, so no inspection closure is claimed. M-C/M-D traceability for MAG-FR-03 and MAG-QR-02/06 is present. The live BB-16 \texttt{/api/slow} scenario returned HTTP 504 in about 5 seconds, but its exact boundary is not automated; coordinate that test with the M-A owner.
+
+\section{Phase 2 -- Integrated Candidate and Audit Preparation}
+Identify the integrated candidate commit and branch. Review M2 black-box and white-box designs, inspection defects, static-analysis findings, SCM deviations and open risks. Confirm that every issue has an owner and that only verified corrective actions are marked closed.
+
+\subsection{Jagtar Phase 2 Owner Evidence}
+The following is evidence from Jagtar's current owner branch, not the final integrated candidate. The dashboard route-table rendering was extracted from \texttt{loadRoutes()} into \texttt{renderRouteTable()} to separate API/authentication handling from view generation. The authenticated mock dashboard rendered all five configured routes and their controls after the change. The focused M-C/M-D suite passed 32/32 tests; the full local Maven test phase ran 181 tests (178 passed, 3 skipped, 0 failures/errors), and Checkstyle passed. The refactor is uncommitted and awaiting peer review; repeat verification on the integrated candidate.
+
+\subsection{Final IEEE 730 SQAP Completion Matrix}
+Use the mandatory IEEE~730 section structure required by the course. List every required section from the team's approved SQAP outline, show where it is completed, and identify any justified omission or open gap. The matrix below is a tracker, not a substitute for the complete SQAP content.
+
+\begin{longtable}{L{4.0cm} L{3.4cm} L{4.2cm} L{3.6cm}}\toprule
+\textbf{Required SQAP section} & \textbf{M1/M2 source to integrate} & \textbf{M3 update/evidence location} & \textbf{Owner / status}\\\midrule\endhead
+\todo{copy required IEEE 730 section name} & \todo{historical source} & \todo{current location/evidence} & \todo{name/status}\\
+\todo{copy required IEEE 730 section name} & \todo{historical source} & \todo{current location/evidence} & \todo{name/status}\\
+\todo{add rows until the approved section list is complete} & & &\\\bottomrule
+\end{longtable}
+
+\section{Phase 3 -- Final Test Execution, Coverage and GQM}
+\subsection{Executed Black-Box and White-Box Tests}
+Execute the M2-designed cases against the final build. Preserve their case IDs and requirement links. Record actual observed results, environment/profile, test reference and defect/CAPA link for failures. Add M3 tests only with unique IDs and rationale.
+
+\begin{longtable}{L{1.2cm} L{2.1cm} L{1.5cm} L{2.6cm} L{2.5cm} L{2.7cm} L{2.4cm}}\toprule
+\textbf{Case ID} & \textbf{Technique} & \textbf{Req. ID} & \textbf{Input / condition} & \textbf{Expected result} & \textbf{Actual result / status} & \textbf{JUnit / defect evidence}\\\midrule\endhead
+\todo{ID} & \todo{BB/WB} & \todo{ID} & \todo{actual trigger} & \todo{expected} & \todo{observed pass/fail} & \todo{test/link}\\
+\todo{continue rows for every executed case} & & & & & &\\\bottomrule
+\end{longtable}
+
+\subsection{Coverage and Test Run Record}
+\begin{longtable}{L{2.4cm} L{3.1cm} L{2.9cm} L{2.9cm} L{3.8cm}}\toprule
+\textbf{Module/suite} & \textbf{Command, tool/version, profile} & \textbf{Passed/failed/skipped} & \textbf{Actual coverage} & \textbf{Raw report, commit and interpretation}\\\midrule\endhead
+gateway-core & \todo{command and versions} & \todo{actual counts} & \todo{actual value} & \todo{path/link/hash}\\
+gateway-app & \todo{command and versions} & \todo{actual counts} & \todo{actual value} & \todo{path/link/hash}\\
+Core business logic & \todo{measurement denominator/method} & \todo{actual counts} & \todo{actual value; verify at least 60\%} & \todo{raw report and interpretation}\\\bottomrule
+\end{longtable}
+State which tests ran against the final submitted commit. Explain skipped tests, exclusions, failed cases, defects raised and corrective actions. Coverage values must come from the tool output; do not estimate them.
+
+\subsection{Goal-Question-Metric Program}
+Define at least one measurable goal and 2--3 questions. For every question, identify metrics, collection method, data source, owner, actual collected values, interpretation and limitations.
+
+\begin{longtable}{L{2.4cm} L{3.0cm} L{2.5cm} L{2.6cm} L{2.7cm} L{2.0cm}}\toprule
+\textbf{Goal / question} & \textbf{Metric and definition} & \textbf{Collection method} & \textbf{Actual value / period} & \textbf{Interpretation / limitation} & \textbf{Owner}\\\midrule\endhead
+Goal: improve M-C cache isolation and M-D probe admission & Regression tests passing / total; expected probe cap vs. admissions & Maven Surefire/JUnit on integrated candidate & P1 targeted 18/18 passed; full test phase 181 run, 178 passed, 3 skipped & Preliminary only; final candidate and profile still required & JS\\
+Q1: Do authenticated identities remain isolated when client-supplied user IDs match? & Regression result and upstream call count & JUnit \texttt{CachingUpstreamClientTest} & P1 identity regression passed & Does not replace integrated authorization/runtime checks & JS\\
+Q2: Does HALF-OPEN admit no more than its configured probe budget and respect its timeout boundary? & Admitted requests vs. configured probes; state just before/at open duration & JUnit \texttt{CircuitBreakerProbeBudgetTest}, \texttt{CircuitBreakerTimeoutBoundaryTest} & P1 concurrency case admitted only 2 remaining probes; exact open-timeout boundary test passed & Unit-level evidence; repeat on final candidate & JS\\
+Q3: Does the dashboard avoid stale or fabricated metrics on API errors or absent fields? & Metric state and panel responses on authorized/unauthorized and success/failure paths & Browser against mock-profile gateway and dummy upstream & Unauthorized state showed unavailable values; authenticated metrics/routes loaded; \texttt{/api/slow} showed 504 in about 5s; \texttt{/api/cacheable} returned 200 headers but invalid chunk framing (curl exit 56) & Partial: response included both \texttt{Transfer-Encoding: chunked} and \texttt{Content-Length: 50}; request tester blocker is in M-A servlet writer & JS\\\bottomrule
+\end{longtable}
+
+\section{Phase 3 -- Final Risk Register}
+Carry forward the M1/M2 risk history and update each risk with current evidence. Maintain at least five risks. Probability, impact, priority, mitigation, owner and current status are required; include residual risk where applicable. Evaluate whether each mitigation worked using observed M3 evidence.
+
+\begin{longtable}{L{0.8cm} L{2.4cm} L{1.3cm} L{1.3cm} L{1.5cm} L{2.1cm} L{1.7cm} L{2.0cm} L{2.1cm}}\toprule
+\textbf{ID} & \textbf{Risk and evidence} & \textbf{Prob.} & \textbf{Impact} & \textbf{Priority} & \textbf{Mitigation/effectiveness} & \textbf{Owner} & \textbf{Status} & \textbf{Residual risk}\\\midrule\endhead
+R1 & \todo{carry-forward risk} & \todo{value} & \todo{value} & \todo{value} & \todo{actual evidence} & \todo{name} & \todo{status} & \todo{value}\\
+R2 & \todo{carry-forward risk} & \todo{value} & \todo{value} & \todo{value} & \todo{actual evidence} & \todo{name} & \todo{status} & \todo{value}\\
+R3 & \todo{carry-forward risk} & \todo{value} & \todo{value} & \todo{value} & \todo{actual evidence} & \todo{name} & \todo{status} & \todo{value}\\
+R4 & \todo{carry-forward risk} & \todo{value} & \todo{value} & \todo{value} & \todo{actual evidence} & \todo{name} & \todo{status} & \todo{value}\\
+R5 & \todo{carry-forward risk} & \todo{value} & \todo{value} & \todo{value} & \todo{actual evidence} & \todo{name} & \todo{status} & \todo{value}\\\bottomrule
+\end{longtable}
+
+\section{Phase 3 -- Final Audit, CAPA and Defect Disposition}
+Review previous inspection, static-analysis, testing, repository and risk findings. A CAPA item is closed only when its corrective action and verification evidence are linked. Otherwise retain it as open with justification, owner and next action. Do not claim a new formal Fagan inspection unless one was actually conducted with documented roles/process.
+
+\begin{longtable}{L{1.0cm} L{2.2cm} L{2.6cm} L{1.5cm} L{2.7cm} L{2.5cm} L{2.4cm}}\toprule
+\textbf{ID} & \textbf{Source / location} & \textbf{Finding} & \textbf{Severity} & \textbf{Disposition / CAPA} & \textbf{Verification evidence} & \textbf{Owner / status}\\\midrule\endhead
+\todo{ID} & \todo{report/file/line} & \todo{finding} & \todo{level} & \todo{fix/defer/FP and reason} & \todo{test/run/link} & \todo{name/status}\\
+\todo{add a row for each carried-forward and M3 finding} & & & & & &\\\bottomrule
+\end{longtable}
+
+\section{Phase 3 -- Final RTM, SCM and Traceability}
+\subsection{Final Requirements Traceability Matrix}
+Update the project RTM to the final implementation and executed verification state. Include every applicable requirement, implementation status, test design/execution references, actual result, coverage/report link and any related defect/CAPA item.
+
+\begin{longtable}{L{1.1cm} L{2.3cm} L{1.3cm} L{2.0cm} L{2.3cm} L{2.2cm} L{2.4cm} L{1.8cm}}\toprule
+\textbf{Req. ID} & \textbf{Requirement summary} & \textbf{Status} & \textbf{Module/code evidence} & \textbf{Test case IDs} & \textbf{Actual result} & \textbf{Coverage/defect/CAPA link} & \textbf{Owner}\\\midrule\endhead
+\todo{ID} & \todo{summary} & \todo{implemented/partial/not implemented} & \todo{path/commit} & \todo{IDs} & \todo{pass/fail/not run} & \todo{link} & \todo{name}\\
+\todo{continue for every RTM requirement} & & & & & & &\\\bottomrule
+\end{longtable}
+
+\subsection{SCM Quality-Gate Evidence}
+Document the actual branch/PR/merge policy and deviations, reviewers, genuine CI runs, quality gates, contribution traceability and baseline/tag status. Link evidence to the repository. Never claim a review, protection rule, CI check or baseline tag without verifiable evidence. Do not move a shared tag without team approval.
+
+\begin{longtable}{L{2.2cm} L{3.1cm} L{3.4cm} L{3.2cm} L{3.2cm}}\toprule
+\textbf{Evidence item} & \textbf{Expected practice} & \textbf{Actual evidence/link} & \textbf{Deviation / gap} & \textbf{Owner / status}\\\midrule\endhead
+Branches and PRs & \todo{team policy} & \todo{actual branches/PRs} & \todo{gap or none} & \todo{name/status}\\
+Independent reviews & \todo{policy} & \todo{reviewer evidence} & \todo{gap or none} & \todo{name/status}\\
+CI quality gates & \todo{required checks} & \todo{run URLs and results} & \todo{gap or none} & \todo{name/status}\\
+Baseline/tag & \todo{approved convention} & \todo{tag/commit evidence} & \todo{gap or none} & \todo{name/status}\\
+Commit attribution/conventions & \todo{policy} & \todo{history evidence} & \todo{gap or none} & \todo{name/status}\\\bottomrule
+\end{longtable}
+
+\section{Phase 4 -- Final SQAP Consistency, Presentation and Submission}
+\subsection{Cross-Artifact Consistency Review}
+Verify that this SQAP, the SCD report, RTM, risk register, test reports, static-analysis/inspection evidence, AI usage log, README and actual repository all describe the same candidate. List discrepancies and resolution evidence.
+
+\begin{longtable}{L{3.3cm} L{3.6cm} L{3.7cm} L{3.6cm}}\toprule
+\textbf{Compared artifacts} & \textbf{Consistency check} & \textbf{Discrepancy / correction} & \textbf{Reviewer / evidence}\\\midrule\endhead
+SCD report and SQAP & \todo{commit, tests, features, defects} & \todo{result} & \todo{name/link}\\
+RTM and test reports & \todo{IDs, actual results, coverage} & \todo{result} & \todo{name/link}\\
+Risk/CAPA and repository & \todo{status and fix traceability} & \todo{result} & \todo{name/link}\\
+AI log and individual contributions & \todo{adopted material and verification} & \todo{result} & \todo{name/link}\\\bottomrule
+\end{longtable}
+
+\subsection{Individual Presentation and Q\&A}
+\begin{longtable}{L{2.0cm} L{3.5cm} L{3.5cm} L{3.5cm} L{2.0cm}}\toprule
+\textbf{Member} & \textbf{Quality work owned} & \textbf{Finding/measurement to defend} & \textbf{Evidence and limitation to explain} & \textbf{Rehearsed}\\\midrule\endhead
+\ma & \todo{actual SQA contribution} & \todo{actual result} & \todo{link/limitation} & \todo{yes/no}\\
+\mb & \todo{actual SQA contribution} & \todo{actual result} & \todo{link/limitation} & \todo{yes/no}\\
+\mc & \todo{actual SQA contribution} & \todo{actual result} & \todo{link/limitation} & \todo{yes/no}\\\bottomrule
+\end{longtable}
+
+\subsection{Submission Checklist}
+\begin{itemize}[leftmargin=*]
+\item[$\square$] Exact Teams/instructor deadline and submission location verified.
+\item[$\square$] Final SQAP and SCD documents are consistent with the identified source commit.
+\item[$\square$] Raw test/coverage/analysis/CI evidence is retained and linked; results are actual, not estimated.
+\item[$\square$] RTM, risk register, SCM and CAPA reflect final statuses and open gaps.
+\item[$\square$] AI usage log is updated and each member can defend their recorded work.
+\item[$\square$] Both LaTeX documents compile; exported PDFs were visually checked.
+\item[$\square$] Repository link, submission files and upload receipt are retained.
+\end{itemize}
+
+\section*{Final Quality Status}
+\addcontentsline{toc}{section}{Final Quality Status}
+\textbf{Overall status:} \todo{state based on evidence; include release blockers}\\
+\textbf{Open defects or accepted risks:} \todo{list IDs, owners and reasons}\\
+\textbf{Final reviewer sign-off:} \todo{names, dates and evidence}
+
+\end{document}
