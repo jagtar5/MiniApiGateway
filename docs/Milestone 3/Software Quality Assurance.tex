@@ -138,6 +138,9 @@ M2 carry-forward review: static-analysis report items MC-1 (oversized/malformed 
 \section{Phase 2 -- Integrated Candidate and Audit Preparation}
 Identify the integrated candidate commit and branch. Review M2 black-box and white-box designs, inspection defects, static-analysis findings, SCM deviations and open risks. Confirm that every issue has an owner and that only verified corrective actions are marked closed.
 
+\subsection{Jagtar Phase 2 Owner Evidence}
+The following is evidence from Jagtar's current owner branch, not the final integrated candidate. The dashboard route-table rendering was extracted from \texttt{loadRoutes()} into \texttt{renderRouteTable()} to separate API/authentication handling from view generation. The authenticated mock dashboard rendered all five configured routes and their controls after the change. The focused M-C/M-D suite passed 32/32 tests; the full local Maven test phase ran 181 tests (178 passed, 3 skipped, 0 failures/errors), and Checkstyle passed. The refactor is uncommitted and awaiting peer review; repeat verification on the integrated candidate.
+
 \subsection{Final IEEE 730 SQAP Completion Matrix}
 Use the mandatory IEEE~730 section structure required by the course. List every required section from the team's approved SQAP outline, show where it is completed, and identify any justified omission or open gap. The matrix below is a tracker, not a substitute for the complete SQAP content.
 

@@ -103,11 +103,11 @@ Document owner-scoped work completed on separate branches after the interface fr
 \end{longtable}
 
 \subsection{Phase 1 Code-Smell Candidates (JS)}
-The following are owner-scoped candidates for Phase~2 validation, not approved refactorings or confirmed defects:
+The following are owner-scoped candidates, not confirmed defects. Phase~2 validated the dashboard candidate below; the M-C and M-D candidates remain open for further review:
 \begin{itemize}
 \item \texttt{CachingUpstreamClient.executeSingleFlight()} coordinates leader election, cache recheck, upstream execution, cache insertion, future completion and in-flight cleanup. Validate whether this concentration impedes change or testing before proposing a refactor.
 \item \texttt{ClosedState.FailureWindow} represents the failure count and window start in separate atomics. Add a focused concurrent reset/failure test before treating a consistency race as confirmed.
-\item Dashboard \texttt{loadRoutes()} combines request/authentication outcomes, route rendering and TTL controls in one function. Evaluate whether separating rendering from API handling improves maintainability without changing behavior.
+\item Dashboard \texttt{loadRoutes()} combined API/authentication handling and route-table generation. Phase~2 separates rendering into \texttt{renderRouteTable()} and records it as R-3 below.
 \end{itemize}
 Live mock-profile evidence: \texttt{/index.html}, \texttt{/dashboard.js}, authenticated \texttt{/admin/metrics} and \texttt{/admin/routes} returned successfully; the browser displayed all three panels and the \texttt{/api/slow} request tester showed HTTP 504 after about 5 seconds against the 10-second dummy endpoint. A browser request to \texttt{/api/cacheable} remained pending. \texttt{curl} observed HTTP 200 with both \texttt{Transfer-Encoding: chunked} and \texttt{Content-Length: 50}, then exited 56 because the JSON body began where a chunk length was expected. This response-framing defect is in the M-A servlet response writer, outside Jagtar's owned files; it was not changed and remains an integration/demo blocker.
 
@@ -133,7 +133,7 @@ Use at least three genuine code smells or structural problems. For each, include
 \textbf{ID} & \textbf{Smell and location} & \textbf{Owner} & \textbf{Before / after evidence} & \textbf{Regression tests} & \textbf{Status}\\\midrule\endhead
 R-1 & \todo{verified smell} & \todo{member} & \todo{commits/diff} & \todo{tests/results} & \todo{status}\\
 R-2 & \todo{verified smell} & \todo{member} & \todo{commits/diff} & \todo{tests/results} & \todo{status}\\
-R-3 & \todo{verified smell} & \todo{member} & \todo{commits/diff} & \todo{tests/results} & \todo{status}\\\bottomrule
+R-3 & \texttt{dashboard.js}: \texttt{loadRoutes()} mixed API/auth/error handling with route-table and control rendering. & JS & Base \texttt{71874c4} to current uncommitted diff; extracted \texttt{renderRouteTable()}. & \texttt{node --check}; authenticated dashboard rendered all 5 routes and controls; full Maven tests passed. & Implemented; peer review/merge pending.\\\bottomrule
 \end{longtable}
 
 \subsection{Concurrency and Injected-Failure Evidence}
@@ -141,9 +141,10 @@ Describe the actual concurrency mechanisms and cite tests. Record at least two d
 
 \begin{longtable}{L{1.0cm} L{3.0cm} L{3.0cm} L{3.0cm} L{3.0cm} L{1.5cm}}\toprule
 \textbf{ID} & \textbf{Hazard / failure injected} & \textbf{Expected behavior} & \textbf{Actual result} & \textbf{Test/log evidence} & \textbf{Owner}\\\midrule\endhead
-C/F-1 & \todo{scenario} & \todo{expectation} & \todo{observed result} & \todo{link} & \todo{name}\\
-C/F-2 & \todo{scenario} & \todo{expectation} & \todo{observed result} & \todo{link} & \todo{name}\\\bottomrule
+C/F-1 & Upstream delegate throws two timeouts, then succeeds on recovery probe. & Breaker opens at threshold, rejects while OPEN, then closes after successful HALF-OPEN probe. & Tests asserted timeout failures, fail-fast rejection, recovery probe success and normal request after recovery. & \texttt{ResilientUpstreamClientTest.testTripCircuitBreakerFailsFast}; \texttt{testCircuitRecoversViaProbe}. & JS\\
+C/F-2 & Upstream delegate returns HTTP 500 twice. & Each 5xx counts as failure; threshold opens breaker and next request fails fast. & Two 500 responses opened circuit; third request was rejected. & \texttt{ResilientUpstreamClientTest.testUpstream5xxRecordsFailure}. & JS\\\bottomrule
 \end{longtable}
+Concurrency evidence on this branch: \texttt{testSingleFlight100ConcurrentRequests} observed one upstream call for 100 concurrent same-key misses; \texttt{concurrentRequestsRespectProbeBudget} allowed exactly the configured three probes across 20 competing threads; \texttt{testConcurrentFailuresTriggerExactlyOneTransition} left the breaker OPEN after 20 concurrent failures. The focused M-C/M-D suite passed 32/32 tests (0 failures, 0 errors, 0 skipped). These are unit-level results on the current branch, not sign-off for the final integrated candidate.
 
 \subsection{Architecture, SOLID and Pattern Integrity}
 For each pattern, name the concrete implementation, problem solved, rejected alternative, and proof test. For each SOLID principle, use concrete code evidence and explain any limitation or deviation.

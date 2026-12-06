@@ -79,6 +79,71 @@ document.getElementById('btn-refresh-metrics').addEventListener('click', refresh
 // Panel 2: Routes and cache settings viewer
 // =====================================================================
 
+function renderRouteTable(routes, rulesByRoute) {
+    if (!Array.isArray(routes) || routes.length === 0) {
+        return '<span style="color: var(--text-muted)">No active routes registered in snapshot.</span>';
+    }
+
+    let html = `
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: left;">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--border); color: var(--text-secondary);">
+                        <th style="padding: 0.5rem;">Route ID</th>
+                        <th style="padding: 0.5rem;">Pattern</th>
+                        <th style="padding: 0.5rem;">Target Upstream</th>
+                        <th style="padding: 0.5rem;">Cache</th>
+                        <th style="padding: 0.5rem;">TTL (s)</th>
+                        <th style="padding: 0.5rem;">Auth</th>
+                        <th style="padding: 0.5rem;">Rate limit / window</th>
+                        <th style="padding: 0.5rem;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
+    routes.forEach(route => {
+        const cacheBadge = route.cacheEnabled
+            ? `<span style="color: var(--accent-emerald); font-weight:600;">ENABLED</span>`
+            : `<span style="color: var(--text-muted);">DISABLED</span>`;
+        const authBadge = route.authRequired
+            ? `<span style="color: var(--accent-amber); font-weight:600;">REQUIRED</span>`
+            : `<span style="color: var(--text-muted);">OPTIONAL</span>`;
+        const upstreams = (route.upstreamUrls || []).join(', ');
+        const rateLimit = rulesByRoute.get(route.id);
+
+        html += `
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.04);">
+                <td style="padding: 0.5rem; font-weight:600; color: var(--accent-cyan);">${escapeHtml(route.id)}</td>
+                <td style="padding: 0.5rem;"><code>${escapeHtml(route.pathPattern)}</code></td>
+                <td style="padding: 0.5rem; color: var(--text-secondary);">${escapeHtml(upstreams)}</td>
+                <td style="padding: 0.5rem;">${cacheBadge}</td>
+                <td style="padding: 0.5rem;">
+                    <input type="number" id="ttl-${escapeHtml(route.id)}" value="${route.cacheTtlSeconds ?? 0}"
+                           style="width: 60px; background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 0.75rem;" />
+                </td>
+                <td style="padding: 0.5rem;">${authBadge}</td>
+                <td style="padding: 0.5rem;">
+                    <input type="number" min="1" id="limit-${escapeHtml(route.id)}"
+                           value="${rateLimit ? rateLimit.limit : ''}" placeholder="Off"
+                           style="width: 60px; background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 0.75rem;" />
+                    <small style="display:block;color:var(--text-muted);">${rateLimit ? `${escapeHtml(rateLimit.algorithm)} / ${rateLimit.windowSeconds}s` : 'No rule'}</small>
+                </td>
+                <td style="padding: 0.5rem;">
+                    <button onclick="updateRouteTtl('${escapeHtml(route.id)}')"
+                            style="background: var(--accent-blue); color: #fff; border:none; padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem; cursor: pointer;">
+                        Update TTL
+                    </button>
+                    <button onclick="updateRouteLimit('${escapeHtml(route.id)}')"
+                            style="background: var(--accent-emerald); color: #fff; border:none; padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem; cursor: pointer;">
+                        Set limit
+                    </button>
+                </td>
+            </tr>`;
+    });
+
+    return `${html}</tbody></table></div>`;
+}
+
 async function loadRoutes() {
     const container = document.getElementById('routes-list');
     try {
@@ -104,70 +169,7 @@ async function loadRoutes() {
         const routes = await response.json();
         const rules = await rulesResponse.json();
         const rulesByRoute = new Map(rules.map(rule => [rule.routeId, rule]));
-        if (!Array.isArray(routes) || routes.length === 0) {
-            container.innerHTML = '<span style="color: var(--text-muted)">No active routes registered in snapshot.</span>';
-            return;
-        }
-
-        let html = `
-            <div style="overflow-x: auto;">
-                <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: left;">
-                    <thead>
-                        <tr style="border-bottom: 1px solid var(--border); color: var(--text-secondary);">
-                            <th style="padding: 0.5rem;">Route ID</th>
-                            <th style="padding: 0.5rem;">Pattern</th>
-                            <th style="padding: 0.5rem;">Target Upstream</th>
-                            <th style="padding: 0.5rem;">Cache</th>
-                            <th style="padding: 0.5rem;">TTL (s)</th>
-                            <th style="padding: 0.5rem;">Auth</th>
-                            <th style="padding: 0.5rem;">Rate limit / window</th>
-                            <th style="padding: 0.5rem;">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>`;
-
-        routes.forEach(route => {
-            const cacheBadge = route.cacheEnabled
-                ? `<span style="color: var(--accent-emerald); font-weight:600;">ENABLED</span>`
-                : `<span style="color: var(--text-muted);">DISABLED</span>`;
-            const authBadge = route.authRequired
-                ? `<span style="color: var(--accent-amber); font-weight:600;">REQUIRED</span>`
-                : `<span style="color: var(--text-muted);">OPTIONAL</span>`;
-            const upstreams = (route.upstreamUrls || []).join(', ');
-            const rateLimit = rulesByRoute.get(route.id);
-
-            html += `
-                <tr style="border-bottom: 1px solid rgba(255,255,255,0.04);">
-                    <td style="padding: 0.5rem; font-weight:600; color: var(--accent-cyan);">${escapeHtml(route.id)}</td>
-                    <td style="padding: 0.5rem;"><code>${escapeHtml(route.pathPattern)}</code></td>
-                    <td style="padding: 0.5rem; color: var(--text-secondary);">${escapeHtml(upstreams)}</td>
-                    <td style="padding: 0.5rem;">${cacheBadge}</td>
-                    <td style="padding: 0.5rem;">
-                        <input type="number" id="ttl-${escapeHtml(route.id)}" value="${route.cacheTtlSeconds ?? 0}" 
-                               style="width: 60px; background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 0.75rem;" />
-                    </td>
-                    <td style="padding: 0.5rem;">${authBadge}</td>
-                    <td style="padding: 0.5rem;">
-                        <input type="number" min="1" id="limit-${escapeHtml(route.id)}"
-                               value="${rateLimit ? rateLimit.limit : ''}" placeholder="Off"
-                               style="width: 60px; background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 0.75rem;" />
-                        <small style="display:block;color:var(--text-muted);">${rateLimit ? `${escapeHtml(rateLimit.algorithm)} / ${rateLimit.windowSeconds}s` : 'No rule'}</small>
-                    </td>
-                    <td style="padding: 0.5rem;">
-                        <button onclick="updateRouteTtl('${escapeHtml(route.id)}')" 
-                                style="background: var(--accent-blue); color: #fff; border:none; padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem; cursor: pointer;">
-                            Update TTL
-                        </button>
-                        <button onclick="updateRouteLimit('${escapeHtml(route.id)}')"
-                                style="background: var(--accent-emerald); color: #fff; border:none; padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem; cursor: pointer;">
-                            Set limit
-                        </button>
-                    </td>
-                </tr>`;
-        });
-
-        html += `</tbody></table></div>`;
-        container.innerHTML = html;
+        container.innerHTML = renderRouteTable(routes, rulesByRoute);
     } catch (err) {
         console.error('Failed to load routes:', err);
         container.innerHTML = `<span style="color: var(--accent-rose)">Error connecting to Admin API: ${escapeHtml(err.message)}</span>`;
