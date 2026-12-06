@@ -30,3 +30,16 @@ This log records only verified M3 AI-assisted activity. Each member should add a
 - **Commands / versions:** Apache Maven 3.9.11, Oracle JDK 24.0.2, Node.js v22.19.0. `mvn -q -pl gateway-core -Djacoco.skip=true -Dnet.bytebuddy.experimental=true -Dtest=CachingUpstreamClientTest,ResilientUpstreamClientTest,CircuitBreakerTest,CircuitBreakerProbeBudgetTest,CircuitBreakerTimeoutBoundaryTest test`; `mvn -q -Djacoco.skip=true -Dnet.bytebuddy.experimental=true test checkstyle:check`; `node --check gateway-app\src\main\resources\static\dashboard.js`; `git diff --check`.
 - **Commit / PR:** No commit or PR for this Phase 2 work yet. Current base is `71874c4`; integration and review remain pending.
 - **Open confirmation:** Confirm exact model/version if available, review/adoption, peer-review evidence, and integrated-candidate rerun.
+
+### M3-JS-03 — Phase 3 integrated-candidate verification and evidence
+
+- **Date:** 2026-12-07
+- **Module / deliverables:** M-C/M-D final test evidence; static-analysis triage; risk register, CAPA and SCM evidence.
+- **AI tool / model version:** AI assistant using Copilot SDK in VS Code. Exact underlying model and version are not exposed in this session.
+- **Purpose and activity:** Reconcile the integrated `main` candidate with the M3 execution plan, inspect generated Surefire/JaCoCo/Checkstyle/SpotBugs reports, classify each analysis finding, and record verified CI/PR/review/tag evidence without changing implementation code or another member's code.
+- **Material generated and retained:** Dated machine reports under `docs/static-analysis/raw/m3-2026-12-07/` and `docs/test-results/m3-2026-12-07/`; `docs/static-analysis/m3-static-analysis-report.md`; `docs/scm/m3-scm-evidence.md`; updated `docs/risk-register.md`; Jagtar's Phase 3 rows in the M3 SE423/SQA documents; this entry.
+- **Human modifications / review:** No independent human edits or review of this evidence are recorded yet. Deferred findings, skipped tests, missing inspection evidence, and the successful-cacheable-response verification gap remain explicitly open with owners.
+- **Verification performed:** On candidate `b7813301f582a331b165d3ff89f03f22d5777b8b`, Maven verification passed 187 tests (184 passed, 3 skipped, 0 failures/errors). JaCoCo reported 90.81% line and 79.84% branch coverage for `gateway-core`, and 64.52% line and 43.59% branch coverage for `gateway-app`; the configured 60% gate passed. Checkstyle reported 4 warnings. SpotBugs reported 11 core and 3 app findings; the report goal succeeded, while `spotbugs:check` failed on those findings. GitHub Actions run #19 passed on the same candidate.
+- **Commands / versions:** Apache Maven 3.9.11; Eclipse Temurin JDK 21.0.13.1+2-LTS; Checkstyle Maven plugin 3.5.0 / engine 9.3; SpotBugs Maven plugin 4.8.6.4 / engine 4.8.6; JaCoCo 0.8.12. `mvn -B -ntp clean verify`; `mvn -B -ntp -pl gateway-core,gateway-app checkstyle:check`; `mvn -B -ntp -pl gateway-core,gateway-app spotbugs:spotbugs`; `mvn -B -ntp -pl gateway-core,gateway-app spotbugs:check`.
+- **Commit / PR:** Candidate is the merged `main` revision `b781330`; this evidence branch has not been committed or opened as a PR.
+- **Open confirmation:** Jagtar should review the evidence and retain the documented owner follow-ups. AA/AN should disposition their findings and evidence gaps. The exact model/version is unavailable.

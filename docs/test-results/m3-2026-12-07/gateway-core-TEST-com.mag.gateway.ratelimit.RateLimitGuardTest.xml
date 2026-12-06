@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.mag.gateway.ratelimit.RateLimitGuardTest" time="0.055" tests="5" errors="0" skipped="0" failures="0">
+  <testcase name="shortCircuitsAfterLimit" classname="com.mag.gateway.ratelimit.RateLimitGuardTest" time="0.003"/>
+  <testcase name="unchangedRuleKeepsItsCountersAcrossReload" classname="com.mag.gateway.ratelimit.RateLimitGuardTest" time="0.043"/>
+  <testcase name="routeWithoutRuleIsNotLimited" classname="com.mag.gateway.ratelimit.RateLimitGuardTest" time="0.001"/>
+  <testcase name="fallsBackToClientIpWhenPrimaryKeyMissing" classname="com.mag.gateway.ratelimit.RateLimitGuardTest" time="0.001"/>
+  <testcase name="unidentifiableCallersShareOneAnonymousBucket" classname="com.mag.gateway.ratelimit.RateLimitGuardTest" time="0.002"/>
+</testsuite>

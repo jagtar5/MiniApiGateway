@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.mag.app.GatewayIntegrationTest" time="11.772" tests="7" errors="0" skipped="0" failures="0">
+  <testcase name="testAdminRoutesListingAndUpdating" classname="com.mag.app.GatewayIntegrationTest" time="2.244">
+    <system-out><![CDATA[02:25:35.142 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.mag.app.GatewayIntegrationTest]: GatewayIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+02:25:35.528 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.mag.app.GatewayApplication for test class com.mag.app.GatewayIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.4)
+
+2026-12-07T02:25:37.054+05:00  INFO 34644 --- [mini-api-gateway] [           main] com.mag.app.GatewayIntegrationTest       : Starting GatewayIntegrationTest using Java 21.0.13.1 with PID 34644 (started by LENOVO P51 in %REPOSITORY_ROOT%\gateway-app)
+2026-12-07T02:25:37.057+05:00  INFO 34644 --- [mini-api-gateway] [           main] com.mag.app.GatewayIntegrationTest       : The following 1 profile is active: "mock"
+2026-12-07T02:25:40.571+05:00  INFO 34644 --- [mini-api-gateway] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-07T02:25:40.600+05:00  INFO 34644 --- [mini-api-gateway] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-07T02:25:40.601+05:00  INFO 34644 --- [mini-api-gateway] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.30]
+2026-12-07T02:25:40.749+05:00  INFO 34644 --- [mini-api-gateway] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-07T02:25:40.752+05:00  INFO 34644 --- [mini-api-gateway] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 3630 ms
+2026-12-07T02:25:41.870+05:00  INFO 34644 --- [mini-api-gateway] [           main] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page: class path resource [static/index.html]
+2026-12-07T02:25:43.225+05:00  INFO 34644 --- [mini-api-gateway] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 3 endpoints beneath base path '/actuator'
+2026-12-07T02:25:43.417+05:00  INFO 34644 --- [mini-api-gateway] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 50983 (http) with context path '/'
+2026-12-07T02:25:43.445+05:00  INFO 34644 --- [mini-api-gateway] [           main] com.mag.app.GatewayIntegrationTest       : Started GatewayIntegrationTest in 7.399 seconds (process running for 12.482)
+2026-12-07T02:25:45.634+05:00  INFO 34644 --- [mini-api-gateway] [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-07T02:25:45.635+05:00  INFO 34644 --- [mini-api-gateway] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-07T02:25:45.636+05:00  INFO 34644 --- [mini-api-gateway] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+]]></system-out>
+    <system-err><![CDATA[WARNING: A Java agent has been loaded dynamically (%USERPROFILE%\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.19\byte-buddy-agent-1.14.19.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+]]></system-err>
+  </testcase>
+  <testcase name="testCircuitBreakerFailsFastInGateway" classname="com.mag.app.GatewayIntegrationTest" time="0.043"/>
+  <testcase name="testDashboardStaticFiles" classname="com.mag.app.GatewayIntegrationTest" time="0.093"/>
+  <testcase name="testAdminRateLimitRuleIsEnforced" classname="com.mag.app.GatewayIntegrationTest" time="0.103"/>
+  <testcase name="testAuthRequiredRejectsMissingToken" classname="com.mag.app.GatewayIntegrationTest" time="0.021"/>
+  <testcase name="testCacheableResponseDoesNotExposeHopByHopFraming" classname="com.mag.app.GatewayIntegrationTest" time="0.013"/>
+  <testcase name="testAdminMetricsSecurity" classname="com.mag.app.GatewayIntegrationTest" time="0.021"/>
+</testsuite>
