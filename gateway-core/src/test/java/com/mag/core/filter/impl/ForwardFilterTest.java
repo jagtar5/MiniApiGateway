@@ -78,4 +78,40 @@ class ForwardFilterTest {
                 .build()
                 .proceed(context));
     }
+
+    @Test
+    void stripsHopByHopHeadersAndForwardsEndToEndHeadersOnly() {
+        UpstreamClient upstream = mock(UpstreamClient.class);
+        when(upstream.execute(any())).thenReturn(UpstreamResponse.builder()
+                .statusCode(200)
+                .header("Content-Type", "application/json")
+                .header("Content-Length", "50")
+                .header("Transfer-Encoding", "chunked")
+                .header("Connection", "keep-alive")
+                .body("{\"ok\":true}")
+                .build());
+        GatewayContext context = new GatewayContext(GatewayRequest.builder()
+                .method("GET")
+                .path("/resource")
+                .header("Connection", "close")
+                .header("X-Original", "preserved")
+                .build());
+        RouteConfig route = RouteConfig.builder().id("test").pathPattern("/resource").build();
+
+        new PipelineBuilder(route)
+                .withRequestId(new RequestIdFilter())
+                .withForward(new ForwardFilter(upstream))
+                .build()
+                .proceed(context);
+
+        org.mockito.ArgumentCaptor<GatewayRequest> requestCaptor =
+                org.mockito.ArgumentCaptor.forClass(GatewayRequest.class);
+        verify(upstream).execute(requestCaptor.capture());
+        assertEquals("preserved", requestCaptor.getValue().getHeader("X-Original"));
+        assertFalse(requestCaptor.getValue().getHeaders().containsKey("Connection"));
+        assertEquals("application/json", context.getResponse().getHeader("Content-Type"));
+        assertFalse(context.getResponse().getHeaders().containsKey("Content-Length"));
+        assertFalse(context.getResponse().getHeaders().containsKey("Transfer-Encoding"));
+        assertFalse(context.getResponse().getHeaders().containsKey("Connection"));
+    }
 }

@@ -2,6 +2,24 @@
 
 This log records only verified M3 AI-assisted activity. Each member should add and maintain their own entries. Do not copy M2 history into this file or claim human review, adoption, or verification without evidence.
 
+## Ahmad Nawaz (2023085)
+
+### M3-AN-01 - Phase 1 M-A pipeline, forwarding and CI preparation
+
+- **Date:** 2026-12-07
+- **Module / deliverables:** M-A proxy pipeline response/forwarding boundaries and Maven CI Java runtime.
+- **AI tool / model version:** AI assistant using Copilot SDK in VS Code. The exact underlying model and version are not exposed in this session.
+- **Purpose and activity:** Review the AN-owned M-A forwarding path, identify the cacheable response-framing defect recorded during M-C live verification, add focused red/green coverage, strip hop-by-hop headers at the upstream and servlet boundaries, and align the workflow runtime with Java 24.
+- **Merge failure correction:** PR #11's Java 24 Maven run failed because `RequestIdFilter` used `UUID` without `java.util.UUID` import. Restored the missing import and reran the local AN verification scope.
+- **Material generated and retained:** Changes in `ForwardFilter`, `SimpleHttpUpstreamClient`, `GatewayServletEntryPoint`, `ForwardFilterTest`, `GatewayIntegrationTest`, and `.github/workflows/maven-tests.yml`; this AI-log entry; AN Phase 1 rows in the M3 SE423 and SE431 documents.
+- **Human modifications / review:** No independent human edits or peer review are evidenced. The changes are uncommitted at the time of this entry. Ahmad Nawaz must review the diff and provide or obtain the planned peer reviewer/PR evidence.
+- **Verification performed:** The AN focused core `ForwardFilterTest` run passed 3/3. The app integration/HTTP contract run passed 8/8. The full Maven test phase passed 163 core tests and 20 app tests (183 total): 180 passed, 3 skipped, 0 failures and 0 errors. The workflow change itself has not been exercised by a genuine GitHub Actions run.
+- **Post-merge failure verification:** PR #11 failed at gateway-core compilation because `RequestIdFilter` referenced `UUID` without import. After restoring `java.util.UUID`, the focused request-ID/forwarding run passed 6/6 and the current worktree full Maven suite passed 72 tests: 69 passed, 3 skipped, 0 failures and 0 errors. A genuine GitHub Actions rerun is still required.
+- **Commands / versions:** OpenJDK 21.0.13.1. `mvn -B -ntp -pl gateway-core -Dtest=ForwardFilterTest -Dnet.bytebuddy.experimental=true test`; `mvn -B -ntp -pl gateway-app -am -Dtest=GatewayIntegrationTest,SimpleHttpUpstreamClientLspContractTest -Dsurefire.failIfNoSpecifiedTests=false -Dnet.bytebuddy.experimental=true test`; `mvn -B -ntp test -Dnet.bytebuddy.experimental=true`.
+- **Related files:** `gateway-core/src/main/java/com/mag/core/filter/impl/ForwardFilter.java`; `gateway-core/src/test/java/com/mag/core/filter/impl/ForwardFilterTest.java`; `gateway-app/src/main/java/com/mag/app/upstream/SimpleHttpUpstreamClient.java`; `gateway-app/src/main/java/com/mag/app/servlet/GatewayServletEntryPoint.java`; `gateway-app/src/test/java/com/mag/app/GatewayIntegrationTest.java`; `.github/workflows/maven-tests.yml`; `docs/Milestone 3/Software construction and Development.tex`; `docs/Milestone 3/Software Quality Assurance.tex`.
+- **Commit / PR:** None at the time of this entry.
+- **Open confirmation:** Confirm the exact AI model/version, human adoption/review, commit/PR, reviewer, and a real Actions run on the candidate revision.
+
 ## Jagtar Singh (2023266)
 
 ### M3-JS-01 — Phase 1 M-C, M-D, dashboard, and quality preparation

@@ -10,6 +10,7 @@ import com.mag.core.upstream.UpstreamResponse;
 
 import java.util.Map;
 import java.util.Objects;
+import java.util.Locale;
 
 /**
  * M-A: Proxy Pipeline
@@ -42,7 +43,8 @@ public class ForwardFilter implements GatewayFilter {
                 .statusCode(upstreamResponse.getStatusCode())
                 .body(upstreamResponse.getBody());
         for (Map.Entry<String, String> header : upstreamResponse.getHeaders().entrySet()) {
-            if (!RequestIdFilter.HEADER_REQUEST_ID.equalsIgnoreCase(header.getKey())) {
+            if (!isHopByHopHeader(header.getKey())
+                    && !RequestIdFilter.HEADER_REQUEST_ID.equalsIgnoreCase(header.getKey())) {
                 response.header(header.getKey(), header.getValue());
             }
         }
@@ -57,7 +59,8 @@ public class ForwardFilter implements GatewayFilter {
                 .method(original.getMethod())
                 .path(original.getPath());
         for (Map.Entry<String, String> header : original.getHeaders().entrySet()) {
-            if (!RequestIdFilter.HEADER_REQUEST_ID.equalsIgnoreCase(header.getKey())) {
+            if (!isHopByHopHeader(header.getKey())
+                    && !RequestIdFilter.HEADER_REQUEST_ID.equalsIgnoreCase(header.getKey())) {
                 request.header(header.getKey(), header.getValue());
             }
         }
@@ -66,5 +69,18 @@ public class ForwardFilter implements GatewayFilter {
         }
         original.getQueryParams().forEach(request::queryParam);
         return request.build();
+    }
+
+    private boolean isHopByHopHeader(String name) {
+        String normalized = name == null ? "" : name.toLowerCase(Locale.ROOT);
+        return "connection".equals(normalized)
+                || "keep-alive".equals(normalized)
+                || "proxy-authenticate".equals(normalized)
+                || "proxy-authorization".equals(normalized)
+                || "te".equals(normalized)
+                || "trailer".equals(normalized)
+                || "transfer-encoding".equals(normalized)
+                || "upgrade".equals(normalized)
+                || "content-length".equals(normalized);
     }
 }

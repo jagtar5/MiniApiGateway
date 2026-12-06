@@ -26,6 +26,7 @@ import java.io.IOException;
 import java.util.Enumeration;
 import java.util.Map;
 import java.util.UUID;
+import java.util.Locale;
 
 /**
  * Servlet entry point — maps incoming gateway requests to the upstream decorator chain.
@@ -149,12 +150,27 @@ public class GatewayServletEntryPoint {
             throws IOException {
         httpResponse.setStatus(response.getStatusCode());
         for (Map.Entry<String, String> header : response.getHeaders().entrySet()) {
-            httpResponse.setHeader(header.getKey(), header.getValue());
+            if (!isHopByHopHeader(header.getKey())) {
+                httpResponse.setHeader(header.getKey(), header.getValue());
+            }
         }
         if (requestId != null) {
             httpResponse.setHeader(HEADER_REQUEST_ID, requestId);
         }
         httpResponse.getWriter().write(response.getBody());
+    }
+
+    private boolean isHopByHopHeader(String name) {
+        String normalized = name == null ? "" : name.toLowerCase(Locale.ROOT);
+        return "connection".equals(normalized)
+                || "keep-alive".equals(normalized)
+                || "proxy-authenticate".equals(normalized)
+                || "proxy-authorization".equals(normalized)
+                || "te".equals(normalized)
+                || "trailer".equals(normalized)
+                || "transfer-encoding".equals(normalized)
+                || "upgrade".equals(normalized)
+                || "content-length".equals(normalized);
     }
 
     private RouteConfig findMatchingRoute(String path, String method) {
