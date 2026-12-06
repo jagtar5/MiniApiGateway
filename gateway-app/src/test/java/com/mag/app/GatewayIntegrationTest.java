@@ -1,6 +1,7 @@
 package com.mag.app;
 
 import com.mag.core.resilience.CircuitBreaker;
+import com.mag.gateway.config.RateLimitRuleConfig;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.util.UUID;
 import java.util.List;
 import java.util.Map;
 
@@ -55,6 +57,7 @@ class GatewayIntegrationTest {
         ResponseEntity<String> jsResponse = restTemplate.getForEntity(getBaseUrl() + "/dashboard.js", String.class);
         assertEquals(HttpStatus.OK, jsResponse.getStatusCode());
         assertTrue(jsResponse.getBody().contains("refreshMetrics"));
+        assertTrue(jsResponse.getBody().contains("updateRouteLimit"));
     }
 
     @Test
@@ -96,12 +99,38 @@ class GatewayIntegrationTest {
     }
 
     @Test
+    @DisplayName("Admin rate-limit rule is enforced by the gateway pipeline (MAG-FR-02)")
+    void testAdminRateLimitRuleIsEnforced() {
+        RateLimitRuleConfig rule = new RateLimitRuleConfig("route-fast", "fixed-window", 1, 60);
+        HttpEntity<RateLimitRuleConfig> entity = new HttpEntity<>(rule, createAdminHeaders());
+        ResponseEntity<RateLimitRuleConfig> configured = restTemplate.exchange(
+                getBaseUrl() + "/admin/rules/route-fast",
+                HttpMethod.PUT,
+                entity,
+                RateLimitRuleConfig.class);
+        assertEquals(HttpStatus.OK, configured.getStatusCode());
+
+        ResponseEntity<String> first = restTemplate.getForEntity(getBaseUrl() + "/api/fast", String.class);
+        ResponseEntity<String> second = restTemplate.getForEntity(getBaseUrl() + "/api/fast", String.class);
+        assertFalse(first.getStatusCode().isSameCodeAs(HttpStatus.TOO_MANY_REQUESTS));
+        assertEquals(HttpStatus.TOO_MANY_REQUESTS, second.getStatusCode());
+        assertEquals("1", second.getHeaders().getFirst("Retry-After"));
+
+        restTemplate.exchange(
+                getBaseUrl() + "/admin/rules/route-fast",
+                HttpMethod.DELETE,
+                new HttpEntity<>(createAdminHeaders()),
+                Map.class);
+    }
+
+    @Test
     @DisplayName("Gateway route with authRequired returns 401 when token is missing")
     void testAuthRequiredRejectsMissingToken() {
         // Route /api/items/** requires auth
         ResponseEntity<String> response = restTemplate.getForEntity(getBaseUrl() + "/api/items/123", String.class);
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
         assertTrue(response.getBody().contains("401 Unauthorized"));
+        UUID.fromString(response.getHeaders().getFirst("X-Request-Id"));
     }
 
     @Test

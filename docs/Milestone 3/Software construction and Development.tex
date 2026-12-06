@@ -84,7 +84,6 @@ Live demo and individual Q\&A & 10\% & \todo{section and rehearsal evidence} & \
 
 \section{Phase 0 -- Kickoff, Baseline and Interface Freeze}
 Record the verified deadline, starting commit, working-tree state, baseline build/test results, open defects, agreed interfaces, route/configuration contracts and task owners. List any changes to M1/M2 assumptions and explain why they were necessary.
-Review the supplied \texttt{main (1).json} ruleset export and verify the live GitHub settings. The export currently allows squash merges despite the team's TDD-history convention and records non-strict status checks; report the final corrected settings and the evidence used to verify them.
 
 \begin{longtable}{L{2.0cm} L{3.1cm} L{3.2cm} L{3.1cm} L{3.1cm}}\toprule
 \textbf{Member} & \textbf{Work performed} & \textbf{Decision or artifact} & \textbf{Evidence} & \textbf{Review / status}\\\midrule\endhead
@@ -166,19 +165,6 @@ List previously designed black-box and white-box test IDs actually executed, the
 \todo{run 1} & \todo{hash} & \todo{checks} & \todo{actual result} & \todo{URL} & \todo{name}\\
 \todo{run 2} & \todo{hash} & \todo{checks} & \todo{actual result} & \todo{URL} & \todo{name}\\\bottomrule
 \end{longtable}
-
-\subsection{Main Branch Ruleset Verification}
-Record the active ruleset export and verify its live behavior. The supplied \texttt{main (1).json} is a baseline snapshot, not evidence that subsequent corrections were applied. Confirm the exact required check name from a successful GitHub Actions run and test the gate with a PR.
-\begin{longtable}{L{3.0cm} L{4.2cm} L{4.7cm} L{3.0cm}}\toprule
-\textbf{Setting} & \textbf{M3 expected state} & \textbf{Actual state and evidence} & \textbf{Gap / owner}\\\midrule\endhead
-Target and enforcement & Active on \texttt{refs/heads/main} & \todo{live settings/export} & \todo{gap or none}\\
-Pull request and approval & PR required; one non-author approval & \todo{live settings and test PR} & \todo{gap or none}\\
-Stale approvals & Dismiss on new push & \todo{live settings/test evidence} & \todo{gap or none}\\
-Required CI check & Exact successful Actions check context; no missing/mismatched context & \todo{workflow/job name and run URL} & \todo{gap or none}\\
-Merge methods & Preserve TDD history; disable squash unless the team explicitly approves an exception & \todo{live setting/export} & \todo{gap or none}\\
-Strict status and bypass & Prefer up-to-date branch; document any exception and all bypass actors & \todo{live setting/export} & \todo{gap or none}\\\bottomrule
-\end{longtable}
-The supplied export records squash as allowed and \texttt{strict\_required\_status\_checks\_policy} as false. Keep these as open deviations until the live ruleset is corrected or the team documents an approved rationale. Do not claim CI enforcement from a workflow run alone; show that GitHub requires the check before merge.
 
 \section{Phase 4 -- Final Documentation, Demo and Individual Q\&A}
 \subsection{Reproducible Build and Demo}
