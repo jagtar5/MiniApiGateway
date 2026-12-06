@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Collections;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
@@ -29,7 +30,7 @@ public final class CacheKey {
     private final String userScope;
 
     public CacheKey(String method, String path, Map<String, String> queryParams, String userScope) {
-        this.method = Objects.requireNonNull(method, "method").toUpperCase();
+        this.method = Objects.requireNonNull(method, "method").toUpperCase(Locale.ROOT);
         this.path = Objects.requireNonNull(path, "path");
         this.queryParams = (queryParams == null || queryParams.isEmpty())
                 ? Collections.emptyMap()
@@ -44,13 +45,13 @@ public final class CacheKey {
     }
 
     private static String extractUserScope(GatewayRequest request) {
-        String userId = getHeaderCaseInsensitive(request, "X-User-Id");
-        if (userId != null && !userId.isBlank()) {
-            return "user:" + userId.trim();
-        }
         String authHeader = getHeaderCaseInsensitive(request, "Authorization");
         if (authHeader != null && !authHeader.isBlank()) {
             return "auth:" + sha256Hex(authHeader.trim());
+        }
+        String userId = getHeaderCaseInsensitive(request, "X-User-Id");
+        if (userId != null && !userId.isBlank()) {
+            return "user:" + userId.trim();
         }
         return "public";
     }
@@ -75,7 +76,7 @@ public final class CacheKey {
             }
             return sb.toString();
         } catch (NoSuchAlgorithmException e) {
-            return Integer.toHexString(input.hashCode());
+            throw new IllegalStateException("SHA-256 is unavailable for cache-key isolation", e);
         }
     }
 

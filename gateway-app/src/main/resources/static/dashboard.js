@@ -8,8 +8,6 @@
  *   - Admin credentials are typed into the UI only — NEVER stored in code or persisted (MAG-QR-07).
  */
 
-const API_BASE = '';
-
 function getAdminToken() {
     const input = document.getElementById('admin-token');
     return input ? input.value.trim() : '';
@@ -24,6 +22,15 @@ function authHeaders() {
     return headers;
 }
 
+function markMetricsUnavailable(circuitState, color) {
+    document.getElementById('metric-allowed').textContent = '—';
+    document.getElementById('metric-blocked').textContent = '—';
+    document.getElementById('metric-cache-ratio').textContent = '—';
+    const circuitElem = document.getElementById('metric-circuit-state');
+    circuitElem.textContent = circuitState;
+    circuitElem.style.color = color;
+}
+
 // =====================================================================
 // Panel 1: Live Metrics
 // =====================================================================
@@ -36,11 +43,7 @@ async function refreshMetrics() {
         });
 
         if (response.status === 401 || response.status === 403) {
-            document.getElementById('metric-allowed').textContent = '—';
-            document.getElementById('metric-blocked').textContent = '—';
-            document.getElementById('metric-cache-ratio').textContent = '—';
-            document.getElementById('metric-circuit-state').textContent = 'UNAUTHORIZED';
-            document.getElementById('metric-circuit-state').style.color = 'var(--accent-rose)';
+            markMetricsUnavailable('UNAUTHORIZED', 'var(--accent-rose)');
             return;
         }
 
@@ -49,12 +52,12 @@ async function refreshMetrics() {
         }
 
         const data = await response.json();
-        document.getElementById('metric-allowed').textContent = data.allowedRequests ?? 0;
-        document.getElementById('metric-blocked').textContent = data.blockedRequests ?? 0;
-        document.getElementById('metric-cache-ratio').textContent = data.cacheHitRatio ?? '0.0%';
+        document.getElementById('metric-allowed').textContent = data.allowedRequests ?? '—';
+        document.getElementById('metric-blocked').textContent = data.blockedRequests ?? '—';
+        document.getElementById('metric-cache-ratio').textContent = data.cacheHitRatio ?? '—';
 
         const circuitElem = document.getElementById('metric-circuit-state');
-        const state = data.circuitState ?? 'CLOSED';
+        const state = data.circuitState ?? '—';
         circuitElem.textContent = state;
 
         if (state === 'CLOSED') {
@@ -66,15 +69,14 @@ async function refreshMetrics() {
         }
     } catch (err) {
         console.error('Failed to fetch metrics:', err);
-        document.getElementById('metric-circuit-state').textContent = 'ERROR';
-        document.getElementById('metric-circuit-state').style.color = 'var(--accent-rose)';
+        markMetricsUnavailable('ERROR', 'var(--accent-rose)');
     }
 }
 
 document.getElementById('btn-refresh-metrics').addEventListener('click', refreshMetrics);
 
 // =====================================================================
-// Panel 2: Routes & Rules Viewer (with inline limit update)
+// Panel 2: Routes and cache settings viewer
 // =====================================================================
 
 async function loadRoutes() {

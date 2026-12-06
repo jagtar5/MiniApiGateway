@@ -100,8 +100,17 @@ Document owner-scoped work completed on separate branches after the interface fr
 \textbf{Owner} & \textbf{Module / change} & \textbf{Red evidence} & \textbf{Green / refactor evidence} & \textbf{PR, reviewer and requirement IDs}\\\midrule\endhead
 \ma & M-A pipeline, errors, CI & \todo{test/commit} & \todo{test/commit} & \todo{links and IDs}\\
 \mb & M-B rate limiting; M-E config/admin/persistence & \todo{test/commit} & \todo{test/commit} & \todo{links and IDs}\\
-\mc & M-C cache; M-D breaker; dashboard & \todo{test/commit} & \todo{test/commit} & \todo{links and IDs}\\\bottomrule
+\mc & M-C/M-D regression fixes; dashboard metric and route-label accuracy & Red: targeted run reproduced 5 failures across cache and probe-budget tests. & Green: targeted 18 tests pass; full Maven test phase 179 tests, 0 failures/errors, 3 skipped; Checkstyle and \texttt{node --check} pass. No live UI run. & \texttt{CachingUpstreamClientTest}, \texttt{CircuitBreakerProbeBudgetTest}; MAG-FR-03, MAG-QR-02, MAG-QR-06. PR/reviewer not yet evidenced.\\\bottomrule
 \end{longtable}
+
+\subsection{Phase 1 Code-Smell Candidates (JS)}
+The following are owner-scoped candidates for Phase~2 validation, not approved refactorings or confirmed defects:
+\begin{itemize}
+\item \texttt{CachingUpstreamClient.executeSingleFlight()} coordinates leader election, cache recheck, upstream execution, cache insertion, future completion and in-flight cleanup. Validate whether this concentration impedes change or testing before proposing a refactor.
+\item \texttt{ClosedState.FailureWindow} represents the failure count and window start in separate atomics. Add a focused concurrent reset/failure test before treating a consistency race as confirmed.
+\item Dashboard \texttt{loadRoutes()} combines request/authentication outcomes, route rendering and TTL controls in one function. Evaluate whether separating rendering from API handling improves maintainability without changing behavior.
+\end{itemize}
+The earlier live \texttt{/api/cacheable} response-framing issue in the M-A servlet response writer remains outside Jagtar's owned files and was not changed. The live demo/UI check remains open for the M-A owner and integrated candidate.
 
 \subsection{Final Module and Persistent-Data Status}
 \begin{longtable}{L{2.0cm} L{3.2cm} L{3.0cm} L{3.2cm} L{3.0cm}}\toprule
