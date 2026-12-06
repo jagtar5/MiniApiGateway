@@ -5,6 +5,10 @@ import com.mag.app.metrics.GatewayMetrics;
 import com.mag.core.config.ConfigSnapshot;
 import com.mag.core.config.RouteConfig;
 import com.mag.core.resilience.CircuitBreaker;
+import com.mag.gateway.config.RateLimitRuleConfig;
+import com.mag.gateway.ratelimit.RateLimitConfig;
+import com.mag.gateway.ratelimit.RateLimiterFactory;
+import com.mag.gateway.ratelimit.RateLimiterRegistry;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +23,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
+import java.time.Duration;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -35,6 +41,9 @@ public class AdminController {
     private final AtomicConfigStore configStore;
     private final CircuitBreaker circuitBreaker;
     private final GatewayMetrics metrics;
+    private final RateLimiterFactory rateLimiterFactory;
+    private final RateLimiterRegistry rateLimiterRegistry;
+    private volatile Map<String, RateLimitRuleConfig> rateLimitRules = Map.of();
 
     @Value("${mag.admin.credential:change-me-before-production}")
     private String adminCredential;
@@ -42,10 +51,14 @@ public class AdminController {
     public AdminController(
             AtomicConfigStore configStore,
             CircuitBreaker circuitBreaker,
-            GatewayMetrics metrics) {
+            GatewayMetrics metrics,
+            RateLimiterFactory rateLimiterFactory,
+            RateLimiterRegistry rateLimiterRegistry) {
         this.configStore = configStore;
         this.circuitBreaker = circuitBreaker;
         this.metrics = metrics;
+        this.rateLimiterFactory = rateLimiterFactory;
+        this.rateLimiterRegistry = rateLimiterRegistry;
     }
 
     private boolean isAuthorized(String authHeader) {
@@ -88,6 +101,67 @@ public class AdminController {
 
         ConfigSnapshot snapshot = configStore.getSnapshot();
         return ResponseEntity.ok(snapshot.getRoutes());
+    }
+
+    @GetMapping("/rules")
+    public ResponseEntity<?> listRateLimitRules(
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        if (!isAuthorized(authHeader)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "Unauthorized: valid admin credential required (MAG-QR-07)"));
+        }
+        return ResponseEntity.ok(List.copyOf(rateLimitRules.values()));
+    }
+
+    @PutMapping("/rules/{routeId}")
+    public synchronized ResponseEntity<?> updateRateLimitRule(
+            @PathVariable("routeId") String routeId,
+            @RequestBody RateLimitRuleConfig rule,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        if (!isAuthorized(authHeader)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "Unauthorized: valid admin credential required (MAG-QR-07)"));
+        }
+        if (rule == null || !routeId.equals(rule.routeId())) {
+            return ResponseEntity.badRequest().body(Map.of("error", "routeId must match the request path"));
+        }
+        boolean routeExists = configStore.getSnapshot().getRoutes().stream()
+                .anyMatch(route -> route.getId().equals(routeId));
+        if (!routeExists) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "Route with ID " + routeId + " not found"));
+        }
+        if (rule.limit() <= 0 || rule.windowSeconds() <= 0
+                || !rateLimiterFactory.isRegistered(rule.algorithm())) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "error", "algorithm must be registered and limit/windowSeconds must be positive"));
+        }
+
+        Map<String, RateLimitRuleConfig> updated = new HashMap<>(rateLimitRules);
+        updated.put(routeId, rule);
+        rateLimiterRegistry.replaceAll(toRateLimitConfigs(updated));
+        rateLimitRules = Map.copyOf(updated);
+        return ResponseEntity.ok(rule);
+    }
+
+    @DeleteMapping("/rules/{routeId}")
+    public synchronized ResponseEntity<?> deleteRateLimitRule(
+            @PathVariable("routeId") String routeId,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        if (!isAuthorized(authHeader)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "Unauthorized: valid admin credential required (MAG-QR-07)"));
+        }
+        if (!rateLimitRules.containsKey(routeId)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "Rate-limit rule for route " + routeId + " not found"));
+        }
+
+        Map<String, RateLimitRuleConfig> updated = new HashMap<>(rateLimitRules);
+        updated.remove(routeId);
+        rateLimiterRegistry.replaceAll(toRateLimitConfigs(updated));
+        rateLimitRules = Map.copyOf(updated);
+        return ResponseEntity.ok(Map.of("deleted", routeId));
     }
 
     @PutMapping("/routes/{id}")
@@ -188,6 +262,19 @@ public class AdminController {
                 .toList();
 
         configStore.publish(new ConfigSnapshot(current.getVersion() + 1, remaining));
+        if (rateLimitRules.containsKey(id)) {
+            Map<String, RateLimitRuleConfig> updated = new HashMap<>(rateLimitRules);
+            updated.remove(id);
+            rateLimiterRegistry.replaceAll(toRateLimitConfigs(updated));
+            rateLimitRules = Map.copyOf(updated);
+        }
         return ResponseEntity.ok(Map.of("deleted", id));
+    }
+
+    private static Map<String, RateLimitConfig> toRateLimitConfigs(Map<String, RateLimitRuleConfig> rules) {
+        Map<String, RateLimitConfig> configs = new HashMap<>();
+        rules.forEach((routeId, rule) -> configs.put(routeId,
+                new RateLimitConfig(rule.algorithm(), rule.limit(), Duration.ofSeconds(rule.windowSeconds()))));
+        return configs;
     }
 }

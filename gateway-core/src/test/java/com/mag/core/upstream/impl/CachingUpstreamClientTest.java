@@ -15,6 +15,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -26,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -289,6 +291,37 @@ class CachingUpstreamClientTest {
     }
 
     @Test
+    @DisplayName("Untrusted X-User-Id cannot override authenticated cache isolation")
+    void testAuthenticatedIdentityTakesPrecedenceOverUserIdHeader() {
+        CachingUpstreamClient client = new CachingUpstreamClient(mockDelegate, fakeClock, Duration.ofSeconds(60), 100);
+
+        GatewayRequest userARequest = GatewayRequest.builder()
+                .method("GET")
+                .path("/api/user/profile")
+                .header("Authorization", "Bearer user-A-secret")
+                .header("X-User-Id", "victim")
+                .build();
+        GatewayRequest userBRequest = GatewayRequest.builder()
+                .method("GET")
+                .path("/api/user/profile")
+                .header("Authorization", "Bearer user-B-secret")
+                .header("X-User-Id", "victim")
+                .build();
+        UpstreamResponse userAResponse = UpstreamResponse.builder().statusCode(200).body("user-A").build();
+        UpstreamResponse userBResponse = UpstreamResponse.builder().statusCode(200).body("user-B").build();
+
+        when(mockDelegate.execute(userARequest)).thenReturn(userAResponse);
+        when(mockDelegate.execute(userBRequest)).thenReturn(userBResponse);
+
+        assertEquals("user-A", client.execute(userARequest).getBody());
+        assertEquals("user-B", client.execute(userBRequest).getBody());
+        assertEquals("user-A", client.execute(userARequest).getBody());
+        assertEquals("user-B", client.execute(userBRequest).getBody());
+        verify(mockDelegate, times(1)).execute(userARequest);
+        verify(mockDelegate, times(1)).execute(userBRequest);
+    }
+
+    @Test
     @DisplayName("Non-GET requests are never cached and bypass cache entirely")
     void testNonGetRequestsNeverCached() {
         CachingUpstreamClient client = new CachingUpstreamClient(mockDelegate, fakeClock, Duration.ofSeconds(60), 100);
@@ -385,6 +418,31 @@ class CachingUpstreamClientTest {
     }
 
     @Test
+    @DisplayName("Private Cache-Control directive is recognized independent of default locale")
+    void testPrivateDirectiveUsesLocaleIndependentCaseMatching() {
+        Locale originalLocale = Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.forLanguageTag("tr-TR"));
+            CachingUpstreamClient client = new CachingUpstreamClient(
+                    mockDelegate, fakeClock, Duration.ofSeconds(60), 100);
+            GatewayRequest request = GatewayRequest.builder().method("GET").path("/api/private-locale").build();
+            UpstreamResponse privateResponse = UpstreamResponse.builder()
+                    .statusCode(200)
+                    .header("Cache-Control", "PRIVATE, max-age=60")
+                    .body("private")
+                    .build();
+            when(mockDelegate.execute(request)).thenReturn(privateResponse);
+
+            client.execute(request);
+            client.execute(request);
+
+            verify(mockDelegate, times(2)).execute(request);
+        } finally {
+            Locale.setDefault(originalLocale);
+        }
+    }
+
+    @Test
     @DisplayName("Malformed oversized max-age falls back to the configured default TTL")
     void testOversizedMaxAgeFallsBackToDefaultTtl() {
         CachingUpstreamClient client = new CachingUpstreamClient(mockDelegate, fakeClock, Duration.ofSeconds(30), 100);
@@ -401,6 +459,42 @@ class CachingUpstreamClientTest {
         assertEquals("ok", client.execute(request).getBody());
 
         verify(mockDelegate, times(2)).execute(request);
+    }
+
+    @Test
+    @DisplayName("Single-flight failure clears in-flight state and allows a later retry")
+    void testFailedLoadCanBeRetried() {
+        AtomicInteger calls = new AtomicInteger();
+        UpstreamClient failOnceDelegate = request -> {
+            if (calls.getAndIncrement() == 0) {
+                throw new IllegalStateException("temporary upstream failure");
+            }
+            return UpstreamResponse.builder().statusCode(200).body("recovered").build();
+        };
+        CachingUpstreamClient client = new CachingUpstreamClient(
+                failOnceDelegate, fakeClock, Duration.ofSeconds(60), 100);
+        GatewayRequest request = GatewayRequest.builder().method("GET").path("/api/retry").build();
+
+        assertThrows(IllegalStateException.class, () -> client.execute(request));
+        assertEquals(0, client.getInFlightCount());
+        assertEquals("recovered", client.execute(request).getBody());
+        assertEquals(2, calls.get());
+    }
+
+    @Test
+    @DisplayName("Single-flight preserves Error types while clearing in-flight state")
+    void testSingleFlightDoesNotWrapErrors() {
+        UpstreamClient errorDelegate = request -> {
+            throw new AssertionError("delegate error");
+        };
+        CachingUpstreamClient client = new CachingUpstreamClient(
+                errorDelegate, fakeClock, Duration.ofSeconds(60), 100);
+        GatewayRequest request = GatewayRequest.builder().method("GET").path("/api/error").build();
+
+        AssertionError thrown = assertThrows(AssertionError.class, () -> client.execute(request));
+
+        assertEquals("delegate error", thrown.getMessage());
+        assertEquals(0, client.getInFlightCount());
     }
 
     @Test

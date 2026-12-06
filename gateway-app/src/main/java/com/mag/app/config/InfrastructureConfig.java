@@ -10,6 +10,11 @@ import com.mag.core.resilience.CircuitBreaker;
 import com.mag.core.upstream.UpstreamClient;
 import com.mag.core.upstream.impl.CachingUpstreamClient;
 import com.mag.core.upstream.impl.ResilientUpstreamClient;
+import com.mag.gateway.ratelimit.ClientIpKeyExtractor;
+import com.mag.gateway.ratelimit.JwtSubjectKeyExtractor;
+import com.mag.gateway.ratelimit.RateLimitGuard;
+import com.mag.gateway.ratelimit.RateLimiterFactory;
+import com.mag.gateway.ratelimit.RateLimiterRegistry;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -49,6 +54,21 @@ public class InfrastructureConfig {
     @Bean
     public Clock clock() {
         return new SystemClock();
+    }
+
+    @Bean
+    public RateLimiterFactory rateLimiterFactory() {
+        return RateLimiterFactory.withDefaults();
+    }
+
+    @Bean
+    public RateLimiterRegistry rateLimiterRegistry(RateLimiterFactory factory) {
+        return new RateLimiterRegistry(factory, java.time.Clock.systemUTC());
+    }
+
+    @Bean
+    public RateLimitGuard rateLimitGuard(RateLimiterRegistry registry) {
+        return new RateLimitGuard(new JwtSubjectKeyExtractor(), new ClientIpKeyExtractor(), registry);
     }
 
     @Bean
