@@ -1,72 +1,61 @@
 # M2 SCM Quality-Gate Evidence
 
-Audit date: 2026-11-22
+Audit date: 2026-12-05
 
-## Branching strategy
+Repository: `jagtar5/MiniApiGateway`
+Integrated revision: `52d00291e5cf0d296c6d9483850bca7857cf4a6a` (`main`)
 
-The intended GitHub Flow variant is short-lived feature branches from `main`, reviewed PRs, and a stable merged `main`. Actual evidence shows `main`, feature branches, and one merged PR, but only the JS integration branch is represented in the available merged result. Branch protection and team-wide branch completeness are not demonstrated.
+## GitHub Flow assessment
 
-## Merge and quality gates
+| Requirement | Observed evidence | Result |
+|---|---|---|
+| Feature branches merge into `main` by PR | Merged PRs #3, #4, #5, #7, and #8 exist, in addition to #1 and #2. | Demonstrated |
+| At least three actual merged PRs | PRs #3/#4/#5 are merged feature contributions; #7/#8 are also merged. | Demonstrated |
+| Named non-author reviewers | GitHub review API returned no submitted reviews for #3/#4/#5/#7/#8. No reviewer names or approvals can be cited. | Missing |
+| Protected `main` | Current GitHub branch listing reports `main.protected = false`; ruleset-based enforcement was not separately checked. This conflicts with the user's statement that branch protection was set; confirm effective policy with the repository administrator. | Unverified / discrepancy |
+| CI before merge | GitHub Actions currently lists zero workflows; no CI run/check evidence is available. | Missing |
+| Commit convention | Several M-C/M-D commits use `test:` and `feat:`; older and other commits have nonconforming subjects. | Partial / deviation |
+| P2-4 issue tracking | GitHub issue listing returns zero open and zero closed issues; no issue tracks the observed attribution or prefix deviations. | Missing |
+| Non-squash merge policy | No repository setting evidence was obtained. | Undetermined |
+| Annotated `m2-baseline` | No local or remote `m2-baseline` tag was found. `m1-baseline` exists but is not an M2 baseline. | Missing |
 
-| Gate | Required rule | Actual evidence | Status |
-|---|---|---|---|
-| Pull request | Feature work merges through PR | PR #1 merged feature branch to main | Partial |
-| Non-author reviewer | Reviewer not the PR author | No reviews returned for PR #1 | Missing |
-| Main protection | Main protected, CI required | GitHub API reports `main` unprotected | Missing |
-| CI before merge | Build/tests/static analysis green | No GitHub Actions workflows found | Missing |
-| Commit convention | `test:/feat:/refactor:/fix:/docs:` prefixes | Some JS commits conform; other commits and historical work do not | Partial/deviation |
-| Preserve red-green trail | Squash merge disabled | No repository setting evidence found | Missing/undetermined |
+## Merged PRs and reviewer records
 
-## Repository evidence
+| PR | Title | Author | Merged at (UTC) | Review evidence |
+|---|---|---|---|---|
+| [#3](https://github.com/jagtar5/MiniApiGateway/pull/3) | Ahmed | `ahmednawazqwe` | 2026-11-22 | No submitted reviews returned. |
+| [#4](https://github.com/jagtar5/MiniApiGateway/pull/4) | feat: rate limiting module (P1-2) | `Anamta66` | 2026-11-22 | No submitted reviews returned. |
+| [#5](https://github.com/jagtar5/MiniApiGateway/pull/5) | feat: config manager and admin API (P1-4) | `Anamta66` | 2026-11-22 | No submitted reviews returned. |
+| [#7](https://github.com/jagtar5/MiniApiGateway/pull/7) | docs: add black-box test design (EP and BVA) | `Anamta66` | 2026-12-05 | No submitted reviews returned. |
+| [#8](https://github.com/jagtar5/MiniApiGateway/pull/8) | docs: add thread-safety strategy mapping hazards to tests | `Anamta66` | 2026-12-05 | No submitted reviews returned. |
 
-### Merged pull requests
+The PR list also includes #1 and #2 by `jagtar5`. PR existence and authorship are evidence of merged work, not of independent review. The closed PR #6 was not merged and is not counted.
 
-Only one merged PR currently exists:
+## Branch, commit, CI, and tag evidence
 
-1. [PR #1 — Feature/js integration](https://github.com/jagtar5/MiniApiGateway/pull/1), merged 2026-11-21, author `jagtar5`, reviewer evidence: none.
+GitHub branch listing includes `main`, `ahmed`, `feature/aa-rate-limiting`, `feature/aa-config-admin`, `docs/aa-blackbox-tests`, `feature/aa-concurrency-doc`, and `feature/js-integration`. The API reports `protected: false` for each; ruleset-based enforcement was not separately checked.
 
-At least three real merged PRs could not be identified. Branch inspection alone does not prove merged PRs.
+Representative conforming commits:
 
-### Reviewer evidence
+- `8094301` `feat: implement M-C Fast-Path Cache with BoundedLruCache, TTL, and single-flight`
+- `9b78180` `test: add unit and concurrency test suite for M-C Fast-Path Cache`
+- `ef37bd6` `feat: implement M-D Resilience Engine with State pattern and atomic CAS`
+- `a7b6f1c` `test: add state machine and resilience tests for M-D CircuitBreaker`
+- `251275c` `test: add integration test suite for gateway shell and admin dashboard API`
+- `56cf134` `feat: complete M2 P1-5 integration decorator chain and three-panel demo dashboard`
 
-GitHub returned no reviews or comments for PR #1. Therefore no non-author reviewer approval can be recorded for this PR.
+Nonconforming examples include `Implement closed circuit failure window`, `Add dummy upstream test fixtures`, and older messages (`minor errors`, `documents`, `editted`). Commit-prefix adherence is therefore partial.
 
-### Commit/branch evidence
+GitHub Actions workflow listing returned zero workflows. No CI run, status-check, artifact, or green CI baseline can be documented. Local `git tag --list` contains `m1-baseline` but not `m2-baseline`; no remote `m2-baseline` was found. This report does not create or move a shared tag.
 
-- Merge commit: https://github.com/jagtar5/MiniApiGateway/commit/c4a5e43
-- Integration head: `2780b4c`
-- Cache implementation: https://github.com/jagtar5/MiniApiGateway/commit/8094301
-- Cache tests: https://github.com/jagtar5/MiniApiGateway/commit/9b78180
-- Resilience implementation: https://github.com/jagtar5/MiniApiGateway/commit/ef37bd6
-- Resilience tests: https://github.com/jagtar5/MiniApiGateway/commit/a7b6f1c
-- Integration tests: https://github.com/jagtar5/MiniApiGateway/commit/251275c
-- Dashboard/integration: https://github.com/jagtar5/MiniApiGateway/commit/56cf134
+## Deviations and required follow-up
 
-### CI runs
+1. Reconcile the claimed branch-protection setup with the current API result (`main` is unprotected).
+2. Add/enable CI and preserve a verifiable green run before establishing a baseline.
+3. Obtain non-author review records and reviewer names for merged work.
+4. Record the repository's merge policy and whether squash is disabled.
+5. Obtain team approval before creating an annotated `m2-baseline`.
+6. Preserve the observed commit-prefix deviations and clarify whether historical commits are exempt.
+7. Track the attribution/prefix deviations in GitHub Issues as required by P2-4; no issue currently exists.
 
-GitHub Actions list operation returned `total_count: 0`. No workflow, run, artifact or CI success evidence exists in the repository as currently exposed.
-
-### Baseline tag
-
-No `m2-baseline` tag exists locally or remotely. `m1-baseline` exists but does not satisfy the M2 baseline requirement. No tag was created or moved.
-
-## Commit-prefix log
-
-Conforming M-C/M-D examples:
-
-- `test: add unit and concurrency test suite for M-C Fast-Path Cache`
-- `feat: implement M-C Fast-Path Cache with BoundedLruCache, TTL, and single-flight`
-- `test: add state machine and resilience tests for M-D CircuitBreaker`
-- `feat: implement M-D Resilience Engine with State pattern and atomic CAS`
-- `test: add integration test suite for gateway shell and admin dashboard API`
-- `feat: complete M2 P1-5 integration decorator chain and three-panel demo dashboard`
-
-Nonconforming examples include `Implement closed circuit failure window`, `Add dummy upstream test fixtures`, and earlier history such as `minor errors`, `documents`, and `editted`.
-
-## Remaining blockers
-
-- Add at least two other real merged PRs with non-author reviewers.
-- Configure branch protection and CI.
-- Configure and record squash merge policy (or retain merge commits if not violating team policy).
-- Resolve commit-prefix deviations or document whether historical commits are excluded.
-- Obtain team approval for a `m2-baseline` tag after a green CI run.
+See also [repository discipline audit](../m2-repo-discipline.md).

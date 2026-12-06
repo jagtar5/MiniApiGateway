@@ -1,193 +1,176 @@
 # M2 White-Box Test Design
 
-Audit date: 2026-11-22
+Audit date: 2026-12-05
 
 ## Source and repository state
 
-- Repository revision: `2780b4c9da3db887c89ebe58c392c61bc99ae3e6` (`2780b4c Add dummy upstream test fixtures`).
-- The cache implementation has one local, uncommitted fix for oversized `max-age` values; the branch and commit for the remainder of the implementation are as listed below.
-- JUnit evidence is taken only from test methods present under `gateway-core/src/test/java`.
+- Integrated source revision: `52d00291e5cf0d296c6d9483850bca7857cf4a6a` (`main`).
+- `RateLimitFilter.doFilter()` and its focused tests are currently uncommitted working-tree changes on top of that revision; its CFG describes the actual current file.
+- Cache implementation: `gateway-core/src/main/java/com/mag/core/upstream/impl/CachingUpstreamClient.java`, introduced in `8094301` and subsequently hardened in `7913638`.
+- Circuit implementation: `gateway-core/src/main/java/com/mag/core/resilience/CircuitBreaker.java`, introduced in `ef37bd6`.
+- JUnit references below name methods present in the repository. A path is marked tested only where a matching test exists; a designed path is not a coverage claim.
 
-## 1. `RateLimitFilter.doFilter()` — BLOCKED
+## 1. `RateLimitFilter.doFilter()`
 
-- Source: [RateLimitFilter.java](../../../gateway-core/src/main/java/com/mag/core/filter/impl/RateLimitFilter.java:30)
-- Commit containing the implementation: `2780b4c9da3db887c89ebe58c392c61bc99ae3e6`
-- Status: **Blocked / not implemented**
-
-The actual method is only a TODO followed by:
-
-```java
-throw new UnsupportedOperationException("RateLimitFilter.doFilter — implement in M2");
-```
+- Source: `gateway-core/src/main/java/com/mag/core/filter/impl/RateLimitFilter.java:30`
+- Source state: working tree on `main@52d0029`; not yet committed.
+- Requirement mapping: `MAG-FR-02`, and `MAG-QR-01` for client-key isolation.
 
 ### CFG
 
+Each condition is one decision. The Boolean expression `authRequired ? headers : Map.of()` has two outgoing edges, both joining at request construction.
+
 ```mermaid
 flowchart TD
-    N1[1: Entry] --> N2[2: Throw UnsupportedOperationException]
-    N2 --> N3[3: Exit]
+    R1[1 Entry] --> R2{2 routeId == null?}
+    R2 -->|yes| R3[3 throw IllegalStateException]
+    R2 -->|no| R4{4 routeId.isBlank?}
+    R4 -->|yes| R5[5 throw IllegalStateException]
+    R4 -->|no| R6{6 authRequired == null?}
+    R6 -->|yes| R7[7 throw IllegalStateException]
+    R6 -->|no| R8{8 authRequired ternary}
+    R8 -->|true: request headers| R9[9 RequestView and guard.check]
+    R8 -->|false: empty headers| R9
+    R9 --> R10{10 result.allowed?}
+    R10 -->|no| R11[11 shortCircuit 429; return]
+    R10 -->|yes| R12[12 chain.proceed]
+    R3 --> R13[13 Exit]
+    R5 --> R13
+    R7 --> R13
+    R11 --> R13
+    R12 --> R13
 ```
 
-No branches are implemented. The trivial complexity is:
+Node/edge accounting treats the two ternary outcomes as separate directed edges even though they merge at node 9:
 
-`V(G) = E - N + 2P = 2 - 3 + 2 = 1`
+`N = 13`, `E = 17`, `P = 1`; therefore `V(G) = E - N + 2P = 17 - 13 + 2 = 6`.
 
-### Basis paths
+The six basis paths below cover the five decisions and the independent paths ending in each validation failure, allow, and reject outcomes.
 
-Only one basis path exists because the implementation has no conditional behavior:
-
-| ID | Input trigger | Expected behavior | JUnit reference | Requirement | Status |
+| ID | Input trigger / basis path | Expected behavior | Actual JUnit reference | Requirement | Evidence status |
 |---|---|---|---|---|---|
-| WB-RATE-01 | Any `GatewayContext` and `FilterChain` | `UnsupportedOperationException` is thrown | None present in repository | MAG-FR-02 | Stub behavior only; actual rate-limit test design blocked |
+| WB-01 | Route ID absent; decision 2 is true | Throw `IllegalStateException`; do not call chain | `RateLimitFilterTest.rejectsContextWithoutRouteId` | `MAG-FR-02` | Tested |
+| WB-02 | Blank route ID; decision 2 false, decision 4 true | Throw `IllegalStateException`; do not call chain | `RateLimitFilterTest.rejectsBlankRouteId` | `MAG-FR-02` | Tested |
+| WB-03 | Valid route ID, authentication-state attribute absent; decision 6 true | Throw `IllegalStateException` | `RateLimitFilterTest.rejectsContextWithoutAuthenticationState` | `MAG-FR-02` | Tested |
+| WB-04 | Public route, no configured rule; ternary selects empty headers, guard allows | Continue filter chain | `RateLimitFilterTest.allowsRequestsWithoutARuleAndContinuesTheChain` | `MAG-FR-02` | Tested |
+| WB-05 | Auth-required route with distinct JWT subject claims; ternary selects request headers | Each subject gets its own limit key; both first requests proceed | `RateLimitFilterTest.usesJwtSubjectForAuthRequiredRouteRateLimits` | `MAG-FR-02`, `MAG-QR-01` | Tested |
+| WB-06 | Configured limit already consumed; guard rejects | Return 429 with `Retry-After`; do not continue chain | `RateLimitFilterTest.returns429AndShortCircuitsAfterTheConfiguredLimit` | `MAG-FR-02` | Tested |
 
-The following must not be claimed: key-extraction branches, allowed/denied algorithm branches, `429` short-circuit, or `chain.proceed(ctx)`. Those paths do not exist in the implementation yet. No matching `RateLimitFilter` test class was found.
+`RateLimitFilterTest.ignoresUnverifiedJwtSubjectForPublicRouteRateLimits` additionally verifies that caller-supplied JWT subjects do not create separate public-route keys. It exercises helper/key behavior outside a separate `doFilter()` basis path.
+
+The unit test sets the auth-required context flag directly; it verifies header/key selection, not signature validation. In the integrated pipeline, `AuthFilter` precedes `RateLimitFilter` and is responsible for authenticating protected requests.
 
 ## 2. `CircuitBreaker.allowRequest()` and delegated state behavior
 
 ### Direct method
 
-- Source: [CircuitBreaker.java](../../../gateway-core/src/main/java/com/mag/core/resilience/CircuitBreaker.java:37)
-- Commit containing the implementation: `2780b4c9da3db887c89ebe58c392c61bc99ae3e6`
-- The direct method has no explicit `if` or `switch`; it dispatches polymorphically.
+- Source: `gateway-core/src/main/java/com/mag/core/resilience/CircuitBreaker.java:43`
+- Commit: `ef37bd6` (integrated at `52d0029`).
+- Requirement mapping: `MAG-QR-02`.
 
-```java
-public boolean allowRequest() {
-    return state.get().allowRequest(this);
-}
-```
+The method contains no explicit branch; it delegates to the current polymorphic state.
 
 ```mermaid
 flowchart TD
-    N1[1: Entry] --> N2[2: state.get.allowRequest]
-    N2 --> N3[3: Return dispatch result]
+    C1[1 Entry] --> C2[2 state.get().allowRequest(this)]
+    C2 --> C3[3 Return delegated result / exit]
 ```
 
-Direct complexity:
+`N = 3`, `E = 2`, `P = 1`; `V(G) = 2 - 3 + 2 = 1`. There is one direct path; branch coverage for the effective behavior resides in the state implementations.
 
-`V(G) = E - N + 2P = 2 - 3 + 2 = 1`
+### Effective delegated CFGs
 
-This one direct CFG path has no basis-path branch. The effective state-machine paths are documented below because they determine observable `allowRequest()` behavior.
-
-### Effective delegated state CFG
-
-#### CLOSED
-
-- Source: [ClosedState.java](../../../gateway-core/src/main/java/com/mag/core/resilience/impl/ClosedState.java:35)
+#### CLOSED — `ClosedState.allowRequest()`
 
 ```mermaid
 flowchart TD
-    C1[1: Entry] --> C2[2: return true]
-    C2 --> C3[3: Exit]
+    CL1[1 Entry] --> CL2[2 return true] --> CL3[3 Exit]
 ```
 
-Complexity: `V(G) = 1`; basis path: `allowRequest()` in CLOSED returns `true`.
+`N = 3`, `E = 2`, `V(G) = 1`.
 
-#### OPEN
-
-- Source: [OpenState.java](../../../gateway-core/src/main/java/com/mag/core/resilience/impl/OpenState.java:27)
+#### OPEN — `OpenState.allowRequest()`
 
 ```mermaid
 flowchart TD
-    O1[1: Entry] --> O2[2: threshold elapsed?]
-    O2 -->|No| O3[3: return false]
-    O2 -->|Yes| O4[4: create HalfOpenState]
-    O4 --> O5[5: CAS state from this to half-open succeeds?]
-    O5 -->|Yes| O6[6: return halfOpen.allowRequest]
-    O5 -->|No| O7[7: return ctx.allowRequest recursively]
-    O6 --> O8[8: Exit]
+    O1[1 Entry] --> O2{2 open duration elapsed?}
+    O2 -->|no| O3[3 return false]
+    O2 -->|yes| O4[4 construct HalfOpenState]
+    O4 --> O5{5 CAS transition succeeds?}
+    O5 -->|yes| O6[6 delegate to new state]
+    O5 -->|no| O7[7 re-dispatch through context]
+    O3 --> O8[8 Exit]
+    O6 --> O8
     O7 --> O8
-    O3 --> O8
 ```
 
-Complexity:
+`N = 8`, `E = 9`, `V(G) = 9 - 8 + 2 = 3`. Decisions: timeout elapsed and CAS success.
 
-- `2` decision points: elapsed/not elapsed and CAS success/failure.
-- `V(G) = 2 decisions + 1 = 3`.
-
-#### HALF-OPEN
-
-- Source: [HalfOpenState.java](../../../gateway-core/src/main/java/com/mag/core/resilience/impl/HalfOpenState.java:36)
+#### HALF-OPEN — `HalfOpenState.allowRequest()`
 
 ```mermaid
 flowchart TD
-    H1[1: Entry] --> H2[2: probesRemaining.getAndDecrement > 0?]
-    H2 -->|Yes| H3[3: return true]
-    H2 -->|No| H4[4: return false]
-    H3 --> H5[5: Exit]
+    H1[1 Entry] --> H2{2 probe slot available?}
+    H2 -->|yes| H3[3 return true]
+    H2 -->|no| H4[4 return false]
+    H3 --> H5[5 Exit]
     H4 --> H5
 ```
 
-Complexity: `V(G) = 1 decision + 1 = 2`.
+`N = 5`, `E = 5`, `V(G) = 5 - 5 + 2 = 2`.
 
-### Effective basis paths and test mappings
-
-| ID | Path | Input trigger | Expected behavior | Actual JUnit reference | Requirement | Status |
-|---|---|---|---|---|---|---|
-| WB-06 | Context dispatch -> CLOSED -> `true` | Circuit created with no failures | `allowRequest()` returns `true` | `CircuitBreakerTest.testInitialStateClosed()` | MAG-QR-02 | Tested |
-| WB-07 | Context dispatch -> OPEN -> elapsed false -> `false` | Circuit is OPEN before `openDuration` elapses | Fast-fail; upstream call not attempted | `CircuitBreakerTest.testClosedToOpenTransition()` establishes OPEN, while `ResilientUpstreamClientTest.testTripCircuitBreakerFailsFast()` asserts fast-fail | MAG-QR-02 | Tested indirectly/direct in resilient decorator |
-| WB-08 | OPEN -> elapsed true -> CAS success -> HALF-OPEN probe allowed -> `true` | Advance fake clock at/after open timeout | Transition to HALF-OPEN and allow one configured probe | `CircuitBreakerTest.testOpenToHalfOpenTransition()` | MAG-QR-02, MAG-QR-10 | Tested |
-| WB-09 | OPEN -> elapsed true -> CAS success -> HALF-OPEN probe budget exhausted -> `false` | Repeated calls after probe budget reaches zero | Additional trial requests are rejected | `CircuitBreakerTest.testHalfOpenLimitsProbes()` | MAG-QR-02 | Tested |
-| WB-10 | OPEN -> elapsed true -> CAS loses -> recursive `ctx.allowRequest()` | Concurrent threads attempt OPEN-to-HALF-OPEN transition | Exactly one transition winner proceeds; loser re-dispatches | No dedicated test found for the CAS loser branch | MAG-QR-02 | Designed, not directly tested |
-| WB-11 | HALF-OPEN probe allowed by decrement -> `true` | Probe slot is available | Return `true` | `testOpenToHalfOpenTransition()` and `testHalfOpenToClosedTransition()` | MAG-QR-02 | Tested |
-
-`testClosedToOpenTransition`, `testHalfOpenToClosedTransition`, `testHalfOpenToOpenOnFailure` and `testConcurrentFailuresTriggerExactlyOneTransition` are state-transition tests, not always direct `allowRequest()` line coverage. They are referenced where they directly support or prepare the effective path.
+| ID | Effective state path / trigger | Expected behavior | Actual JUnit reference | Requirement | Evidence status |
+|---|---|---|---|---|---|
+| WB-07 | CLOSED; no failures reported | `allowRequest()` returns true | `CircuitBreakerTest.testInitialStateClosed` | `MAG-QR-02` | Tested |
+| WB-08 | OPEN; open duration has not elapsed | Return false / fail fast | `ResilientUpstreamClientTest.testTripCircuitBreakerFailsFast` | `MAG-QR-02` | Tested through the resilient client |
+| WB-09 | OPEN; timeout elapsed and CAS wins | Transition to HALF-OPEN and allow an available probe | `CircuitBreakerTest.testOpenToHalfOpenTransition` | `MAG-QR-02`, `MAG-QR-10` | Tested |
+| WB-10 | OPEN; timeout elapsed but CAS loses to another thread | Re-dispatch through the winning current state | No dedicated test asserts the CAS-loser branch | `MAG-QR-02` | Designed; not directly tested |
+| WB-11 | HALF-OPEN; probe budget available | Decrement probe budget and return true | `CircuitBreakerTest.testHalfOpenLimitsProbes`, `testOpenToHalfOpenTransition` | `MAG-QR-02` | Tested |
+| WB-12 | HALF-OPEN; probe budget exhausted | Return false | `CircuitBreakerTest.testHalfOpenLimitsProbes` | `MAG-QR-02` | Tested |
 
 ## 3. `CachingUpstreamClient.execute()`
 
-- Source: [CachingUpstreamClient.java](../../../gateway-core/src/main/java/com/mag/core/upstream/impl/CachingUpstreamClient.java:62)
-- Commit containing the base implementation: `2780b4c9da3db887c89ebe58c392c61bc99ae3e6`
-- Local working-tree fix: malformed/oversized `max-age` fallback is uncommitted as of this audit.
+- Source: `gateway-core/src/main/java/com/mag/core/upstream/impl/CachingUpstreamClient.java:61`
+- Source commit: `8094301`; current overflow-safe TTL handling is in the integrated source at `7913638`.
+- Requirement mapping: `MAG-FR-03`, `MAG-QR-02`, `MAG-QR-06`, `MAG-QR-10`.
 
 ### CFG
 
+`Objects.requireNonNull(request)` is a precondition call and is shown with entry; its exceptional outcome is not counted as an explicit branch. The compound cache condition is expanded into its actual short-circuit decisions.
+
 ```mermaid
 flowchart TD
-    N1[1: Entry: requireNonNull request] --> N2[2: Non-GET method?]
-    N2 -->|Yes| N3[3: delegate.execute and return]
-    N2 -->|No| N4[4: CacheKey.fromRequest]
-    N4 --> N5[5: cache.get]
-    N5 --> N6[6: cached != null?]
-    N6 -->|No| N10[10: executeSingleFlight]
-    N6 -->|Yes| N7[7: !cached.isExpired?]
-    N7 -->|Yes| N8[8: return cached response]
-    N7 -->|No| N10
-    N3 --> N9[9: Exit]
-    N8 --> N9
-    N10 --> N9
+    K1[1 Entry / require non-null request] --> K2{2 method is non-GET?}
+    K2 -->|yes| K3[3 delegate.execute and return]
+    K2 -->|no| K4[4 construct CacheKey]
+    K4 --> K5[5 cache.get]
+    K5 --> K6{6 cached != null?}
+    K6 -->|no| K9[9 executeSingleFlight and return]
+    K6 -->|yes| K7{7 cached entry expired?}
+    K7 -->|no| K8[8 return cached response]
+    K7 -->|yes| K9
+    K3 --> K10[10 Exit]
+    K8 --> K10
+    K9 --> K10
 ```
 
-The compound cache condition `cached != null && !cached.isExpired(clock)` is counted as two primitive decisions:
+`N = 10`, `E = 12`, `P = 1`; `V(G) = 12 - 10 + 2 = 4` (one non-GET decision plus two short-circuit cache decisions).
 
-- `cached != null`
-- `!cached.isExpired(clock)`
+| ID | Input trigger / basis path | Expected behavior | Actual JUnit reference | Requirement | Evidence status |
+|---|---|---|---|---|---|
+| WB-13 | Non-GET request | Bypass cache and delegate directly | `CachingUpstreamClientTest.testNonGetRequestsNeverCached` | `MAG-FR-03` | Tested |
+| WB-14 | GET with no cache entry | Enter single-flight load path | `CachingUpstreamClientTest.testCacheHitAndMiss`, `testSingleFlight100ConcurrentRequests` | `MAG-FR-03`, `MAG-QR-06` | Tested |
+| WB-15 | GET with expired entry | Enter single-flight path and fetch again | `CachingUpstreamClientTest.testTtlExpiry`, `testCacheControlMaxAgeTtl` | `MAG-FR-03`, `MAG-QR-10` | Tested |
+| WB-16 | GET with a valid entry | Return cached response without delegate call | `CachingUpstreamClientTest.testCacheHitAndMiss`, `testCacheHitBypassesResilientUpstreamClient` | `MAG-FR-03`, `MAG-QR-02` | Tested |
 
-Cyclomatic complexity:
-
-`V(G) = E - N + 2P = 13 - 11 + 2 = 4`
-
-Equivalently: `1 + 1 (non-GET) + 2 (compound cache condition) = 4`.
-
-### Basis paths
-
-| ID | Path | Input trigger | Expected behavior | Actual JUnit reference | Requirement | Status |
-|---|---|---|---|---|---|---|
-| WB-01 | Non-GET -> bypass cache -> delegate | Request method `POST`, `PUT`, or another non-GET | Cache is not consulted; delegate is called directly | `CachingUpstreamClientTest.testNonGetRequestsNeverCached()` | MAG-FR-03 | Tested |
-| WB-02 | GET -> cache entry is `null` -> `executeSingleFlight` -> delegate/cache according to response | First request or otherwise uncached key | Miss is loaded through single-flight path | `testCacheHitAndMiss()` (first call) and `testSingleFlight100ConcurrentRequests()` | MAG-FR-03, MAG-QR-01, MAG-QR-06 | Tested |
-| WB-03 | GET -> cached entry exists -> entry is expired -> `executeSingleFlight` | Fake clock advances beyond TTL | Entry is not returned; upstream is called again | `CachingUpstreamClientTest.testTtlExpiry()` and `testCacheControlMaxAgeTtl()` | MAG-FR-03, MAG-QR-10 | Tested |
-| WB-04 | GET -> cached entry exists -> entry is not expired -> return cache entry | Second identical GET before expiry | Delegate is not called again; cached response is returned | `CachingUpstreamClientTest.testCacheHitAndMiss()` and `testCacheHitBypassesResilientUpstreamClient()` | MAG-FR-03, MAG-QR-02 | Tested |
-
-Additional real helper behavior is covered by existing tests, but it is outside the direct CFG nodes of `execute()`:
-
-- `testNon200ResponsesNeverCached()` covers no-cache for non-200 responses.
-- `testSetCookieResponsesNeverCached()` covers `Set-Cookie` exclusion.
-- `testPrivateResponsesNeverCached()` covers `private` and `no-store` exclusions.
-- `testOversizedMaxAgeFallsBackToDefaultTtl()` exists only in the local working tree and covers fallback TTL behavior.
+Other real helper tests cover non-200, `Set-Cookie`, `private`/`no-store`, user separation, and `testOversizedMaxAgeFallsBackToDefaultTtl`; these are not additional `execute()` basis paths.
 
 ## Test status summary
 
-| Target | Direct complexity | Independently implemented paths | Existing JUnit coverage | Gaps |
+| Target | Direct complexity | Independent basis paths | Repository JUnit evidence | Known gap |
 |---|---:|---:|---|---|
-| `RateLimitFilter.doFilter()` | 1 | Stub only | 0 | Entire filter behavior blocked by M-B implementation |
-| `CircuitBreaker.allowRequest()` direct | 1 | 1 direct dispatch path | 8 state tests support effective behavior | CAS loser branch not directly tested |
-| Effective CLOSED/OPEN/HALF-OPEN behavior | 1 / 3 / 2 | 5 effective return-state paths plus CAS loser | Six effective paths have direct or strong indirect test coverage | CAS loser direct assertion missing |
-| `CachingUpstreamClient.execute()` | 4 | 4 | 4 basis paths covered | None among the direct execute basis paths |
+| `RateLimitFilter.doFilter()` | 6 | 6 | Six basis-path cases listed above; one additional public-route subject-isolation test | Working-tree changes must be committed; app-level persistence of rule configuration is not claimed |
+| `CircuitBreaker.allowRequest()` | 1 | 1 direct dispatch; delegated effective paths documented | CLOSED/OPEN/HALF-OPEN paths have tests | OPEN CAS-loser path has no dedicated assertion |
+| `CachingUpstreamClient.execute()` | 4 | 4 | All four direct basis paths have JUnit references | No direct basis-path gap identified |
+
+These are source-derived test-design results, not a coverage report. JaCoCo coverage for the current Java 24 test run is unavailable because JaCoCo is skipped for compatibility.

@@ -10,6 +10,7 @@ import com.mag.core.upstream.UpstreamResponse;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
@@ -120,6 +121,9 @@ public class CachingUpstreamClient implements UpstreamClient {
     }
 
     private RuntimeException unwrapOrRethrow(Throwable t) {
+        if (t instanceof Error error) {
+            throw error;
+        }
         if (t instanceof RuntimeException re) {
             return re;
         }
@@ -139,7 +143,7 @@ public class CachingUpstreamClient implements UpstreamClient {
 
         String cacheControl = getHeaderValue(response, "Cache-Control");
         if (cacheControl != null) {
-            String lower = cacheControl.toLowerCase();
+            String lower = cacheControl.toLowerCase(Locale.ROOT);
             return !lower.contains("private") && !lower.contains("no-store");
         }
         return true;

@@ -34,7 +34,14 @@ public class HalfOpenState implements CircuitState {
 
     @Override
     public boolean allowRequest(CircuitBreaker ctx) {
-        return probesRemaining.getAndDecrement() > 0;
+        int remaining;
+        do {
+            remaining = probesRemaining.get();
+            if (remaining <= 0) {
+                return false;
+            }
+        } while (!probesRemaining.compareAndSet(remaining, remaining - 1));
+        return true;
     }
 
     @Override
