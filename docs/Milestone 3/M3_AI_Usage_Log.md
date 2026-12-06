@@ -34,6 +34,20 @@ This log records only verified M3 AI-assisted activity. Each member should add a
 - **Commit / PR:** None at the time of this entry.
 - **Open confirmation:** Confirm exact AI model/version, human adoption/review, commit/PR, integrated-candidate rerun and peer reviewer.
 
+### M3-AN-03 - Phase 3 M-A test execution, coverage and GQM evidence
+
+- **Date:** 2026-12-07
+- **Module / deliverables:** M-A final verification data, coverage, Checkstyle triage, CI evidence, and GQM preparation.
+- **AI tool / model version:** AI assistant using Copilot SDK in VS Code. Exact underlying model and version are not exposed in this session.
+- **Purpose and activity:** Execute the candidate Maven verification lifecycle, extract actual module coverage, run static Checkstyle analysis, summarize PR #11 CI failure and correction, and add AN-only M-A GQM/test evidence without claiming a final integrated candidate.
+- **Material generated and retained:** Phase 3 rows in the M3 construction and SQA documents, AN GQM subsection, JaCoCo reports under `gateway-core/target/site/jacoco/jacoco.xml` and `gateway-app/target/site/jacoco/jacoco.xml`, this log entry.
+- **Human modifications / review:** No independent human edits or peer review are evidenced. The verification is branch-local and uncommitted. Ahmad Nawaz must confirm adoption and obtain review/PR evidence.
+- **Verification performed:** Candidate `59a2f5fe455614de684c2a3efab5abd0ff6df90c` with local Java 21 ran `mvn clean verify`: gateway-core 165 tests (162 passed, 3 skipped), gateway-app 22 tests (22 passed), 187 total (184 passed, 3 skipped), 0 failures/errors. JaCoCo core line coverage was 90.81% (899/990) and app line coverage 64.52% (311/482); both checks met. `mvn checkstyle:check` had 0 violations and warnings for AN-adjacent cyclomatic complexity 12 in `GatewayServletEntryPoint.handle()` and `SimpleHttpUpstreamClient.execute()`.
+- **Commands / versions:** Apache Maven 3.9.11, OpenJDK 21.0.13.1 locally. `mvn -B -ntp clean verify -Dnet.bytebuddy.experimental=true`; `mvn -B -ntp checkstyle:check`.
+- **CI evidence:** PR #11 Java 24 run `47700086329/job/146241908479` failed before tests because `RequestIdFilter` lacked `java.util.UUID`. The import was corrected; a genuine rerun on the corrected PR/final candidate remains required.
+- **Commit / PR:** Branch candidate `59a2f5f`; no PR merge or final integrated commit was verified.
+- **Open confirmation:** Confirm exact AI model/version, Java 24 rerun, final candidate commit, peer review and PR status.
+
 ## Jagtar Singh (2023266)
 
 ### M3-JS-01 — Phase 1 M-C, M-D, dashboard, and quality preparation

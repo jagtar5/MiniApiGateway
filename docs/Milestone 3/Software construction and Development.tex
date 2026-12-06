@@ -172,13 +172,14 @@ gateway-core & \todo{command/version} & \todo{actual counts} & \todo{actual perc
 gateway-app & \todo{command/version} & \todo{actual counts} & \todo{actual percentage} & \todo{path/link}\\
 Core business logic total & \todo{measurement method} & \todo{actual counts} & \todo{actual percentage; confirm at least 60\%} & \todo{raw report/link}\\\bottomrule
 \end{longtable}
+Ahmad Nawaz Phase~3 evidence: branch \texttt{ahmed} candidate \texttt{59a2f5fe455614de684c2a3efab5abd0ff6df90c} was verified with Maven 3.9.11 and Java 21 locally using \texttt{mvn -B -ntp clean verify -Dnet.bytebuddy.experimental=true}. This was not Java 24 and is not a final integrated-candidate claim. The core suite ran 165 tests: 162 passed, 3 skipped, 0 failures/errors. The app suite ran 22 tests: 22 passed, 0 failures/errors/skips. Total 187 tests: 184 passed, 3 skipped, 0 failures/errors. JaCoCo reported core line coverage 90.81\% (899 of 990 lines) and app line coverage 64.52\% (311 of 482 lines); both configured coverage checks met. AN-owned M-A tests include \texttt{RequestIdFilterTest}, \texttt{ForwardFilterTest}, \texttt{HeaderPolicyTest}, \texttt{SimpleHttpUpstreamClientLspContractTest}, and gateway integration framing coverage. \texttt{mvn -B -ntp checkstyle:check} passed with 0 reported violations; it emitted complexity warnings for \texttt{GatewayServletEntryPoint.handle()} (12) and \texttt{SimpleHttpUpstreamClient.execute()} (12), both outside or at the threshold set to 10.
 List previously designed black-box and white-box test IDs actually executed, their requirement IDs, results and any failure/CAPA links. Explain exclusions and skipped tests.
 
 \subsection{CI and Repository Evidence}
 \begin{longtable}{L{2.1cm} L{2.4cm} L{3.0cm} L{2.4cm} L{3.0cm} L{2.1cm}}\toprule
 \textbf{Run / PR} & \textbf{Commit} & \textbf{Workflow and checks} & \textbf{Result} & \textbf{Evidence link} & \textbf{Reviewer}\\\midrule\endhead
-\todo{run 1} & \todo{hash} & \todo{checks} & \todo{actual result} & \todo{URL} & \todo{name}\\
-\todo{run 2} & \todo{hash} & \todo{checks} & \todo{actual result} & \todo{URL} & \todo{name}\\\bottomrule
+\text{PR 11 failed run} & \texttt{47700086329} & Maven Tests, Java 24, push/PR & Failed: missing \texttt{java.util.UUID} import in \texttt{RequestIdFilter} & \texttt{actions/runs/47700086329/job/146241908479} & Pending rerun review\\
+\text{Local branch candidate} & \texttt{59a2f5fe455614de684c2a3efab5abd0ff6df90c} & \texttt{mvn clean verify}; JaCoCo; Checkstyle & Passed locally: 187 tests, 184 passed, 3 skipped, 0 failures/errors & \texttt{gateway-core/target/site/jacoco/jacoco.xml}; \texttt{gateway-app/target/site/jacoco/jacoco.xml} & AN; integrated rerun pending\\\bottomrule
 \end{longtable}
 
 \section{Phase 4 -- Final Documentation, Demo and Individual Q\&A}

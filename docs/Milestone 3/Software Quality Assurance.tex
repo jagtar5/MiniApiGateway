@@ -175,6 +175,11 @@ Core business logic & \todo{measurement denominator/method} & \todo{actual count
 \end{longtable}
 State which tests ran against the final submitted commit. Explain skipped tests, exclusions, failed cases, defects raised and corrective actions. Coverage values must come from the tool output; do not estimate them.
 
+\subsection{Ahmad Nawaz Phase 3 Evidence}
+The branch candidate \texttt{59a2f5fe455614de684c2a3efab5abd0ff6df90c} ran under Java 21 locally, not as the final integrated candidate or Java 24 Actions profile. \texttt{mvn -B -ntp clean verify -Dnet.bytebuddy.experimental=true} passed: gateway-core 165 tests (162 passed, 3 skipped), gateway-app 22 tests (22 passed), 187 total (184 passed, 3 skipped), zero failures/errors. JaCoCo checks met 60\%: gateway-core 90.81\% line coverage (899/990) and gateway-app 64.52\% (311/482). \texttt{mvn -B -ntp checkstyle:check} succeeded with 0 violations but warned on cyclomatic complexity of 12 in \texttt{GatewayServletEntryPoint.handle()} and \texttt{SimpleHttpUpstreamClient.execute()}; these are AN-owned triage findings, not separately claimed defects or CAPA closure.
+
+PR \#11's Java 24 Maven run failed at compilation before tests because \texttt{RequestIdFilter} lacked \texttt{java.util.UUID}; the missing import was corrected locally. The corrected candidate still requires a genuine rerun on PR and final branch candidate. No green merge gate or final release candidate is claimed.
+
 \subsection{Goal-Question-Metric Program}
 Define at least one measurable goal and 2--3 questions. For every question, identify metrics, collection method, data source, owner, actual collected values, interpretation and limitations.
 
@@ -185,6 +190,9 @@ Q1: Do authenticated identities remain isolated when client-supplied user IDs ma
 Q2: Does HALF-OPEN admit no more than its configured probe budget and respect its timeout boundary? & Admitted requests vs. configured probes; state just before/at open duration & JUnit \texttt{CircuitBreakerProbeBudgetTest}, \texttt{CircuitBreakerTimeoutBoundaryTest} & P1 concurrency case admitted only 2 remaining probes; exact open-timeout boundary test passed & Unit-level evidence; repeat on final candidate & JS\\
 Q3: Does the dashboard avoid stale or fabricated metrics on API errors or absent fields? & Metric state and panel responses on authorized/unauthorized and success/failure paths & Browser against mock-profile gateway and dummy upstream & Unauthorized state showed unavailable values; authenticated metrics/routes loaded; \texttt{/api/slow} showed 504 in about 5s; \texttt{/api/cacheable} returned 200 headers but invalid chunk framing (curl exit 56) & Partial: response included both \texttt{Transfer-Encoding: chunked} and \texttt{Content-Length: 50}; request tester blocker is in M-A servlet writer & JS\\\bottomrule
 \end{longtable}
+
+\subsubsection{Ahmad Nawaz Phase 3 GQM Evidence}
+Goal: verify M-A proxy forwarding and failure handling remain reliable while preserving the 60\% coverage gate. Q1: What percentage of the candidate test suite passed? Metric: \texttt{passed / executed} from Maven Surefire. Collection: \texttt{mvn clean verify} on branch candidate \texttt{59a2f5f}; result 184 passed / 187 executed (98.40\%), 3 skipped, 0 failures/errors. Q2: Did M-A timeout and unavailable-upstream fixtures map to the required gateway exceptions? Metric: HTTP exception status (504/502) and JUnit pass count. Collection: \texttt{SimpleHttpUpstreamClientLspContractTest}; both injected scenarios passed. Q3: Did JaCoCo remain above 60\% for gateway modules? Metric: line covered / valid lines. Collection: generated JaCoCo XML; gateway-core 90.81\% and gateway-app 64.52\%. Limitation: these values are branch-local under Java 21, not a Java 24 PR rerun or final integrated candidate.
 
 \section{Phase 3 -- Final Risk Register}
 Carry forward the M1/M2 risk history and update each risk with current evidence. Maintain at least five risks. Probability, impact, priority, mitigation, owner and current status are required; include residual risk where applicable. Evaluate whether each mitigation worked using observed M3 evidence.
