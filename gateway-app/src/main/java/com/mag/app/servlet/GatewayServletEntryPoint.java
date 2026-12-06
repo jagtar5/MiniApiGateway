@@ -10,11 +10,13 @@ import com.mag.core.filter.GatewayContext;
 import com.mag.core.filter.PipelineBuilder;
 import com.mag.core.filter.impl.AuthFilter;
 import com.mag.core.filter.impl.ForwardFilter;
+import com.mag.core.filter.impl.RateLimitFilter;
 import com.mag.core.filter.impl.RequestIdFilter;
 import com.mag.core.model.GatewayRequest;
 import com.mag.core.model.GatewayResponse;
 import com.mag.core.upstream.UpstreamClient;
 import com.mag.core.upstream.impl.CachingUpstreamClient;
+import com.mag.gateway.ratelimit.RateLimitGuard;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Controller;
@@ -44,16 +46,19 @@ public class GatewayServletEntryPoint {
     private final AtomicConfigStore configStore;
     private final GatewayMetrics metrics;
     private final TokenVerifier tokenVerifier;
+    private final RateLimitGuard rateLimitGuard;
 
     public GatewayServletEntryPoint(
             @org.springframework.beans.factory.annotation.Qualifier("upstreamClient") UpstreamClient upstreamClient,
             AtomicConfigStore configStore,
             GatewayMetrics metrics,
-            TokenVerifier tokenVerifier) {
+            TokenVerifier tokenVerifier,
+            RateLimitGuard rateLimitGuard) {
         this.upstreamClient = upstreamClient;
         this.configStore = configStore;
         this.metrics = metrics;
         this.tokenVerifier = tokenVerifier;
+        this.rateLimitGuard = rateLimitGuard;
     }
 
     @RequestMapping
@@ -96,6 +101,9 @@ public class GatewayServletEntryPoint {
 
         // 3. Execute through the Chain of Responsibility (request ID → optional auth → forwarding).
         GatewayContext context = new GatewayContext(gatewayRequest);
+        context.setAttribute(RateLimitFilter.ROUTE_ID_ATTRIBUTE, matchingRoute.getId());
+        context.setAttribute(RateLimitFilter.REMOTE_ADDRESS_ATTRIBUTE, httpRequest.getRemoteAddr());
+        context.setAttribute(RateLimitFilter.AUTH_REQUIRED_ATTRIBUTE, matchingRoute.isAuthRequired());
         try {
             boolean wasCached = false;
             if (upstreamClient instanceof CachingUpstreamClient cachingClient) {
@@ -110,6 +118,7 @@ public class GatewayServletEntryPoint {
             new PipelineBuilder(matchingRoute)
                     .withRequestId(new RequestIdFilter())
                     .withAuth(new AuthFilter(tokenVerifier))
+                    .withRateLimit(new RateLimitFilter(rateLimitGuard))
                     .withForward(new ForwardFilter(upstreamClient))
                     .build()
                     .proceed(context);

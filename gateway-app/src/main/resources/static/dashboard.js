@@ -1,7 +1,7 @@
 /**
  * MAG Demo Dashboard — JavaScript
  * =================================
- * Interacts with the Admin REST API (/admin/metrics, /admin/routes)
+ * Interacts with the Admin REST API (/admin/metrics, /admin/routes, /admin/rules)
  * and the Gateway Servlet entry point (/api/**).
  *
  * Security:
@@ -80,12 +80,12 @@ document.getElementById('btn-refresh-metrics').addEventListener('click', refresh
 async function loadRoutes() {
     const container = document.getElementById('routes-list');
     try {
-        const response = await fetch('/admin/routes', {
-            method: 'GET',
-            headers: authHeaders()
-        });
+        const [response, rulesResponse] = await Promise.all([
+            fetch('/admin/routes', { method: 'GET', headers: authHeaders() }),
+            fetch('/admin/rules', { method: 'GET', headers: authHeaders() })
+        ]);
 
-        if (response.status === 401 || response.status === 403) {
+        if ([response.status, rulesResponse.status].some(status => status === 401 || status === 403)) {
             container.innerHTML = `
                 <div style="color: var(--accent-rose); padding: 0.5rem 0;">
                     <strong>[Access Restricted]</strong> Admin credential required to view active routes.
@@ -94,12 +94,14 @@ async function loadRoutes() {
             return;
         }
 
-        if (!response.ok) {
+        if (!response.ok || !rulesResponse.ok) {
             container.innerHTML = `<span style="color: var(--accent-rose)">Failed to load routes (HTTP ${response.status})</span>`;
             return;
         }
 
         const routes = await response.json();
+        const rules = await rulesResponse.json();
+        const rulesByRoute = new Map(rules.map(rule => [rule.routeId, rule]));
         if (!Array.isArray(routes) || routes.length === 0) {
             container.innerHTML = '<span style="color: var(--text-muted)">No active routes registered in snapshot.</span>';
             return;
@@ -116,6 +118,7 @@ async function loadRoutes() {
                             <th style="padding: 0.5rem;">Cache</th>
                             <th style="padding: 0.5rem;">TTL (s)</th>
                             <th style="padding: 0.5rem;">Auth</th>
+                            <th style="padding: 0.5rem;">Rate limit / window</th>
                             <th style="padding: 0.5rem;">Action</th>
                         </tr>
                     </thead>
@@ -129,6 +132,7 @@ async function loadRoutes() {
                 ? `<span style="color: var(--accent-amber); font-weight:600;">REQUIRED</span>`
                 : `<span style="color: var(--text-muted);">OPTIONAL</span>`;
             const upstreams = (route.upstreamUrls || []).join(', ');
+            const rateLimit = rulesByRoute.get(route.id);
 
             html += `
                 <tr style="border-bottom: 1px solid rgba(255,255,255,0.04);">
@@ -142,9 +146,19 @@ async function loadRoutes() {
                     </td>
                     <td style="padding: 0.5rem;">${authBadge}</td>
                     <td style="padding: 0.5rem;">
+                        <input type="number" min="1" id="limit-${escapeHtml(route.id)}"
+                               value="${rateLimit ? rateLimit.limit : ''}" placeholder="Off"
+                               style="width: 60px; background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 0.75rem;" />
+                        <small style="display:block;color:var(--text-muted);">${rateLimit ? `${escapeHtml(rateLimit.algorithm)} / ${rateLimit.windowSeconds}s` : 'No rule'}</small>
+                    </td>
+                    <td style="padding: 0.5rem;">
                         <button onclick="updateRouteTtl('${escapeHtml(route.id)}')" 
                                 style="background: var(--accent-blue); color: #fff; border:none; padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem; cursor: pointer;">
-                            Update
+                            Update TTL
+                        </button>
+                        <button onclick="updateRouteLimit('${escapeHtml(route.id)}')"
+                                style="background: var(--accent-emerald); color: #fff; border:none; padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem; cursor: pointer;">
+                            Set limit
                         </button>
                     </td>
                 </tr>`;
@@ -189,6 +203,42 @@ async function updateRouteTtl(routeId) {
 
 // Expose updateRouteTtl globally for onclick handlers
 window.updateRouteTtl = updateRouteTtl;
+
+async function updateRouteLimit(routeId) {
+    const input = document.getElementById(`limit-${routeId}`);
+    if (!input) return;
+    const limit = parseInt(input.value, 10);
+    if (isNaN(limit) || limit <= 0) {
+        alert('Please enter a positive request limit.');
+        return;
+    }
+
+    try {
+        const response = await fetch(`/admin/rules/${encodeURIComponent(routeId)}`, {
+            method: 'PUT',
+            headers: authHeaders(),
+            body: JSON.stringify({
+                routeId,
+                algorithm: 'fixed-window',
+                limit,
+                windowSeconds: 60
+            })
+        });
+
+        if (!response.ok) {
+            const errData = await response.json().catch(() => ({}));
+            alert(`Failed to update rate limit: ${errData.error || response.statusText}`);
+            return;
+        }
+
+        alert(`Route ${routeId} limited to ${limit} requests per 60 seconds.`);
+        await loadRoutes();
+    } catch (err) {
+        alert(`Rate-limit update error: ${err.message}`);
+    }
+}
+
+window.updateRouteLimit = updateRouteLimit;
 
 // =====================================================================
 // Panel 3: Request Tester (with typed JWT, status, headers & response)

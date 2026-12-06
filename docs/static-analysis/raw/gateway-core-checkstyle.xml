@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="9.3">
-<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\filter\impl\RequestIdFilter.java">
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\filter\impl\AuthFilter.java">
+<error line="34" column="5" severity="warning" message="Cyclomatic Complexity is 11 (max allowed is 10)." source="com.puppycrawl.tools.checkstyle.checks.metrics.CyclomaticComplexityCheck"/>
 </file>
-<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\upstream\impl\CachingUpstreamClient.java">
-</file>
-<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\core\upstream\impl\ResilientUpstreamClient.java">
+<file name="D:\MiniApiGateway\gateway-core\src\main\java\com\mag\gateway\config\ConfigValidator.java">
+<error line="25" column="5" severity="warning" message="Cyclomatic Complexity is 18 (max allowed is 10)." source="com.puppycrawl.tools.checkstyle.checks.metrics.CyclomaticComplexityCheck"/>
 </file>
 </checkstyle>
