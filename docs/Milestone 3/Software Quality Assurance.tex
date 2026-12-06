@@ -211,15 +211,11 @@ Update the project RTM to the final implementation and executed verification sta
 \subsection{SCM Quality-Gate Evidence}
 Document the actual branch/PR/merge policy and deviations, reviewers, genuine CI runs, quality gates, contribution traceability and baseline/tag status. Link evidence to the repository. Never claim a review, protection rule, CI check or baseline tag without verifiable evidence. Do not move a shared tag without team approval.
 
-\subsubsection*{Main ruleset follow-up}
-The supplied \texttt{main (1).json} export records an active ruleset for \texttt{refs/heads/main}, PRs with one required approval, dismissal of stale reviews, a required status context named \texttt{Maven Tests}, deletion/non-fast-forward protection and no bypass actors. It also allows squash merges and has strict required status checks disabled. Treat this as a baseline snapshot only: verify the live settings, remove squash to match the team's TDD-history convention, and either enable strict status checks or document the accepted trade-off. Verify that the required context exactly matches the successful Actions check and that a test PR is blocked when that check fails.
-
 \begin{longtable}{L{2.2cm} L{3.1cm} L{3.4cm} L{3.2cm} L{3.2cm}}\toprule
 \textbf{Evidence item} & \textbf{Expected practice} & \textbf{Actual evidence/link} & \textbf{Deviation / gap} & \textbf{Owner / status}\\\midrule\endhead
 Branches and PRs & \todo{team policy} & \todo{actual branches/PRs} & \todo{gap or none} & \todo{name/status}\\
 Independent reviews & \todo{policy} & \todo{reviewer evidence} & \todo{gap or none} & \todo{name/status}\\
 CI quality gates & \todo{required checks} & \todo{run URLs and results} & \todo{gap or none} & \todo{name/status}\\
-Main ruleset & Active target, PR approval, stale-review dismissal, exact required CI context, approved merge methods, strict-status decision and documented bypasses & \todo{updated export, successful run and test-PR evidence} & \todo{resolve squash allowance, verify CI context, document strict policy} & \todo{JS / status}\\
 Baseline/tag & \todo{approved convention} & \todo{tag/commit evidence} & \todo{gap or none} & \todo{name/status}\\
 Commit attribution/conventions & \todo{policy} & \todo{history evidence} & \todo{gap or none} & \todo{name/status}\\\bottomrule
 \end{longtable}
@@ -250,7 +246,6 @@ AI log and individual contributions & \todo{adopted material and verification} &
 \item[$\square$] Final SQAP and SCD documents are consistent with the identified source commit.
 \item[$\square$] Raw test/coverage/analysis/CI evidence is retained and linked; results are actual, not estimated.
 \item[$\square$] RTM, risk register, SCM and CAPA reflect final statuses and open gaps.
-\item[$\square$] The live `main` ruleset requires the verified CI check and approved PR review; merge methods and strict-status behavior match the documented team policy.
 \item[$\square$] AI usage log is updated and each member can defend their recorded work.
 \item[$\square$] Both LaTeX documents compile; exported PDFs were visually checked.
 \item[$\square$] Repository link, submission files and upload receipt are retained.
