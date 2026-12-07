@@ -51,7 +51,7 @@ Instructor: Dr.\ Mian Muaz Razaq\\[0.8cm]
 \mc & 2023266 & u2023266@giki.edu.pk\\\bottomrule
 \end{tabular}\\[0.6cm]
 Repository: \url{https://github.com/jagtar5/MiniApiGateway}\\[0.3cm]
-Verified submission deadline: Not available in the repository; confirm with the instructor.\\
+Submission deadline: December 7, 2026 (user-confirmed); exact time and submission location are not verified.\\
 Evidence revision (not submitted): \texttt{feature/aa-m3-phase1}, based on \texttt{main} at \texttt{7bd87f3}; AA changes are uncommitted.
 \end{titlepage}
 \tableofcontents
@@ -83,13 +83,13 @@ Final presentation and individual Q\&A & 10\% & Phase 4 Q\&A table & Written AA 
 \end{longtable}
 
 \section{Phase 0 -- Baseline and SQA Planning}
-The observed baseline is \texttt{7bd87f3b0c84398310bbcf4d38d29ba42a946d07}. The repository does not provide a verified submission deadline or a signed team baseline/interface-freeze record. Existing M2 inspection/CAPA gaps remain open, and the current evidence paths are listed in the test and static-analysis sections.
+The observed baseline is \texttt{7bd87f3b0c84398310bbcf4d38d29ba42a946d07}. The user confirmed the submission date as December 7, 2026; the exact submission time and location are not verified. No signed team baseline/interface-freeze record is available. Existing M2 inspection/CAPA gaps remain open, and the current evidence paths are listed in the test and static-analysis sections.
 
 \begin{longtable}{L{2.0cm} L{3.2cm} L{3.2cm} L{3.0cm} L{3.0cm}}\toprule
 \textbf{Member} & \textbf{Work performed} & \textbf{Artifact / decision} & \textbf{Evidence} & \textbf{Review / status}\\\midrule\endhead
 \ma & No additional AN Phase 0 activity is recorded here. & No new test/coverage baseline or contract decision inferred. & Existing M3 execution plan and historical AN evidence. & No separate kickoff sign-off evidenced.\\
 \mb & No separately attributable AA Phase 0 activity is evidenced. & No team-wide interface freeze or deadline approval is claimed. & M3 execution plan; worktree based on \texttt{7bd87f3}. & No kickoff or independent review record.\\
-\mc & No separately attributable Jagtar Phase 0 task is evidenced; baseline/deadline approval is not inferred. & N/A individually; the team execution plan still lacks a verified deadline and approved baseline. & M3 execution plan; no JS-specific Phase 0 record identified. & Evidence gap recorded; no reviewer/sign-off claimed.\\\bottomrule
+\mc & No separately attributable Jagtar Phase 0 task is evidenced; baseline/deadline approval is not inferred. & N/A individually; the date is user-confirmed, but the exact time/location and approved baseline remain unverified. & M3 execution plan; no JS-specific Phase 0 record identified. & Evidence gap recorded; no reviewer/sign-off claimed.\\\bottomrule
 \end{longtable}
 
 \section{Phase 1 -- Continuous Quality Evidence Collection}
@@ -237,7 +237,7 @@ The risk table carries forward M1/M2 risks and records current probability, impa
 \begin{longtable}{L{0.8cm} L{2.4cm} L{1.3cm} L{1.3cm} L{1.5cm} L{2.1cm} L{1.7cm} L{2.0cm} L{2.1cm}}\toprule
 \textbf{ID} & \textbf{Risk and evidence} & \textbf{Prob.} & \textbf{Impact} & \textbf{Priority} & \textbf{Mitigation/effectiveness} & \textbf{Owner} & \textbf{Status} & \textbf{Residual risk}\\\midrule\endhead
 R1 & Rate-limit/cache/breaker races; M1 H/H/High & H & H & High & Concurrent cache single-flight and breaker budget/transition tests pass; no formal inspection or soak test. & \mb/\mc & Partial; open & Medium\\
-R2 & Cross-course schedule overrun; M1 H/M/High & H & M & High & Candidate evidence exists, but verified deadline \texttt{T}, final PDFs and submission checks are absent. & \ma & Open & High until deadline is confirmed\\
+R2 & Cross-course schedule overrun; M1 H/M/High & H & M & High & User confirmed deadline date \texttt{T = 2026-12-07}; exact submission time/location, final PDFs and submission checks remain unverified. & \ma & Open & High until submission gates are confirmed\\
 R3 & Owner cannot explain AI-generated code; M1 M/H/High & M & H & High & Full test suite and AI log support verification; individual Q\&A and substantive human review remain. & \mc & Partial; open & Medium\\
 R4 & JWT signature/expiry/algorithm defects; M1 M/H/High & M & H & High & Integrated verifier tests cover invalid, expired, bad-signature and unsecured tokens; no separate security sign-off. & \mb & Mitigated; monitor & Low--medium\\
 R5 & Cross-user cache leakage; M1 M/H/High & M & H & High & User-identity tests pass; mutable cache accessor and successful cacheable HTTP path remain open. & \mc & Partial; open & Medium--high\\
@@ -327,10 +327,10 @@ AI log and individual contributions & M3-JS-04 records this Phase 4 work and act
 For AN-owned evidence, the README, construction report, SQA report, JaCoCo/Surefire reports, workflow and AI log agree on candidate \texttt{59a2f5f}: 184 passed / 187 total tests, 3 skipped, core 90.81\% line coverage, app 64.52\%, and no claim of a final integrated or Java 24 green CI run. The README now distinguishes JDK 21 local verification, Temurin Java 24 Actions, mock/demo startup and PostgreSQL/Flyway startup. Discrepancies remain only where final artifacts require evidence not yet available: final integrated commit, PR rerun, independent peer review and release tag. Ahmad Nawaz should rerun and reconcile these items when the team provides the candidate and CI evidence.
 
 \subsubsection{Jagtar Singh Phase 4 Consistency Review}
-The M3 SCD and SQA reports, risk register, static-analysis report, SCM evidence and refreshed Surefire reports identify integrated candidate \texttt{61fa22223122a1ed891ab534dd2249b77299edf2}. Local \texttt{mvn -B -ntp clean verify} and GitHub Actions Run \#29 passed on this commit; both report 187 tests, 184 passed, 3 skipped and 0 failures/errors. JaCoCo counters agree: core 90.81\% line / 79.84\% branch, app 64.52\% / 43.59\%. The three skips await AA's contract implementations. Checkstyle reports four warnings; SpotBugs reports 14 findings and its configured check fails on the 11 core findings. Jagtar's Phase 4 work reconciles these artifacts, records no approved baseline tag and documents a partial mock-profile rehearsal: dashboard root and expected 504 were observed, while \texttt{/api/fast} and \texttt{/api/cacheable} reproduced M-A response framing failure. This does not establish a successful cache hit or complete demo. WB-10, deferred findings, formal inspection, PDF review, exact deadline, individual oral rehearsal and independent Phase 4 review remain open. PR \#15's approval by Ahmad applies to Phase 3 evidence only.
+The M3 SCD and SQA reports, risk register, static-analysis report, SCM evidence and refreshed Surefire reports identify integrated candidate \texttt{61fa22223122a1ed891ab534dd2249b77299edf2}. Local \texttt{mvn -B -ntp clean verify} and GitHub Actions Run \#29 passed on this commit; both report 187 tests, 184 passed, 3 skipped and 0 failures/errors. JaCoCo counters agree: core 90.81\% line / 79.84\% branch, app 64.52\% / 43.59\%. The three skips await AA's contract implementations. Checkstyle reports four warnings; SpotBugs reports 14 findings and its configured check fails on the 11 core findings. Jagtar's Phase 4 work reconciles these artifacts, records no approved baseline tag and documents a partial mock-profile rehearsal: dashboard root and expected 504 were observed, while \texttt{/api/fast} and \texttt{/api/cacheable} reproduced M-A response framing failure. This does not establish a successful cache hit or complete demo. WB-10, deferred findings, formal inspection, PDF review, individual oral rehearsal and independent Phase 4 review remain open. PR \#15's approval by Ahmad applies to Phase 3 evidence only.
 
 \subsubsection{Anamta Akmal Phase 4 SQA Consistency Review}
-The AA SCD/SQA rows, AI log, risk register, SCM evidence and sanitized reports agree on the local worktree branch \texttt{feature/aa-m3-phase1}, based on \texttt{main} at \texttt{7bd87f3}. JDK 21 \texttt{clean verify} passed 205 tests (204 passed, 1 skipped); JaCoCo reports core 91.20\% line / 78.23\% branch and app 74.01\% / 57.80\%. The Java 24 workflow test command also passed locally with the Byte Buddy compatibility property. Checkstyle has 0 violations and 3 complexity warnings; SpotBugs has 16 findings and its check fails in both modules. The Docker-dependent PostgreSQL integration test is skipped, so no migration/round-trip/restart claim is made. The work is uncommitted with no PR, reviewer or CI run; exact deadline, PDF compilation, peer review and database-backed demo remain open.
+The AA SCD/SQA rows, AI log, risk register, SCM evidence and sanitized reports agree on the local worktree branch \texttt{feature/aa-m3-phase1}, based on \texttt{main} at \texttt{7bd87f3}. JDK 21 \texttt{clean verify} passed 205 tests (204 passed, 1 skipped); JaCoCo reports core 91.20\% line / 78.23\% branch and app 74.01\% / 57.80\%. The Java 24 workflow test command also passed locally with the Byte Buddy compatibility property. Checkstyle has 0 violations and 3 complexity warnings; SpotBugs has 16 findings and its check fails in both modules. The Docker-dependent PostgreSQL integration test is skipped, so no migration/round-trip/restart claim is made. The work is uncommitted with no PR, reviewer or CI run; exact submission time/location, PDF compilation, peer review and database-backed demo remain open.
 
 \subsection{Individual Presentation and Q\&A}
 \begin{longtable}{L{2.0cm} L{3.5cm} L{3.5cm} L{3.5cm} L{2.0cm}}\toprule
@@ -342,7 +342,7 @@ The AA SCD/SQA rows, AI log, risk register, SCM evidence and sanitized reports a
 
 \subsection{Submission Checklist}
 \begin{itemize}[leftmargin=*]
-\item[\textbf{OPEN}] Exact Teams/instructor deadline and submission location are not verified.
+\item[\textbf{OPEN}] Submission date December 7, 2026 is user-confirmed; exact submission time and location are not verified.
 \item[\textbf{DONE}] SQA and SCD evidence is reconciled to base \texttt{7bd87f3} and the explicitly labeled uncommitted AA worktree.
 \item[\textbf{DONE}] Machine-generated test, coverage and static-analysis evidence is retained in the existing dated folders; no AA CI result is claimed.
 \item[\textbf{DONE}] RTM, risk register, SCM and CAPA record current results and remaining gaps.
@@ -354,7 +354,7 @@ The AA SCD/SQA rows, AI log, risk register, SCM evidence and sanitized reports a
 \section*{Final Quality Status}
 \addcontentsline{toc}{section}{Final Quality Status}
 \textbf{Overall status:} AA local JDK 21 verification passes, but the worktree is uncommitted and is not an integrated/submitted candidate; database, peer-review, CI, PDF and demo gates remain incomplete.\\
-\textbf{Open defects or accepted risks:} one skipped PostgreSQL Testcontainers case; WB-10; earlier M-A response-framing failure not rerun on this worktree; 8 deferred Checkstyle/SpotBugs findings; M2 inspection evidence; exact deadline; AA peer review/PR/CI; PDF compilation/visual review and database-backed demo; no approved baseline tag.\\
+\textbf{Open defects or accepted risks:} one skipped PostgreSQL Testcontainers case; WB-10; earlier M-A response-framing failure not rerun on this worktree; 8 deferred Checkstyle/SpotBugs findings; M2 inspection evidence; exact submission time/location; AA peer review/PR/CI; PDF compilation/visual review and database-backed demo; no approved baseline tag.\\
 \textbf{Final reviewer sign-off:} Pending; no reviewer sign-off is claimed.
 
 \end{document}
