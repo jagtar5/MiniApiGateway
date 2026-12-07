@@ -62,7 +62,7 @@ This is a Milestone~3 evidence template, not a claim that work or results are co
 
 \begin{longtable}{L{2.1cm} L{3.2cm} L{3.1cm} L{3.1cm} L{3.1cm}}\toprule
 \textbf{Member} & \textbf{Primary module} & \textbf{Phase contribution} & \textbf{Evidence (commit/PR/test)} & \textbf{Peer review / status}\\\midrule\endhead
-\ma & M-A; build/CI & \todo{complete per phase} & \todo{link actual evidence} & \todo{reviewer and status}\\
+\ma & M-A; build/CI & M-A pipeline, HTTP framing/forwarding, shared header policy, upstream-failure tests, verification and demo documentation & \texttt{2ac553d}, \texttt{c5f1c4a}, \texttt{d66e493}, \texttt{db7e26e}, \texttt{316c552}; candidate \texttt{59a2f5f} & Commits recorded; independent peer review and Java 24 green rerun not evidenced\\
 \mb & M-B, M-E & \todo{complete per phase} & \todo{link actual evidence} & \todo{reviewer and status}\\
 \mc & M-C, M-D, dashboard & \todo{complete per phase} & \todo{link actual evidence} & \todo{reviewer and status}\\\bottomrule
 \end{longtable}
@@ -87,7 +87,7 @@ Record the verified deadline, starting commit, working-tree state, baseline buil
 
 \begin{longtable}{L{2.0cm} L{3.1cm} L{3.2cm} L{3.1cm} L{3.1cm}}\toprule
 \textbf{Member} & \textbf{Work performed} & \textbf{Decision or artifact} & \textbf{Evidence} & \textbf{Review / status}\\\midrule\endhead
-\ma & \todo{AN work or N/A with reason} & \todo{contract/build decision} & \todo{link} & \todo{review/status}\\
+\ma & M-A interface and build handover carried forward from M2; the M3 kickoff revision/deadline were not captured in AN's evidence & M-A/shared interfaces are recorded in the interface lock; historical M2 baseline is 22 Nov 2026: 47 core tests (3 skipped), 11 app tests, JaCoCo gates met & \texttt{docs/m2-interface-lock.md}; \texttt{docs/m2-p1-1-pipeline.md}; \texttt{docs/m2-coverage-baseline.md} & Historical evidence only; not an M3 kickoff baseline or final-build result\\
 \mb & \todo{AA work or N/A with reason} & \todo{contract/requirement decision} & \todo{link} & \todo{review/status}\\
 \mc & \todo{JS work or N/A with reason} & \todo{demo/release decision} & \todo{link} & \todo{review/status}\\\bottomrule
 \end{longtable}
@@ -97,7 +97,7 @@ Document owner-scoped work completed on separate branches after the interface fr
 
 \begin{longtable}{L{1.4cm} L{3.0cm} L{3.0cm} L{3.0cm} L{4.0cm}}\toprule
 \textbf{Owner} & \textbf{Module / change} & \textbf{Red evidence} & \textbf{Green / refactor evidence} & \textbf{PR, reviewer and requirement IDs}\\\midrule\endhead
-\ma & M-A pipeline, upstream forwarding, response framing and CI & The existing cacheable live check showed conflicting \texttt{Content-Length}/\texttt{Transfer-Encoding} framing; \texttt{ForwardFilterTest} also gained a hop-by-hop header regression. PR \#11 then failed compilation because \texttt{RequestIdFilter} referenced \texttt{UUID} without an import. & \texttt{ForwardFilter} and \texttt{SimpleHttpUpstreamClient} now remove hop-by-hop request/response headers, and \texttt{GatewayServletEntryPoint} applies the same response boundary rule. The missing \texttt{java.util.UUID} import was restored. Focused request-ID/forwarding tests (6/6) pass; the current worktree full Maven test phase passed 72 tests with 69 passed, 0 failures, 0 errors and 3 skipped. & Worktree changes only; no commit or peer-reviewed PR yet. MAG-FR-04, MAG-QR-03/11. GitHub Actions uses Java 24; rerun on the corrected candidate is required.\\
+\ma & M-A pipeline, upstream forwarding, response framing and CI & The cacheable live check showed conflicting \texttt{Content-Length}/\texttt{Transfer-Encoding} framing; PR \#11 then failed compilation because \texttt{RequestIdFilter} referenced \texttt{UUID} without an import. & \texttt{ForwardFilter} and \texttt{SimpleHttpUpstreamClient} remove hop-by-hop request/response headers, and \texttt{GatewayServletEntryPoint} applies the response-boundary policy. The missing \texttt{java.util.UUID} import was restored. Focused request-ID/forwarding tests passed 6/6. & Code is recorded in \texttt{2ac553d} and \texttt{c5f1c4a}; MAG-FR-01, MAG-QR-03. PR \#11's shown Java 24 run failed before tests; a corrected green Actions rerun and independent review are not evidenced.\\
 \mb & M-B rate limiting; M-E config/admin/persistence & \todo{test/commit} & \todo{test/commit} & \todo{links and IDs}\\
 \mc & M-C/M-D regression fixes; dashboard metric and route-label accuracy & Red: targeted run reproduced 5 failures across cache and probe-budget tests. & Targeted/full tests and Checkstyle pass; live mock UI loaded metrics/routes and displayed \texttt{/api/slow} as 504 in about 5 seconds. \texttt{/api/cacheable} remains blocked by response framing. & Initial Phase 1 work: PR \#9 merged as \texttt{3e52cbc}, approved by Ahmad Nawaz; two Maven Tests checks passed. Follow-up boundary test/evidence awaits PR. MAG-FR-03, MAG-QR-02/06/10.\\\bottomrule
 \end{longtable}
@@ -114,7 +114,7 @@ Live mock-profile evidence: \texttt{/index.html}, \texttt{/dashboard.js}, authen
 \subsection{Final Module and Persistent-Data Status}
 \begin{longtable}{L{2.0cm} L{3.2cm} L{3.0cm} L{3.2cm} L{3.0cm}}\toprule
 \textbf{Module} & \textbf{Implemented behavior} & \textbf{Owner / reviewer} & \textbf{Tests and evidence} & \textbf{Open gap}\\\midrule\endhead
-M-A Proxy Pipeline & \todo{actual final behavior} & \ma / \todo{reviewer} & \todo{evidence} & \todo{gap or none}\\
+M-A Proxy Pipeline & Request ID, authentication integration, upstream forwarding, shared hop-by-hop header policy, and centralized gateway exception mapping & \ma / no independent reviewer evidenced & \texttt{RequestIdFilterTest}, \texttt{ForwardFilterTest}, \texttt{HeaderPolicyTest}, \texttt{SimpleHttpUpstreamClientLspContractTest}, \texttt{GatewayIntegrationTest}; \texttt{2ac553d}, \texttt{c5f1c4a}, \texttt{d66e493} & Java 24 Actions rerun and independent review remain unverified\\
 M-B Identity and Traffic Control & \todo{actual final behavior} & \mb / \todo{reviewer} & \todo{evidence} & \todo{gap or none}\\
 M-C Fast-Path Cache & \todo{actual final behavior} & \mc / \todo{reviewer} & \todo{evidence} & \todo{gap or none}\\
 M-D Resilience Engine & \todo{actual final behavior} & \mc / \todo{reviewer} & \todo{evidence} & \todo{gap or none}\\
@@ -137,7 +137,7 @@ R-3 & \texttt{dashboard.js}: \texttt{loadRoutes()} mixed API/auth/error handling
 \end{longtable}
 
 \subsubsection{Ahmad Nawaz Phase 2 Refactoring Evidence}
-R-AN-1 is a genuine duplication/single-source-of-truth smell in the M-A HTTP boundary: three private copies of hop-by-hop-header classification existed in \texttt{ForwardFilter}, \texttt{SimpleHttpUpstreamClient}, and \texttt{GatewayServletEntryPoint}. This could allow inconsistent policy, especially if a header is added or removed. The AN refactor introduced shared \texttt{com.mag.core.http.HeaderPolicy.isHopByHop()} and replaced all three private implementations. \texttt{HeaderPolicyTest} verifies case-insensitive standard headers and preservation of end-to-end headers. The targeted core run passed 8/8 and the targeted app run passed 9/9. The current branch full Maven run passed 76 tests with 73 passed, 3 skipped, 0 failures and 0 errors. This change is branch-local and awaits commit and peer review.
+R-AN-1 is a genuine duplication/single-source-of-truth smell in the M-A HTTP boundary: three private copies of hop-by-hop-header classification existed in \texttt{ForwardFilter}, \texttt{SimpleHttpUpstreamClient}, and \texttt{GatewayServletEntryPoint}. The AN refactor introduced shared \texttt{com.mag.core.http.HeaderPolicy.isHopByHop()} and replaced all three private implementations. \texttt{HeaderPolicyTest} verifies case-insensitive standard headers and preservation of end-to-end headers. The targeted core run passed 8/8 and the targeted app run passed 9/9; the subsequent candidate verification is recorded in Phase~3. The refactor is committed as \texttt{d66e493}; independent peer review is not evidenced.
 
 \subsection{Concurrency and Injected-Failure Evidence}
 Describe the actual concurrency mechanisms and cite tests. Record at least two deliberate failure scenarios, their injection method, expected and actual behavior, recovery, relevant logs/tests and responsible member. Include races/deadlocks considered and the evidence used to assess them.
@@ -161,6 +161,10 @@ Structural pattern & \todo{pattern and class} & \todo{problem and rejected optio
 Behavioral pattern & \todo{pattern and class} & \todo{problem and rejected option} & \todo{file/test link}\\
 SOLID evidence & \todo{principle and module} & \todo{concrete design choice} & \todo{file/test link}\\\bottomrule
 \end{longtable}
+\subsubsection{Ahmad Nawaz M-A Design Evidence Carried Forward from M2}
+The M-A pipeline retains the Chain of Responsibility pattern (\texttt{GatewayFilter}/\texttt{FilterChain}) and Builder pattern (\texttt{PipelineBuilder}) documented for M2: filters isolate request-ID, authentication and forwarding responsibilities, while the builder assembles the route-specific chain. The rejected alternative is placing those concerns and their ordering directly in the servlet. M-A also preserves dependency inversion through \texttt{UpstreamClient}; the upstream contract tests exercise substitutability. Defensive boundaries reject invalid authentication input and map typed failures centrally through \texttt{GatewayExceptionMapper}. These are design facts carried forward, not new M3 implementation claims.
+
+\textbf{Historical M2 verification baseline (not the M3 result):} the 22 November 2026 \texttt{mvn clean verify} record reported 47 core tests (3 skipped), 11 app tests, JaCoCo gates met, and 84.69\% core line / 74.86\% core branch coverage. M3 candidate results are reported separately in Phase~3 and supersede these baseline values.
 
 \section{Phase 3 -- Final Tests, Coverage and CI}
 Record results from the final integrated candidate, not an earlier branch or an estimate.
@@ -188,16 +192,16 @@ Provide exact prerequisites, environment variables (without secret values), data
 
 \begin{enumerate}[label=\arabic*.]
 \item Persistent-data profile: start PostgreSQL 16 and set \texttt{MAG\_DB\_URL}, \texttt{MAG\_DB\_USER}, \texttt{MAG\_DB\_PASS}; Flyway \texttt{V1\_\_initial\_schema.sql} runs at gateway startup.
-\item Mock/demo profile: JDK 21 or newer, Maven 3.9+, run \texttt{mvn -pl gateway-app -am spring-boot:run -Dspring-boot.run.profiles=mock} and keep the dummy upstream on port 9090. The final CI runtime is Temurin Java 24.
+\item Mock/demo profile: JDK 21 or newer, Maven 3.9+, start the dummy upstream with \texttt{mvn -pl dummy-upstreams spring-boot:run} on port 9090. Install the core module when needed with \texttt{mvn -pl gateway-core install -DskipTests -Dnet.bytebuddy.experimental=true}, then start the mock gateway with \texttt{mvn -f gateway-app/pom.xml spring-boot:run "-Dspring-boot.run.profiles=mock"} on port 8080. The final CI runtime is Temurin Java 24.
 \item Candidate verification: \texttt{mvn -B -ntp clean verify -Dnet.bytebuddy.experimental=true}; current branch candidate \texttt{59a2f5fe455614de684c2a3efab5abd0ff6df90c} produced 187 tests, 184 passed, 3 skipped, 0 failures/errors.
-\item AN demo evidence: demonstrate a normal \texttt{/api/slow} or \texttt{/api/flaky} request, an auth-required \texttt{/api/items/**} 401, the central 502/504 mappings, generated \texttt{X-Request-Id}, and the forwarding response/header boundary.
+\item AN demo evidence: the local mock dashboard at \texttt{http://localhost:8080/index.html} was opened and displayed gateway metrics and configured routes. Demonstrate a normal \texttt{/api/slow} or \texttt{/api/flaky} request, an auth-required \texttt{/api/items/**} 401, the central 502/504 mappings, generated \texttt{X-Request-Id}, and the forwarding response/header boundary. This mock-profile check does not verify PostgreSQL persistence.
 \item Evidence: show Surefire/JaCoCo reports, Checkstyle output, \texttt{HeaderPolicyTest}, \texttt{ForwardFilterTest}, \texttt{SimpleHttpUpstreamClientLspContractTest}, and PR/CI status. No final integrated or Java 24 green CI claim is made until rerun evidence exists.
 \end{enumerate}
 
 \subsection{Individual Contribution and Q\&A Preparation}
 \begin{longtable}{L{2.0cm} L{3.5cm} L{3.5cm} L{3.5cm} L{2.0cm}}\toprule
 \textbf{Member} & \textbf{Owned contribution} & \textbf{Design decision to defend} & \textbf{Test/refactor/failure evidence to explain} & \textbf{Reviewer}\\\midrule\endhead
-\ma & M-A proxy pipeline, request identification, auth/forwarding integration seam, upstream HTTP forwarding, header policy, exception mapping and Maven CI runtime & Preserve a single Hop-by-Hop header policy at the core/HTTP/servlet boundaries and keep upstream failures as typed exceptions mapped centrally & 2026-12-07 branch candidate verification: 187 tests, 184 passed, 3 skipped, 0 failures/errors; core 90.81\% and app 64.52\% JaCoCo line coverage; 504/502 local-failure tests; AN refactoring R-AN-1 & Jagtar Singh (planned), no final review evidence yet\\
+\ma & M-A proxy pipeline, request identification, auth/forwarding integration seam, upstream HTTP forwarding, header policy, exception mapping and Maven CI runtime & Preserve one hop-by-hop header policy at the core/HTTP/servlet boundaries and map typed upstream failures centrally & Candidate \texttt{59a2f5f}: 187 tests, 184 passed, 3 skipped, 0 failures/errors; core 90.81\% and app 64.52\% JaCoCo line coverage; local 504/502 failure tests; R-AN-1 committed as \texttt{d66e493} & Jagtar Singh review was planned; no independent review evidence yet\\
 \mb & \todo{actual contribution} & \todo{decision} & \todo{evidence} & \todo{name}\\
 \mc & \todo{actual contribution} & \todo{decision} & \todo{evidence} & \todo{name}\\\bottomrule
 \end{longtable}

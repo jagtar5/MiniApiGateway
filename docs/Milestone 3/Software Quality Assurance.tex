@@ -62,7 +62,7 @@ This is a Milestone~3 SQA evidence template. It must be completed from the final
 
 \begin{longtable}{L{2.0cm} L{3.1cm} L{3.1cm} L{3.3cm} L{3.1cm}}\toprule
 \textbf{Member} & \textbf{M3 SQA lead area} & \textbf{Phase contribution} & \textbf{Evidence (artifact/run/link)} & \textbf{Peer review / status}\\\midrule\endhead
-\ma & Final execution, coverage and GQM data & \todo{complete per phase} & \todo{actual evidence} & \todo{reviewer/status}\\
+\ma & Final execution, coverage and GQM data & M-A requirements/test evidence, Phase 1 correction, Phase 2 refactor/failure tests, Phase 3 coverage and Phase 4 consistency & \texttt{59a2f5f}; commits \texttt{c5f1c4a}, \texttt{d66e493}, \texttt{db7e26e}, \texttt{316c552}; JaCoCo/Surefire outputs & No independent peer review or corrected Java 24 Actions pass evidenced\\
 \mb & Final SQAP and RTM integration & \todo{complete per phase} & \todo{actual evidence} & \todo{reviewer/status}\\
 \mc & Risk register, final audit/CAPA and SCM evidence & \todo{complete per phase} & \todo{actual evidence} & \todo{reviewer/status}\\\bottomrule
 \end{longtable}
@@ -87,7 +87,7 @@ Record the exact verified deadline, starting revision, build/test state, existin
 
 \begin{longtable}{L{2.0cm} L{3.2cm} L{3.2cm} L{3.0cm} L{3.0cm}}\toprule
 \textbf{Member} & \textbf{Work performed} & \textbf{Artifact / decision} & \textbf{Evidence} & \textbf{Review / status}\\\midrule\endhead
-\ma & \todo{AN work or N/A with reason} & \todo{test/coverage baseline} & \todo{link} & \todo{review/status}\\
+\ma & M-A verification baseline carried forward from M2; exact M3 kickoff revision and SQA plan handover were not captured in AN's evidence & Historical 22 Nov 2026 baseline: core 47 tests (3 skipped), app 11 tests; JaCoCo gates met & \texttt{docs/m2-coverage-baseline.md}; M2 construction/SQA records & Historical only; not an M3 starting-revision result or final candidate\\
 \mb & \todo{AA work or N/A with reason} & \todo{SQAP/RTM plan} & \todo{link} & \todo{review/status}\\
 \mc & \todo{JS work or N/A with reason} & \todo{risk/audit/SCM plan} & \todo{link} & \todo{review/status}\\\bottomrule
 \end{longtable}
@@ -97,7 +97,7 @@ Do not defer quality work until the final week. Record code review, test develop
 
 \begin{longtable}{L{2.0cm} L{3.2cm} L{3.3cm} L{3.0cm} L{2.9cm}}\toprule
 \textbf{Member} & \textbf{Quality activity} & \textbf{Finding / change} & \textbf{Evidence and requirement IDs} & \textbf{Disposition / reviewer}\\\midrule\endhead
-\ma & M-A pipeline, response framing, HTTP forwarding and CI preparation & Added hop-by-hop header filtering at the upstream and servlet boundaries, preserving end-to-end headers and preventing conflicting \texttt{Transfer-Encoding}/\texttt{Content-Length} responses. Added AN-owned forwarding and servlet regression coverage and aligned the Maven CI runtime with Java 24. PR \#11 exposed a missing \texttt{java.util.UUID} import in \texttt{RequestIdFilter}; it is now restored. & Request-ID/forwarding tests: 6/6 passed; current worktree full Maven test phase: 72 tests, 69 passed, 3 skipped, 0 failures/errors. MAG-FR-04, MAG-QR-03/11. & Worktree change awaiting human review, commit and PR; rerun the corrected candidate through GitHub Actions before claiming a green merge gate.\\
+\ma & M-A pipeline, response framing, HTTP forwarding and CI preparation & Added hop-by-hop header filtering at upstream and servlet boundaries, preserving end-to-end headers and preventing conflicting \texttt{Transfer-Encoding}/\texttt{Content-Length} responses. PR \#11 exposed a missing \texttt{java.util.UUID} import in \texttt{RequestIdFilter}; it was restored. & Request-ID/forwarding tests passed 6/6. MAG-FR-01, MAG-QR-03; code commits \texttt{2ac553d} and \texttt{c5f1c4a}. & PR \#11's shown Java 24 run failed before tests; a corrected green Actions rerun and independent review are not evidenced.\\
 \mb & \todo{SQAP, RTM, risks or module verification} & \todo{actual item} & \todo{link/IDs} & \todo{status/name}\\
 \mc & M-C/M-D verification and M2 carry-forward review; Phase 1 GQM/checklist & Authenticated cache identity now outranks client-supplied \texttt{X-User-Id}; exact open-timeout boundary and probe budget tested. & Targeted/full tests and Checkstyle pass; live mock UI metrics/routes pass; \texttt{/api/slow} returns 504 in about 5 seconds; \texttt{/api/cacheable} framing issue remains. & PR \#9 approved by Ahmad and merged; this follow-up test/evidence awaits PR and planned AA review.\\\bottomrule
 \end{longtable}
@@ -142,9 +142,9 @@ Identify the integrated candidate commit and branch. Review M2 black-box and whi
 The following is evidence from Jagtar's current owner branch, not the final integrated candidate. The dashboard route-table rendering was extracted from \texttt{loadRoutes()} into \texttt{renderRouteTable()} to separate API/authentication handling from view generation. The authenticated mock dashboard rendered all five configured routes and their controls after the change. The focused M-C/M-D suite passed 32/32 tests; the full local Maven test phase ran 181 tests (178 passed, 3 skipped, 0 failures/errors), and Checkstyle passed. The refactor is uncommitted and awaiting peer review; repeat verification on the integrated candidate.
 
 \subsection{Ahmad Nawaz Phase 2 Owner Evidence}
-Ahmad Nawaz completed one owner-scoped structural refactoring for M-A: duplicated private hop-by-hop-header classification in \texttt{ForwardFilter}, \texttt{SimpleHttpUpstreamClient}, and \texttt{GatewayServletEntryPoint} was replaced by shared \texttt{HeaderPolicy.isHopByHop()} logic. \texttt{HeaderPolicyTest} covers case-insensitive hop-by-hop matching and end-to-end-header preservation. The targeted core run passed 8/8; the targeted app run passed 9/9. The branch-local full Maven run passed 76 tests with 73 passed, 3 skipped, 0 failures and 0 errors.
+Ahmad Nawaz completed one owner-scoped structural refactoring for M-A: duplicated private hop-by-hop-header classification in \texttt{ForwardFilter}, \texttt{SimpleHttpUpstreamClient}, and \texttt{GatewayServletEntryPoint} was replaced by shared \texttt{HeaderPolicy.isHopByHop()} logic. \texttt{HeaderPolicyTest} covers case-insensitive hop-by-hop matching and end-to-end-header preservation. The targeted core run passed 8/8; the targeted app run passed 9/9. The earlier branch-local full Maven run passed 76 tests (73 passed, 3 skipped, no failures/errors). The refactor is committed as \texttt{d66e493}; independent peer review is not evidenced.
 
-AN also exercised two deliberate upstream-failure scenarios through local HTTP fixtures. A 50\,ms read timeout against a delayed local upstream produced \texttt{UpstreamTimeoutException} and the expected HTTP 504 mapping; a stopped local upstream produced \texttt{UpstreamUnavailableException} and the expected HTTP 502 mapping. These results do not represent the final integrated candidate or a genuine CI run. They remain uncommitted and awaiting human review and the planned Jagtar peer review.
+AN also exercised two deliberate upstream-failure scenarios through local HTTP fixtures. A 50\,ms read timeout against a delayed local upstream produced \texttt{UpstreamTimeoutException} and the expected HTTP 504 mapping; a stopped local upstream produced \texttt{UpstreamUnavailableException} and the expected HTTP 502 mapping. These results do not represent a genuine CI run. The code and tests are committed with \texttt{d66e493}; independent human review and the planned Jagtar peer review are not evidenced.
 
 \subsection{Final IEEE 730 SQAP Completion Matrix}
 Use the mandatory IEEE~730 section structure required by the course. List every required section from the team's approved SQAP outline, show where it is completed, and identify any justified omission or open gap. The matrix below is a tracker, not a substitute for the complete SQAP content.
@@ -179,6 +179,16 @@ State which tests ran against the final submitted commit. Explain skipped tests,
 The branch candidate \texttt{59a2f5fe455614de684c2a3efab5abd0ff6df90c} ran under Java 21 locally, not as the final integrated candidate or Java 24 Actions profile. \texttt{mvn -B -ntp clean verify -Dnet.bytebuddy.experimental=true} passed: gateway-core 165 tests (162 passed, 3 skipped), gateway-app 22 tests (22 passed), 187 total (184 passed, 3 skipped), zero failures/errors. JaCoCo checks met 60\%: gateway-core 90.81\% line coverage (899/990) and gateway-app 64.52\% (311/482). \texttt{mvn -B -ntp checkstyle:check} succeeded with 0 violations but warned on cyclomatic complexity of 12 in \texttt{GatewayServletEntryPoint.handle()} and \texttt{SimpleHttpUpstreamClient.execute()}; these are AN-owned triage findings, not separately claimed defects or CAPA closure.
 
 PR \#11's Java 24 Maven run failed at compilation before tests because \texttt{RequestIdFilter} lacked \texttt{java.util.UUID}; the missing import was corrected locally. The corrected candidate still requires a genuine rerun on PR and final branch candidate. No green merge gate or final release candidate is claimed.
+
+\textbf{M-A test traceability carried forward from M2:} the M2 report established test-class evidence for request identification/forwarding (MAG-FR-01), exception mapping (MAG-FR-04), token validation (MAG-QR-05) and upstream timeout behavior (MAG-QR-03). The M3 candidate suite passed the AN-owned classes listed below as part of its reported 187-test run. These are class/requirement references, not newly assigned M2 BB/WB case IDs.
+\begin{longtable}{L{2.1cm} L{3.2cm} L{5.6cm} L{2.3cm}}\toprule
+\textbf{Requirement} & \textbf{M-A verification concern} & \textbf{JUnit evidence} & \textbf{M3 candidate result}\\\midrule\endhead
+MAG-FR-01 & Request identification and forwarding & \texttt{RequestIdFilterTest}, \texttt{ForwardFilterTest}, \texttt{GatewayIntegrationTest} & Passed in candidate suite\\
+MAG-FR-04 & Central gateway exception mapping & \texttt{GatewayExceptionMapperTest} & Passed in candidate suite\\
+MAG-QR-03 & HTTP timeout/unavailable mapping and response boundary & \texttt{SimpleHttpUpstreamClientLspContractTest}, \texttt{HeaderPolicyTest}, \texttt{GatewayIntegrationTest} & Passed in candidate suite\\
+MAG-QR-05 & JWT validation boundary & \texttt{JjwtTokenVerifierTest}, \texttt{AuthFilterTest} & Passed in candidate suite\\
+\bottomrule\end{longtable}
+The historical M2 coverage baseline was 84.69\% core line and 74.86\% core branch coverage. It is retained only for comparison; Phase~3 candidate coverage is 90.81\% core line and 64.52\% app line coverage, with no app branch figure claimed here.
 
 \subsection{Goal-Question-Metric Program}
 Define at least one measurable goal and 2--3 questions. For every question, identify metrics, collection method, data source, owner, actual collected values, interpretation and limitations.
@@ -249,7 +259,7 @@ Risk/CAPA and repository & \todo{status and fix traceability} & \todo{result} & 
 AI log and individual contributions & \todo{adopted material and verification} & \todo{result} & \todo{name/link}\\\bottomrule
 \end{longtable}
 \subsubsection{Ahmad Nawaz Phase 4 Consistency Review}
-For AN-owned evidence, the README, construction report, SQA report, JaCoCo/Surefire reports, workflow and AI log agree on candidate \texttt{59a2f5f}: 184 passed / 187 total tests, 3 skipped, core 90.81\% line coverage, app 64.52\%, and no claim of a final integrated or Java 24 green CI run. The README now distinguishes JDK 21 local verification, Temurin Java 24 Actions, mock/demo startup and PostgreSQL/Flyway startup. Discrepancies remain only where final artifacts require evidence not yet available: final integrated commit, PR rerun, independent peer review and release tag. Ahmad Nawaz should rerun and reconcile these items when the team provides the candidate and CI evidence.
+For AN-owned evidence, the construction report, SQA report, JaCoCo/Surefire reports, workflow and AI log agree on candidate \texttt{59a2f5f}: 184 passed / 187 total tests, 3 skipped, core 90.81\% line coverage, app 64.52\%, and no claim of a final integrated or Java 24 green CI run. The README distinguishes JDK 21 local verification, Temurin Java 24 Actions, mock/demo startup and PostgreSQL/Flyway startup. The local mock browser check displayed gateway metrics and configured routes; it does not verify PostgreSQL persistence. The Phase 4 construction report records the commands used to launch the mock services. Discrepancies remain where final evidence is unavailable: final integrated commit, corrected PR rerun, independent peer review and release tag. Ahmad Nawaz should reconcile these items when the team provides candidate and CI evidence.
 
 \subsection{Individual Presentation and Q\&A}
 \begin{longtable}{L{2.0cm} L{3.5cm} L{3.5cm} L{3.5cm} L{2.0cm}}\toprule
