@@ -20,7 +20,6 @@
 \newcommand{\ma}{Ahmad Nawaz}
 \newcommand{\mb}{Anamta Akmal}
 \newcommand{\mc}{Jagtar Singh}
-\newcommand{\todo}[1]{\textcolor{red!70!black}{\textbf{[TO COMPLETE: #1]}}}
 \newcommand{\evidence}[1]{\texttt{#1}}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
@@ -32,7 +31,7 @@
 \setlength{\headheight}{14pt}
 \titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.5em}{}
 \renewcommand{\arraystretch}{1.2}
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3pt}
 
 \begin{document}
 \begin{titlepage}\centering
@@ -51,12 +50,19 @@ Instructor: Dr.\ Mian Muaz Razaq\\[0.8cm]
 \mc & 2023266 & u2023266@giki.edu.pk\\\bottomrule
 \end{tabular}\\[0.6cm]
 Repository: \url{https://github.com/jagtar5/MiniApiGateway}\\[0.3cm]
+<<<<<<< Updated upstream
 Verified submission deadline: \todo{date, time and time zone from Teams/instructor}\\
 Submitted source commit: \todo{full commit hash and branch}
+=======
+Report date: 7 December 2026\\
+Official submission deadline: Not present in the repository; confirm with the instructor.\\
+Evidence revision: \texttt{main} at \texttt{0d8cbe66b8f8058d300d1feba09d957be6a127aa} (PR \#17 merge).
+>>>>>>> Stashed changes
 \end{titlepage}
 \tableofcontents
 \newpage
 
+<<<<<<< Updated upstream
 \section{How to Complete This Template}
 This is a Milestone~3 SQA evidence template. It must be completed from the final integrated candidate and actual repository evidence. Each member fills their own contribution row in every phase, cites evidence, records their reviewer, and marks non-applicable work as \texttt{N/A} with a reason. Do not invent inspection participants, findings, test results, coverage, GQM data, PRs, reviews or CI runs. Preserve M1/M2 records as historical evidence and integrate or cross-reference them rather than copying disconnected sections.
 
@@ -70,9 +76,25 @@ All owners supply evidence from their own construction modules. Proposed cross-r
 
 \section{Scope, Source Revision and Rubric Coverage}
 Identify the submitted build, source commit, branch, runtime profile/data store, tool versions, test environment and known limitations. Ensure every result in this report is reproducible or linked to machine-generated evidence.
+=======
+\section{Evidence Revision and Team Responsibilities}
+This report consolidates verified M3 quality evidence on merged \texttt{main} at \texttt{0d8cbe66b8f8058d300d1feba09d957be6a127aa}, merged through PR \#17 on 7 December 2026. A local JDK 21 clean verification passed; the Docker-dependent PostgreSQL integration test was skipped. Missing inspection, final-candidate CI status, database, demo and submission evidence is called out rather than inferred.
 
-\begin{longtable}{L{5.0cm} L{1.6cm} L{4.2cm} L{4.4cm}}\toprule
+\begin{longtable}{L{2.0cm} L{3.1cm} L{3.1cm} L{3.3cm} L{3.1cm}}\toprule
+\textbf{Member} & \textbf{M3 SQA lead area} & \textbf{Phase contribution} & \textbf{Evidence (artifact/run/link)} & \textbf{Peer review / status}\\\midrule\endhead
+\ma & M-A pipeline, request/response behavior and CI evidence & Forwarding, request ID, error mapping and header-policy tests; shared HTTP header-policy refactor. & PRs \#11--\#14; commits \texttt{2ac553d}, \texttt{c5f1c4a}, \texttt{d66e493}; integrated tests. & Merged; final candidate Actions status and individual Q\&A to confirm.\\
+\mb & M-B/M-E tests and final SQAP/RTM integration & Rate-limit contracts, persistence/admin tests, \texttt{ConfigValidator} refactor, risk/CAPA/RTM and static-analysis evidence. & PR \#17; \texttt{0d8cbe6}; dated Surefire/JaCoCo/Checkstyle/SpotBugs reports. & Merged; Docker-dependent PostgreSQL verification and oral rehearsal remain open.\\
+\mc & M-C/M-D tests, risk/CAPA, SCM and Phase 4 release evidence & Cache/breaker tests, dashboard refactor, consistency review and partial mock demo evidence. & PRs \#9, \#15, \#16; candidate \texttt{61fa222}; Run \#29; M3-JS-01--04. & Prior PR approvals recorded; individual oral rehearsal and successful live cache response not evidenced.\\\bottomrule
+\end{longtable}
+The planned cross-review rotation is AN reviewing AA, AA reviewing JS, and JS reviewing AN. PR \#17 is merged, but the substantive content of the independent review should be retained/confirmed before claiming formal peer-review completion.
+
+\section{Scope, Source Revision and Rubric Coverage}
+The evidence revision is merged \texttt{main} at \texttt{0d8cbe66b8f8058d300d1feba09d957be6a127aa}. JDK 21 local verification used the mock profile; PostgreSQL persistence is configured but its integration test was skipped because Docker is unavailable. Machine-generated reports are retained under \texttt{docs/test-results/m3-2026-12-07} and \texttt{docs/static-analysis/raw/m3-2026-12-07}. GitHub Actions status for the final merge was not independently retrieved.
+>>>>>>> Stashed changes
+
+\begin{longtable}{L{4.7cm} L{1.4cm} L{4.1cm} L{4.2cm}}\toprule
 \textbf{SE431 M3 criterion} & \textbf{Weight} & \textbf{Evidence section} & \textbf{Status / gap}\\\midrule\endhead
+<<<<<<< Updated upstream
 Final IEEE 730 SQAP & 25\% & \todo{sections/evidence} & \todo{status}\\
 Final test execution and coverage & 20\% & \todo{sections/raw reports} & \todo{status}\\
 GQM measurement program & 15\% & \todo{section/data} & \todo{status}\\
@@ -100,30 +122,59 @@ Do not defer quality work until the final week. Record code review, test develop
 \ma & M-A pipeline, response framing, HTTP forwarding and CI preparation & Added hop-by-hop header filtering at upstream and servlet boundaries, preserving end-to-end headers and preventing conflicting \texttt{Transfer-Encoding}/\texttt{Content-Length} responses. PR \#11 exposed a missing \texttt{java.util.UUID} import in \texttt{RequestIdFilter}; it was restored. & Request-ID/forwarding tests passed 6/6. MAG-FR-01, MAG-QR-03; code commits \texttt{2ac553d} and \texttt{c5f1c4a}. & PR \#11's shown Java 24 run failed before tests; a corrected green Actions rerun and independent review are not evidenced.\\
 \mb & \todo{SQAP, RTM, risks or module verification} & \todo{actual item} & \todo{link/IDs} & \todo{status/name}\\
 \mc & M-C/M-D verification and M2 carry-forward review; Phase 1 GQM/checklist & Authenticated cache identity now outranks client-supplied \texttt{X-User-Id}; exact open-timeout boundary and probe budget tested. & Targeted/full tests and Checkstyle pass; live mock UI metrics/routes pass; \texttt{/api/slow} returns 504 in about 5 seconds; \texttt{/api/cacheable} framing issue remains. & PR \#9 approved by Ahmad and merged; this follow-up test/evidence awaits PR and planned AA review.\\\bottomrule
+=======
+Final IEEE 730 SQAP & 25\% & Phase 2 SQAP matrix; M1 SQAP outline & M3 mapping is present; formal independent conformance review and submission remain open.\\
+Final test execution and coverage & 20\% & Phase 3 table; sanitized Surefire/JaCoCo XML & Local gates pass; 1 Docker-dependent PostgreSQL test skipped.\\
+GQM measurement program & 15\% & Phase 3 GQM table & Measurements are actual local results on merged candidate; CI status for it is unverified.\\
+Final risk register & 15\% & Phase 3 embedded risk table; \texttt{docs/risk-register.md} is M2-era context & M3 R1--R8 statuses are in this report; the standalone register is not reconciled to the final merge and must not be treated as current.\\
+Final audit and CAPA closure & 10\% & Phase 3 audit/CAPA table; dated raw static-analysis XML & Partial: DB integration, framing verification and analysis dispositions remain open; companion markdown is an earlier snapshot.\\
+Final RTM, SCM and defect traceability & 5\% & Phase 3 RTM and SCM table in this report & RTM updated; final PR \#17 CI and exact protection rules remain unverified; companion SCM markdown is an earlier snapshot.\\
+Final presentation and individual Q\&A & 10\% & Phase 4 Q\&A table & Written AA notes recorded; oral rehearsal and PDF review not evidenced.\\\bottomrule
+\end{longtable}
+
+\section{Phase 0 -- Baseline and SQA Planning}
+The M3 integration baseline before final M3 implementation PRs was \texttt{7bd87f3b0c84398310bbcf4d38d29ba42a946d07}; final evidence revision is \texttt{0d8cbe66b8f8058d300d1feba09d957be6a127aa}. The repository does not provide a verified submission deadline or signed team baseline/interface-freeze record. No inspection sign-off is inferred.
+
+\begin{longtable}{L{2.0cm} L{3.2cm} L{3.2cm} L{3.0cm} L{3.0cm}}\toprule
+\textbf{Member} & \textbf{Work performed} & \textbf{Artifact / decision} & \textbf{Evidence} & \textbf{Review / status}\\\midrule\endhead
+\ma & No separately attributable M3 kickoff activity was found. & No new team contract or deadline approval is claimed. & M3 execution plan and repository history. & Kickoff sign-off not evidenced.\\
+\mb & No separately attributable M3 kickoff activity was found. & M-B/M-E requirements use existing interfaces; no signed interface freeze is claimed. & M3 execution plan; baseline \texttt{7bd87f3}. & Kickoff sign-off not evidenced.\\
+\mc & No separately attributable M3 kickoff activity was found. & No team baseline approval or deadline confirmation is claimed. & M3 execution plan; no JS-specific Phase 0 record identified. & Kickoff sign-off not evidenced.\\\bottomrule
+\end{longtable}
+
+\section{Phase 1 -- Continuous Quality Evidence Collection}
+Quality activities and results are recorded below with their actual branch, test and review status. The latest full verification is local evidence for the merged candidate, not an asserted CI result.
+
+\begin{longtable}{L{2.0cm} L{3.2cm} L{3.3cm} L{3.0cm} L{2.9cm}}\toprule
+\textbf{Member} & \textbf{Quality activity} & \textbf{Finding / change} & \textbf{Evidence and requirement IDs} & \textbf{Disposition / reviewer}\\\midrule\endhead
+\ma & M-A pipeline, response framing, HTTP forwarding and CI preparation & Added hop-by-hop header filtering at upstream and servlet boundaries; fixed missing \texttt{java.util.UUID} import found by PR \#11 CI. The successful cacheable path was observed earlier with conflicting framing; the passing regression currently exercises a 401 response, not a successful body. & Integrated Maven clean verify: 205 total, 204 passed, 1 skipped; M-A request-ID/forwarding/framing tests pass locally. MAG-FR-04, MAG-QR-03/11. & PRs \#11--\#14 merged. Successful-route live body/header verification and Actions status on final merge remain open.\\
+\mb & M-B/M-E quality verification, contracts and SQA/RTM carry-forward & Completed rate-limit contracts; added negative-input/admin persistence tests; refactored \texttt{ConfigValidator}; updated RTM, GQM and risk/CAPA evidence. & \texttt{RateLimitAlgorithmLspContractTest} 3/3; \texttt{GatewayIntegrationTest}; \texttt{ConfigValidatorTest} 11/11; dated Surefire/JaCoCo and static-analysis XML. & PR \#17 merged. Docker-dependent PostgreSQL integration remains skipped; final-candidate CI status and oral rehearsal remain open.\\
+\mc & M-C/M-D verification and M2 carry-forward review; Phase 1 GQM/checklist & Authenticated cache identity outranks client-supplied \texttt{X-User-Id}; exact open-timeout boundary and probe budget tested. & Targeted/full tests and Checkstyle pass; live mock UI metrics/routes pass; \texttt{/api/slow} returns 504; \texttt{/api/cacheable} success-path framing issue is unresolved. & PR \#9 merged; further work is recorded in PRs \#15--\#16.\\\bottomrule
+>>>>>>> Stashed changes
 \end{longtable}
 
 \subsection{Jagtar Phase 1 Risk Evidence -- R3 and R5}
 This is an evidence addendum for the existing team risk register; it does not change the team's agreed risk status. For R3 (AI-generated code not explained or verified), the new regressions first failed against the implementation and passed after the fixes, and the full Maven test phase passed. This supports verification evidence but does not prove independent owner review or close the risk; Jagtar's review/defense and peer review remain to be recorded. For R5 (cross-user cache leakage), \texttt{testAuthenticatedIdentityTakesPrecedenceOverUserIdHeader} verifies distinct authenticated tokens do not collide even when both requests carry the same client-supplied user ID. Treat the risk as reduced, not closed, pending integrated runtime and peer-review evidence.
 
 \subsection{Jagtar M-C/M-D M2 Test Execution Checklist}
-This is a Phase~1 execution checklist, not final-candidate sign-off. The full Maven test phase ran on the current worktree; rerun and record results against the integrated Phase~3 candidate. WB-10 remains an explicit design gap. BB-16 has a live timeout scenario result, but no exact-boundary automated case is claimed.
+This checklist preserves the Phase~1 case IDs and reports which automated cases are included in the merged candidate's passing suite. It is not a live-system sign-off. WB-10 remains an explicit design gap. BB-16 has historical live timeout evidence, but no final-candidate live timing or exact-boundary result is claimed.
 \begin{longtable}{L{1.8cm} L{1.6cm} L{3.0cm} L{4.0cm} L{3.2cm}}\toprule
 \textbf{Case ID} & \textbf{Req.} & \textbf{Condition} & \textbf{JUnit reference} & \textbf{P1 status / next action}\\\midrule\endhead
-BB-10 & MAG-FR-03 & GET/200 cacheable & \texttt{testCacheHitAndMiss} & Passed in full test phase; rerun on candidate\\
-BB-11 & MAG-FR-03 & GET/non-200 not cached & \texttt{testNon200ResponsesNeverCached} & Passed; rerun on candidate\\
-BB-12 & MAG-FR-03 & Non-GET/200 bypasses cache & \texttt{testNonGetRequestsNeverCached} & Passed; rerun on candidate\\
-BB-13 & MAG-FR-03/MAG-QR-10 & TTL before/after expiry & \texttt{testTtlExpiry}, \texttt{testCacheControlMaxAgeTtl} & Passed; rerun on candidate\\
-BB-16 & MAG-QR-03 & 10-second dummy upstream exceeds 5-second gateway timeout & Live browser request to \texttt{/api/slow} & HTTP 504 in about 5.007s; rerun on candidate; exact boundary not tested\\
-WB-01 & MAG-FR-03 & Non-GET bypass path & \texttt{testNonGetRequestsNeverCached} & Passed; rerun on candidate\\
-WB-02 & MAG-FR-03/MAG-QR-01/MAG-QR-06 & GET miss / single-flight load & \texttt{testCacheHitAndMiss}, \texttt{testSingleFlight100ConcurrentRequests} & Passed; rerun on candidate\\
-WB-03 & MAG-FR-03/MAG-QR-10 & Expired entry reload & \texttt{testTtlExpiry}, \texttt{testCacheControlMaxAgeTtl} & Passed; rerun on candidate\\
-WB-04 & MAG-FR-03/MAG-QR-02 & Valid cache hit & \texttt{testCacheHitAndMiss}, \texttt{testCacheHitBypassesResilientUpstreamClient} & Passed; rerun on candidate\\
-WB-06 & MAG-QR-02 & CLOSED allows requests & \texttt{testInitialStateClosed} & Passed; rerun on candidate\\
-WB-07 & MAG-QR-02 & OPEN rejects before timeout & \texttt{testTripCircuitBreakerFailsFast} & Passed; rerun on candidate\\
-WB-08 & MAG-QR-02/MAG-QR-10 & OPEN timeout; HALF-OPEN probe & \texttt{testOpenToHalfOpenTransition}; \texttt{openTimeoutBoundaryControlsHalfOpenTransition} & Passed; rerun on candidate\\
-WB-09 & MAG-QR-02 & Probe budget exhausted & \texttt{testHalfOpenLimitsProbes}; \texttt{rejectedRequestsDoNotOverdrawProbeBudget} & Passed; rerun on candidate\\
+BB-10 & MAG-FR-03 & GET/200 cacheable & \texttt{testCacheHitAndMiss} & Passed in merged candidate's test suite; live route not rechecked\\
+BB-11 & MAG-FR-03 & GET/non-200 not cached & \texttt{testNon200ResponsesNeverCached} & Passed in merged candidate's test suite\\
+BB-12 & MAG-FR-03 & Non-GET/200 bypasses cache & \texttt{testNonGetRequestsNeverCached} & Passed in merged candidate's test suite\\
+BB-13 & MAG-FR-03/MAG-QR-10 & TTL before/after expiry & \texttt{testTtlExpiry}, \texttt{testCacheControlMaxAgeTtl} & Passed in merged candidate's test suite\\
+BB-16 & MAG-QR-03 & 10-second dummy upstream exceeds 5-second gateway timeout & Historical live request to \texttt{/api/slow} & HTTP 504 in about 5.007s on prior candidate; final-candidate live timing not tested\\
+WB-01 & MAG-FR-03 & Non-GET bypass path & \texttt{testNonGetRequestsNeverCached} & Passed in merged candidate's test suite\\
+WB-02 & MAG-FR-03/MAG-QR-01/MAG-QR-06 & GET miss / single-flight load & \texttt{testCacheHitAndMiss}, \texttt{testSingleFlight100ConcurrentRequests} & Passed in merged candidate's test suite\\
+WB-03 & MAG-FR-03/MAG-QR-10 & Expired entry reload & \texttt{testTtlExpiry}, \texttt{testCacheControlMaxAgeTtl} & Passed in merged candidate's test suite\\
+WB-04 & MAG-FR-03/MAG-QR-02 & Valid cache hit & \texttt{testCacheHitAndMiss}, \texttt{testCacheHitBypassesResilientUpstreamClient} & Passed in merged candidate's test suite\\
+WB-06 & MAG-QR-02 & CLOSED allows requests & \texttt{testInitialStateClosed} & Passed in merged candidate's test suite\\
+WB-07 & MAG-QR-02 & OPEN rejects before timeout & \texttt{testTripCircuitBreakerFailsFast} & Passed in merged candidate's test suite\\
+WB-08 & MAG-QR-02/MAG-QR-10 & OPEN timeout; HALF-OPEN probe & \texttt{testOpenToHalfOpenTransition}; \texttt{openTimeoutBoundaryControlsHalfOpenTransition} & Passed in merged candidate's test suite\\
+WB-09 & MAG-QR-02 & Probe budget exhausted & \texttt{testHalfOpenLimitsProbes}; \texttt{rejectedRequestsDoNotOverdrawProbeBudget} & Passed in merged candidate's test suite\\
 WB-10 & MAG-QR-02 & OPEN-to-HALF-OPEN CAS loser & No direct JUnit found for the loser branch & Open design gap; add direct concurrency evidence if reachable\\
-WB-11 & MAG-QR-02 & HALF-OPEN probe admitted & \texttt{testOpenToHalfOpenTransition} & Passed; rerun on candidate\\
+WB-11 & MAG-QR-02 & HALF-OPEN probe admitted & \texttt{testOpenToHalfOpenTransition} & Passed in merged candidate's test suite\\
 M3-JS-CACHE-01 & MAG-QR-06 & Auth token outranks shared client-supplied user ID & \texttt{testAuthenticatedIdentityTakesPrecedenceOverUserIdHeader} & Passed; new P1 regression\\
 M3-JS-CACHE-02 & MAG-FR-03 & PRIVATE directive under Turkish locale & \texttt{testPrivateDirectiveUsesLocaleIndependentCaseMatching} & Passed; new P1 regression\\
 M3-JS-CACHE-03 & MAG-QR-01 & Retry after failed single-flight leader & \texttt{testFailedLoadCanBeRetried} & Passed; new P1 regression\\
@@ -133,35 +184,65 @@ M3-JS-BREAKER-02 & MAG-QR-02 & Concurrent calls respect probe budget & \texttt{c
 M3-JS-BREAKER-03 & MAG-QR-02/MAG-QR-10 & Reject just before open timeout; admit at boundary & \texttt{openTimeoutBoundaryControlsHalfOpenTransition} & Passed; new P1 boundary regression\\
 \bottomrule\end{longtable}
 
-M2 carry-forward review: static-analysis report items MC-1 (oversized/malformed cache \texttt{max-age}) and MD-1 (null upstream response handling) are recorded as fixed in the existing M2 evidence; their related tests passed in this P1 test phase. The M2 SpotBugs run remains unusable under JDK~24 and needs a compatible rerun in the later static-analysis phase. The M2 SQA document still has an unfilled inspection/CAPA summary, so no inspection closure is claimed. M-C/M-D traceability for MAG-FR-03 and MAG-QR-02/06 is present. The live BB-16 \texttt{/api/slow} scenario returned HTTP 504 in about 5 seconds, but its exact boundary is not automated; coordinate that test with the M-A owner.
+M2 carry-forward review: static-analysis items MC-1 (oversized/malformed cache \texttt{max-age}) and MD-1 (null upstream response handling) are recorded as fixed in the existing M2 evidence; related tests passed in this P1 phase. The M2 SpotBugs run remains a historical, unusable run under JDK~24; current M3 findings are summarized in the Phase 3 audit table and dated raw XML. The M2 SQA document still has an unfilled inspection/CAPA summary, so no inspection closure is claimed. M-C/M-D traceability for MAG-FR-03 and MAG-QR-02/06 is present. The historical live BB-16 \texttt{/api/slow} scenario returned HTTP 504 in about 5 seconds, but its exact boundary is not automated; final-candidate live timing remains open.
 
 \section{Phase 2 -- Integrated Candidate and Audit Preparation}
+<<<<<<< Updated upstream
 Identify the integrated candidate commit and branch. Review M2 black-box and white-box designs, inspection defects, static-analysis findings, SCM deviations and open risks. Confirm that every issue has an owner and that only verified corrective actions are marked closed.
+=======
+The current integrated candidate is \texttt{0d8cbe66b8f8058d300d1feba09d957be6a127aa}, merged through PR \#17. M2 design, available static-analysis findings, SCM deviations and risks are carried forward below with owners and explicit open/closed dispositions. No formal M3 inspection is claimed.
+>>>>>>> Stashed changes
 
 \subsection{Jagtar Phase 2 Owner Evidence}
-The following is evidence from Jagtar's current owner branch, not the final integrated candidate. The dashboard route-table rendering was extracted from \texttt{loadRoutes()} into \texttt{renderRouteTable()} to separate API/authentication handling from view generation. The authenticated mock dashboard rendered all five configured routes and their controls after the change. The focused M-C/M-D suite passed 32/32 tests; the full local Maven test phase ran 181 tests (178 passed, 3 skipped, 0 failures/errors), and Checkstyle passed. The refactor is uncommitted and awaiting peer review; repeat verification on the integrated candidate.
+Historical owner-branch evidence for the dashboard route-table extraction from \texttt{loadRoutes()} into \texttt{renderRouteTable()} separates API/authentication handling from view generation. The authenticated mock dashboard rendered all five configured routes and their controls. The focused M-C/M-D suite passed 32/32; its earlier full test phase ran 181 tests (178 passed, 3 skipped). PR history through \#16 records subsequent integration; the current full merged-candidate verification is separately reported in Phase 3. No individual oral rehearsal is evidenced.
 
 \subsection{Ahmad Nawaz Phase 2 Owner Evidence}
 Ahmad Nawaz completed one owner-scoped structural refactoring for M-A: duplicated private hop-by-hop-header classification in \texttt{ForwardFilter}, \texttt{SimpleHttpUpstreamClient}, and \texttt{GatewayServletEntryPoint} was replaced by shared \texttt{HeaderPolicy.isHopByHop()} logic. \texttt{HeaderPolicyTest} covers case-insensitive hop-by-hop matching and end-to-end-header preservation. The targeted core run passed 8/8; the targeted app run passed 9/9. The earlier branch-local full Maven run passed 76 tests (73 passed, 3 skipped, no failures/errors). The refactor is committed as \texttt{d66e493}; independent peer review is not evidenced.
 
+<<<<<<< Updated upstream
 AN also exercised two deliberate upstream-failure scenarios through local HTTP fixtures. A 50\,ms read timeout against a delayed local upstream produced \texttt{UpstreamTimeoutException} and the expected HTTP 504 mapping; a stopped local upstream produced \texttt{UpstreamUnavailableException} and the expected HTTP 502 mapping. These results do not represent a genuine CI run. The code and tests are committed with \texttt{d66e493}; independent human review and the planned Jagtar peer review are not evidenced.
+=======
+AN also exercised two deliberate upstream-failure scenarios through local HTTP fixtures. A 50\,ms read timeout against a delayed local upstream produced \texttt{UpstreamTimeoutException} and the expected HTTP 504 mapping; a stopped local upstream produced \texttt{UpstreamUnavailableException} and the expected HTTP 502 mapping. The changes were merged through PRs \#11--\#14. These fixture tests do not establish final-candidate live demo behavior or Actions status for PR \#17.
+>>>>>>> Stashed changes
 
 \subsection{Final IEEE 730 SQAP Completion Matrix}
 Use the mandatory IEEE~730 section structure required by the course. List every required section from the team's approved SQAP outline, show where it is completed, and identify any justified omission or open gap. The matrix below is a tracker, not a substitute for the complete SQAP content.
 
-\begin{longtable}{L{4.0cm} L{3.4cm} L{4.2cm} L{3.6cm}}\toprule
+\begin{longtable}{L{3.8cm} L{3.2cm} L{4.0cm} L{3.4cm}}\toprule
 \textbf{Required SQAP section} & \textbf{M1/M2 source to integrate} & \textbf{M3 update/evidence location} & \textbf{Owner / status}\\\midrule\endhead
+<<<<<<< Updated upstream
 \todo{copy required IEEE 730 section name} & \todo{historical source} & \todo{current location/evidence} & \todo{name/status}\\
 \todo{copy required IEEE 730 section name} & \todo{historical source} & \todo{current location/evidence} & \todo{name/status}\\
 \todo{add rows until the approved section list is complete} & & &\\\bottomrule
+=======
+Purpose & M1 SQA, SQAP outline & Assurance scope remains the five MAG modules; current M3 boundaries and unverified PostgreSQL path are recorded in SCD module status and risk R8. & AA / updated; submission status partial.\\
+Reference documents & M1 SQA, project guidelines, M3 execution plan & M1 SQA and current execution plan are retained as sources; no standards-compliance certification is claimed. & AA / sources identified.\\
+Management & M1 ownership table & Owner and peer-review rotation are recorded in the execution plan; PR \#17 merge is recorded, but review substance should be retained for formal inspection. & AA / merge recorded; formal review confirmation open.\\
+Documentation & M1 documentation plan & SCD, SQA, embedded M3 RTM/risk/CAPA, AI log, SCM snapshot and sanitized machine reports are retained in the existing docs paths. Standalone risk/SCM/static-analysis markdown files are earlier snapshots. & AA / M3 reports updated; formal inspection record absent.\\
+Standards, practices, metrics & M1 quality gates & JDK 21 JaCoCo line coverage: core 91.20\%, app 74.01\%; Checkstyle 0 violations/3 warnings; SpotBugs 16 findings. & AA / measured; analysis deferrals remain.\\
+Reviews and audits & M1 PR-review and Fagan inspection plan & PR history is summarized in SCM evidence; M2 inspection roles/checklist/minutes were not found. & AA / partial; formal inspection evidence open.\\
+Test & M1 test plan and RTM & 205 tests: 204 passed, 1 Docker-dependent PostgreSQL test skipped; exact AA cases are linked in the RTM and Surefire archive. & AA / local pass; DB integration open.\\
+Problem reporting / CAPA & M1 issue/CAPA process & GitHub issue evidence was previously unavailable; current open database, framing and analysis CAPAs are recorded in this report's Phase 3 audit table. The standalone risk register remains M2-era. & AA / recorded here; no issue IDs claimed.\\
+Tools and methods & M1 tools list & Local verification: Maven 3.9.9, Temurin JDK 21.0.13.1, JaCoCo 0.8.12; Checkstyle/SpotBugs reports are archived. CI runtime is Java 24. & AA / executed locally; final merge Actions status and static-analysis CI gates unverified.\\
+Code / media control & M1 protected-main/PR/tag plan & Main is at \texttt{0d8cbe6}; PR \#17 is merged; no baseline tag is recorded. Required-check and bypass settings remain unverified. & AA / merged; SCM configuration evidence partial.\\
+Supplier control & M1 dependency-control plan & Maven dependencies are versioned in project POMs; no dependency vulnerability scan evidence was found. & AA / partial; scan evidence absent.\\
+Records collection & M1 records plan & Sanitized Surefire, JaCoCo, Checkstyle and SpotBugs XML are retained under dated folders; properties and machine-specific paths were removed from archived test XML. & AA / refreshed; no final merge CI result independently verified.\\
+Training & M1 training plan & AA contribution and written Q\&A notes are recorded; no oral rehearsal attendance/result is available. & AA / pending rehearsal.\\
+Risk management & M1 risk register & Current M3 R1--R8 statuses and CAPAs are maintained in the Phase 3 risk/audit tables here; \texttt{docs/risk-register.md} is a historical M2 artifact. PostgreSQL validation and inspection remain open. & AA / M3 report updated; external register not reconciled.\\\bottomrule
+>>>>>>> Stashed changes
 \end{longtable}
 
 \section{Phase 3 -- Final Test Execution, Coverage and GQM}
 \subsection{Executed Black-Box and White-Box Tests}
+<<<<<<< Updated upstream
 Execute the M2-designed cases against the final build. Preserve their case IDs and requirement links. Record actual observed results, environment/profile, test reference and defect/CAPA link for failures. Add M3 tests only with unique IDs and rationale.
+=======
+The test tables retain M2 case IDs where available and add M3 cases with explicit requirement links. The merged candidate's local clean verification used the mock profile; the PostgreSQL Testcontainers case is the sole skip. Historical Phase 4 live checks are explicitly labeled by their tested commit.
+>>>>>>> Stashed changes
 
-\begin{longtable}{L{1.2cm} L{2.1cm} L{1.5cm} L{2.6cm} L{2.5cm} L{2.7cm} L{2.4cm}}\toprule
+\begin{longtable}{L{1.1cm} L{1.9cm} L{1.4cm} L{2.4cm} L{2.4cm} L{2.5cm} L{2.3cm}}\toprule
 \textbf{Case ID} & \textbf{Technique} & \textbf{Req. ID} & \textbf{Input / condition} & \textbf{Expected result} & \textbf{Actual result / status} & \textbf{JUnit / defect evidence}\\\midrule\endhead
+<<<<<<< Updated upstream
 \todo{ID} & \todo{BB/WB} & \todo{ID} & \todo{actual trigger} & \todo{expected} & \todo{observed pass/fail} & \todo{test/link}\\
 \todo{continue rows for every executed case} & & & & & &\\\bottomrule
 \end{longtable}
@@ -174,11 +255,47 @@ gateway-app & \todo{command and versions} & \todo{actual counts} & \todo{actual 
 Core business logic & \todo{measurement denominator/method} & \todo{actual counts} & \todo{actual value; verify at least 60\%} & \todo{raw report and interpretation}\\\bottomrule
 \end{longtable}
 State which tests ran against the final submitted commit. Explain skipped tests, exclusions, failed cases, defects raised and corrective actions. Coverage values must come from the tool output; do not estimate them.
+=======
+BB-10 & EP & MAG-FR-03 & GET/200 cacheable & Cache hit; one upstream load & Passed & \texttt{testCacheHitAndMiss}\\
+BB-11 & EP & MAG-FR-03 & GET/non-200 & Do not cache response & Passed & \texttt{testNon200ResponsesNeverCached}\\
+BB-12 & EP & MAG-FR-03 & Non-GET/200 & Bypass cache & Passed & \texttt{testNonGetRequestsNeverCached}\\
+BB-13 & BVA & MAG-FR-03/QR-10 & Before/after TTL expiry & Hit before; reload after expiry & Passed & \texttt{testTtlExpiry}; \texttt{testCacheControlMaxAgeTtl}\\
+BB-16 & BVA/FI & MAG-QR-03 & Delayed upstream read timeout & Map timeout to HTTP 504 & Partial & \texttt{mapsReadTimeoutToUpstreamTimeoutException} asserts status 504; final live gateway path not rerun\\
+WB-01 & Path & MAG-FR-03 & Non-GET cache path & Delegate without cache & Passed & \texttt{testNonGetRequestsNeverCached}\\
+WB-02 & Concurrency & MAG-FR-03/QR-01/QR-06 & 100 same-key concurrent misses & One upstream load & Passed & \texttt{testSingleFlight100ConcurrentRequests}\\
+WB-03 & BVA & MAG-FR-03/QR-10 & Expired entry & Reload upstream response & Passed & \texttt{testTtlExpiry}; \texttt{testCacheControlMaxAgeTtl}\\
+WB-04 & Path & MAG-FR-03/QR-02 & Valid cache hit & Do not call resilient client & Passed & \texttt{testCacheHitBypassesResilientUpstreamClient}\\
+WB-06 & State & MAG-QR-02 & CLOSED state & Admit request & Passed & \texttt{testInitialStateClosed}\\
+WB-07 & State & MAG-QR-02 & OPEN before timeout & Reject request & Passed & \texttt{testTripCircuitBreakerFailsFast}\\
+WB-08 & BVA/state & MAG-QR-02/QR-10 & OPEN at timeout boundary & Reject at $t-1$ns; admit at $t$ & Passed & \texttt{openTimeoutBoundaryControlsHalfOpenTransition}\\
+WB-09 & Concurrency & MAG-QR-02 & Probe budget exhausted & No extra probes; no underflow & Passed & \texttt{testHalfOpenLimitsProbes}; \texttt{rejectedRequestsDoNotOverdrawProbeBudget}\\
+WB-10 & Concurrency/path & MAG-QR-02 & OPEN-to-HALF-OPEN CAS loser & Losing transition must not corrupt state & Gap & No direct CAS-loser assertion found; concurrent transition test is not equivalent\\
+WB-11 & State & MAG-QR-02 & HALF-OPEN probe admitted & Admit within configured budget & Passed & \texttt{testOpenToHalfOpenTransition}; \texttt{concurrentRequestsRespectProbeBudget}\\
+M3-JS-CACHE-01 & Security/EP & MAG-QR-06 & Different auth identities; same client user ID & No cross-user cache hit & Passed & \texttt{testAuthenticatedIdentityTakesPrecedenceOverUserIdHeader}; \texttt{testDifferentUsersNeverShareCachedResponses}\\
+M3-JS-CACHE-02 & Locale/BVA & MAG-FR-03 & PRIVATE directive under Turkish locale & Do not cache private response & Passed & \texttt{testPrivateDirectiveUsesLocaleIndependentCaseMatching}\\
+M3-JS-CACHE-03 & Failure/retry & MAG-QR-01 & Single-flight leader fails; later request retries & Retry is allowed & Passed & \texttt{testFailedLoadCanBeRetried}\\
+M3-JS-CACHE-04 & Failure/type & MAG-QR-01 & Single-flight leader throws \texttt{Error} & Preserve \texttt{Error} type & Passed & \texttt{testSingleFlightDoesNotWrapErrors}\\
+M3-JS-CACHE-05 & BVA/eviction & MAG-QR-09 & Cache reaches configured capacity & Evict least-recently-used entry; remain bounded & Passed & \texttt{testLruEviction}\\
+M3-JS-BREAKER-01 & Boundary & MAG-QR-02 & Rejected probes after budget exhausted & Probe count never underflows & Passed & \texttt{rejectedRequestsDoNotOverdrawProbeBudget}\\
+M3-JS-BREAKER-02 & Concurrency & MAG-QR-02 & 20 contenders; budget of 3 & Admit no more than 3 total & Passed & \texttt{concurrentRequestsRespectProbeBudget}\\
+M3-JS-BREAKER-03 & BVA & MAG-QR-02/QR-10 & Just before and at open duration & Reject before; admit at boundary & Passed & \texttt{openTimeoutBoundaryControlsHalfOpenTransition}\\
+M3-JS-BREAKER-04 & Recovery & MAG-QR-02 & Successful HALF-OPEN recovery probe & Transition to CLOSED; later request succeeds & Passed & \texttt{testCircuitRecoversViaProbe}\\\bottomrule
+\end{longtable}
+
+\subsection{Coverage and Test Run Record}
+\begin{longtable}{L{2.4cm} L{3.1cm} L{2.7cm} L{2.6cm} L{3.5cm}}\toprule
+ \textbf{Module/suite} & \textbf{Command, tool/version, profile} & \textbf{Passed/failed/skipped} & \textbf{Actual coverage} & \textbf{Raw report, commit and interpretation}\\\midrule\endhead
+gateway-core & \texttt{mvn -B -ntp clean verify "-Dnet.bytebuddy.experimental=true"}; Maven 3.9.9, Temurin JDK 21.0.13.1, JaCoCo 0.8.12 & 175 / 0 / 0 & 1,047/1,148 lines = 91.20\%; 381/487 branches = 78.23\% & Local verification on merged \texttt{0d8cbe6}; sanitized Surefire/JaCoCo XML in dated folders.\\
+gateway-app & Same reactor command; integration tests use Spring \texttt{mock} profile & 29 / 0 / 1 & 484/654 lines = 74.01\%; 126/218 branches = 57.80\% & PostgreSQL Testcontainers case skipped because Docker is unavailable; real migration/round-trip unverified.\\
+Merged candidate total & Maven 3.9.9, Eclipse Temurin JDK 21.0.13.1; commit \texttt{0d8cbe6} & 204 / 0 / 1 (205 total) & Both configured 60\% line gates passed & \texttt{mvn -B -ntp clean verify "-Dnet.bytebuddy.experimental=true"} passed locally; not a GitHub Actions run.\\\bottomrule
+\end{longtable}
+The recorded full clean verification used JDK 21 and the Byte Buddy compatibility property; do not treat it as Java 24 validation. The three previously skipped rate-limit algorithm contracts now pass. Checkstyle reports zero violations and three complexity warnings. SpotBugs reports 16 findings and its configured check fails in both modules; dispositions are listed in the Phase 3 audit table using the dated raw reports. The companion \texttt{docs/static-analysis/m3-static-analysis-report.md} is an earlier snapshot and is not the final-merge authority. GitHub Actions status for merge commit \texttt{0d8cbe6} was not independently verified here.
+>>>>>>> Stashed changes
 
 \subsection{Ahmad Nawaz Phase 3 Evidence}
-The branch candidate \texttt{59a2f5fe455614de684c2a3efab5abd0ff6df90c} ran under Java 21 locally, not as the final integrated candidate or Java 24 Actions profile. \texttt{mvn -B -ntp clean verify -Dnet.bytebuddy.experimental=true} passed: gateway-core 165 tests (162 passed, 3 skipped), gateway-app 22 tests (22 passed), 187 total (184 passed, 3 skipped), zero failures/errors. JaCoCo checks met 60\%: gateway-core 90.81\% line coverage (899/990) and gateway-app 64.52\% (311/482). \texttt{mvn -B -ntp checkstyle:check} succeeded with 0 violations but warned on cyclomatic complexity of 12 in \texttt{GatewayServletEntryPoint.handle()} and \texttt{SimpleHttpUpstreamClient.execute()}; these are AN-owned triage findings, not separately claimed defects or CAPA closure.
+Historical AN branch candidate \texttt{59a2f5fe455614de684c2a3efab5abd0ff6df90c} ran under Java 21 locally, not as the final integrated candidate. \texttt{mvn -B -ntp clean verify -Dnet.bytebuddy.experimental=true} passed 187 tests (184 passed, 3 skipped). JaCoCo showed core 90.81\% line coverage (899/990) and app 64.52\% (311/482). These are historical branch values; the final merged candidate's measurements are in the coverage table above.
 
-PR \#11's Java 24 Maven run failed at compilation before tests because \texttt{RequestIdFilter} lacked \texttt{java.util.UUID}; the missing import was corrected locally. The corrected candidate still requires a genuine rerun on PR and final branch candidate. No green merge gate or final release candidate is claimed.
+PR \#11's Java 24 Maven run failed at compilation because \texttt{RequestIdFilter} lacked \texttt{java.util.UUID}; the missing import was restored before that PR merged. This historical failure was corrected. No final-candidate Java 24 Actions result was independently checked for this report.
 
 \textbf{M-A test traceability carried forward from M2:} the M2 report established test-class evidence for request identification/forwarding (MAG-FR-01), exception mapping (MAG-FR-04), token validation (MAG-QR-05) and upstream timeout behavior (MAG-QR-03). The M3 candidate suite passed the AN-owned classes listed below as part of its reported 187-test run. These are class/requirement references, not newly assigned M2 BB/WB case IDs.
 \begin{longtable}{L{2.1cm} L{3.2cm} L{5.6cm} L{2.3cm}}\toprule
@@ -193,7 +310,7 @@ The historical M2 coverage baseline was 84.69\% core line and 74.86\% core branc
 \subsection{Goal-Question-Metric Program}
 Define at least one measurable goal and 2--3 questions. For every question, identify metrics, collection method, data source, owner, actual collected values, interpretation and limitations.
 
-\begin{longtable}{L{2.4cm} L{3.0cm} L{2.5cm} L{2.6cm} L{2.7cm} L{2.0cm}}\toprule
+\begin{longtable}{L{2.2cm} L{2.8cm} L{2.2cm} L{2.4cm} L{2.4cm} L{1.8cm}}\toprule
 \textbf{Goal / question} & \textbf{Metric and definition} & \textbf{Collection method} & \textbf{Actual value / period} & \textbf{Interpretation / limitation} & \textbf{Owner}\\\midrule\endhead
 Goal: improve M-C cache isolation and M-D probe admission & Regression tests passing / total; expected probe cap vs. admissions & Maven Surefire/JUnit on integrated candidate & P1 targeted 18/18 passed; full test phase 181 run, 178 passed, 3 skipped & Preliminary only; final candidate and profile still required & JS\\
 Q1: Do authenticated identities remain isolated when client-supplied user IDs match? & Regression result and upstream call count & JUnit \texttt{CachingUpstreamClientTest} & P1 identity regression passed & Does not replace integrated authorization/runtime checks & JS\\
@@ -207,7 +324,7 @@ Goal: verify M-A proxy forwarding and failure handling remain reliable while pre
 \section{Phase 3 -- Final Risk Register}
 Carry forward the M1/M2 risk history and update each risk with current evidence. Maintain at least five risks. Probability, impact, priority, mitigation, owner and current status are required; include residual risk where applicable. Evaluate whether each mitigation worked using observed M3 evidence.
 
-\begin{longtable}{L{0.8cm} L{2.4cm} L{1.3cm} L{1.3cm} L{1.5cm} L{2.1cm} L{1.7cm} L{2.0cm} L{2.1cm}}\toprule
+\begin{longtable}{L{0.8cm} L{2.1cm} L{1.1cm} L{1.1cm} L{1.2cm} L{1.8cm} L{1.4cm} L{1.8cm} L{1.8cm}}\toprule
 \textbf{ID} & \textbf{Risk and evidence} & \textbf{Prob.} & \textbf{Impact} & \textbf{Priority} & \textbf{Mitigation/effectiveness} & \textbf{Owner} & \textbf{Status} & \textbf{Residual risk}\\\midrule\endhead
 R1 & \todo{carry-forward risk} & \todo{value} & \todo{value} & \todo{value} & \todo{actual evidence} & \todo{name} & \todo{status} & \todo{value}\\
 R2 & \todo{carry-forward risk} & \todo{value} & \todo{value} & \todo{value} & \todo{actual evidence} & \todo{name} & \todo{status} & \todo{value}\\
@@ -219,36 +336,102 @@ R5 & \todo{carry-forward risk} & \todo{value} & \todo{value} & \todo{value} & \t
 \section{Phase 3 -- Final Audit, CAPA and Defect Disposition}
 Review previous inspection, static-analysis, testing, repository and risk findings. A CAPA item is closed only when its corrective action and verification evidence are linked. Otherwise retain it as open with justification, owner and next action. Do not claim a new formal Fagan inspection unless one was actually conducted with documented roles/process.
 
-\begin{longtable}{L{1.0cm} L{2.2cm} L{2.6cm} L{1.5cm} L{2.7cm} L{2.5cm} L{2.4cm}}\toprule
+\begin{longtable}{L{0.8cm} L{2.0cm} L{2.3cm} L{1.2cm} L{2.5cm} L{2.3cm} L{2.2cm}}\toprule
 \textbf{ID} & \textbf{Source / location} & \textbf{Finding} & \textbf{Severity} & \textbf{Disposition / CAPA} & \textbf{Verification evidence} & \textbf{Owner / status}\\\midrule\endhead
+<<<<<<< Updated upstream
 \todo{ID} & \todo{report/file/line} & \todo{finding} & \todo{level} & \todo{fix/defer/FP and reason} & \todo{test/run/link} & \todo{name/status}\\
 \todo{add a row for each carried-forward and M3 finding} & & & & & &\\\bottomrule
+=======
+CS-CORE-01 & Checkstyle; \texttt{AuthFilter.java:34} & Complexity 11 exceeds 10 & Warning & Deferred; AN owner review & Raw XML; no code changed & AN / open\\
+CS-CORE-02 & Earlier Checkstyle baseline; \texttt{ConfigValidator.java} & Complexity warning 18 & Warning & Fixed locally by extracting route/rule validation helpers & Current Checkstyle XML has no ConfigValidator warning; 11/11 unit tests pass & AA / review pending\\
+CS-APP-01 & Checkstyle; \texttt{GatewayServletEntryPoint.java:65} & Complexity 12 exceeds 10 & Warning & Deferred; AN owner review & Raw XML; no code changed & AN / open\\
+CS-APP-02 & Checkstyle; \texttt{SimpleHttpUpstreamClient.java:40} & Complexity 12 exceeds 10 & Warning & Deferred; AN owner review & Raw XML; no code changed & AN / open\\
+SB-CORE-01 & SpotBugs; \texttt{BoundedLruCache.java:29} & Constructor can throw after allocation & P2 & Deferred; review finality/factory & Raw XML; constructor guard & JS / open\\
+SB-CORE-02 & SpotBugs; \texttt{BoundedLruCache.java:35} & Ambiguous \texttt{size()} receiver & P1 & Deferred; clarify receiver after review & LRU tests pass; raw XML & JS / open\\
+SB-CORE-03 & SpotBugs; \texttt{CacheKey.java:92} & Getter returns query map & P2 & False Positive; defensive immutable copy & Constructor and getter reviewed & JS / triaged\\
+SB-CORE-04 & SpotBugs; \texttt{RouteConfig.java:45} & Getter returns methods list & P2 & False Positive; immutable copy & Constructor uses \texttt{List.copyOf} & AA / triaged\\
+SB-CORE-05 & SpotBugs; \texttt{RouteConfig.java:44} & Getter returns upstream list & P2 & False Positive; immutable copy & Constructor uses \texttt{List.copyOf} & AA / triaged\\
+SB-CORE-06 & SpotBugs; \texttt{RouteConfig.java:80} & Builder stores mutable methods list & P2 & False Positive; builder mutable, final config copies & Build path reviewed & AA / triaged\\
+SB-CORE-07 & SpotBugs; \texttt{RouteConfig.java:79} & Builder stores mutable upstream list & P2 & False Positive; builder mutable, final config copies & Build path reviewed & AA / triaged\\
+SB-CORE-08 & SpotBugs; \texttt{HalfOpenState.java:28} & Constructor can throw after allocation & P2 & Deferred; review class extensibility & Raw XML; constructor guard & JS / open\\
+SB-CORE-09 & SpotBugs; \texttt{CachingUpstreamClient.java:187} & Mutable cache exposed by getter & P2 & Deferred; coordinate API change & App calls accessor; raw XML & JS / open\\
+SB-CORE-10 & SpotBugs; \texttt{AdminService.java:17} & Stores injected manager & P2 & False Positive; collaborator injection & Dependency is intentional & AA / triaged\\
+SB-CORE-11 & SpotBugs; \texttt{RateLimiterRegistryRefresher.java:21} & Stores injected registry & P2 & False Positive; collaborator injection & Shared registry is intentional & AA / triaged\\
+SB-APP-01 & SpotBugs; \texttt{gateway-app/src/main/java/com/mag/app/admin/AdminController.java:67} & Stores injected registry & P2 & False Positive; collaborator injection & Dependency is intentional & AA / triaged\\
+SB-APP-02 & SpotBugs; \texttt{JjwtTokenVerifier.java:44} & Constructor rejects invalid secret & P2 & Deferred; review extensibility/fail-fast policy & Raw XML; tests pass & AA / open\\
+SB-APP-03 & SpotBugs; \texttt{PostgresConfigurationPersistence.java:36} & Stores injected \texttt{JdbcTemplate} & P2 & False Positive; collaborator injection & Dependency is intentional & AA / triaged\\
+SB-APP-04 & SpotBugs; \texttt{PostgresConfigurationPersistence.java:37} & Stores injected \texttt{ObjectMapper} & P2 & False Positive; collaborator injection & Dependency is intentional & AA / triaged\\
+SB-APP-05 & SpotBugs; \texttt{web/AdminController.java:28} & Stores injected service & P2 & False Positive; collaborator injection & Dependency is intentional & AA / triaged\\
+MC-DEF-01 & M2 review; cache \texttt{max-age} overflow & Default-TTL fallback regression & N/A & Fixed in integrated candidate & \texttt{testOversizedMaxAgeFallsBackToDefaultTtl} passed & JS / closed\\
+MD-DEF-01 & M2 review; null upstream response & Structured 502 regression & N/A & Fixed in integrated candidate & \texttt{testNullUpstreamResponse} passed & JS / closed\\
+CAPA-MA-FRAMING & Historical Phase 4 live checks on \texttt{61fa222}; \texttt{/api/fast} and \texttt{/api/cacheable} & Verify successful-response framing and assert body plus headers & N/A & Open; historical live run returned 200 with conflicting framing; merged-candidate integration test covers only an unauthorized 401 response & SCD Phase 4; \texttt{testCacheableResponseDoesNotExposeHopByHopFraming} & AN / follow-up required\\
+CAPA-MB-LSP & Earlier Surefire; TokenBucket, FixedWindow and SlidingWindowCounter contract tests were skipped & Implement and verify the three rate-limit contracts & N/A & Fixed and merged through PR \#17 & \texttt{RateLimitAlgorithmLspContractTest} passes 3/3 with no skips; behavior and concurrency tests pass & AA / merged; local verification\\
+CAPA-MBE-POSTGRES & Docker-dependent Testcontainers integration test & Verify Flyway V2, persistence and reload against PostgreSQL & N/A & Open; integration test is skipped because Docker is unavailable & \texttt{PostgresConfigurationPersistenceIntegrationTest} skip reason is archived; no live DB result claimed & AA / open\\
+CAPA-M2-INSPECTION & M2 SQA inspection section & Record actual inspection or retain missing evidence & N/A & Open; no meeting/findings invented & Historical M2 inspection/CAPA fields remain unfilled; no meeting evidence was found & AN/AA / open\\\bottomrule
+>>>>>>> Stashed changes
 \end{longtable}
 
 \section{Phase 3 -- Final RTM, SCM and Traceability}
 \subsection{Final Requirements Traceability Matrix}
+<<<<<<< Updated upstream
 Update the project RTM to the final implementation and executed verification state. Include every applicable requirement, implementation status, test design/execution references, actual result, coverage/report link and any related defect/CAPA item.
+=======
+The RTM below contains all 17 requirements from the M1 specification, with current implementation/test status and explicit evidence gaps. Coverage percentages describe module-wide line/branch coverage and do not imply that each requirement has an isolated coverage figure.
+>>>>>>> Stashed changes
 
-\begin{longtable}{L{1.1cm} L{2.3cm} L{1.3cm} L{2.0cm} L{2.3cm} L{2.2cm} L{2.4cm} L{1.8cm}}\toprule
+\begin{longtable}{L{1.0cm} L{2.2cm} L{1.2cm} L{1.9cm} L{1.9cm} L{1.8cm} L{3.0cm} L{1.0cm}}\toprule
 \textbf{Req. ID} & \textbf{Requirement summary} & \textbf{Status} & \textbf{Module/code evidence} & \textbf{Test case IDs} & \textbf{Actual result} & \textbf{Coverage/defect/CAPA link} & \textbf{Owner}\\\midrule\endhead
+<<<<<<< Updated upstream
 \todo{ID} & \todo{summary} & \todo{implemented/partial/not implemented} & \todo{path/commit} & \todo{IDs} & \todo{pass/fail/not run} & \todo{link} & \todo{name}\\
 \todo{continue for every RTM requirement} & & & & & & &\\\bottomrule
 \end{longtable}
 
 \subsection{SCM Quality-Gate Evidence}
 Document the actual branch/PR/merge policy and deviations, reviewers, genuine CI runs, quality gates, contribution traceability and baseline/tag status. Link evidence to the repository. Never claim a review, protection rule, CI check or baseline tag without verifiable evidence. Do not move a shared tag without team approval.
+=======
+MAG-FR-01 & Highest-priority matching route wins; otherwise 404 & Implemented; test evidence gap & Route configuration/pipeline in merged candidate & No explicit priority/404 test was identified in archived M3 evidence & Not confirmed by an isolated test in this report & Add/identify route-priority and no-match tests & AN\\
+MAG-FR-02 & Enforce per-key limit; N+1 receives 429 & Implemented and locally verified & Three rate-limit algorithms and gateway guard & Algorithm contract/behavior and gateway guard tests & Boundary/enforcement tests pass; 100-thread stress test admits exactly 100 & Core 91.20\% lines; no production soak & AA\\
+MAG-FR-03 & Cache only GET/200 and respect TTL & Implemented; unit-tested & \texttt{CachingUpstreamClient}; merged candidate & BB-10--13; WB-01--04; M3-JS-CACHE-01--05 & Unit cases pass; successful live cache response not verified & CAPA-MA-FRAMING; successful-path check open & JS\\
+MAG-FR-04 & Central mapper returns specified statuses; no gateway error escapes as 500 & Implemented; unit-tested & \texttt{GatewayExceptionMapper} & \texttt{GatewayExceptionMapperTest}; local upstream 502/504 fixture tests & Unit mappings pass; final-candidate live mapping not separately rehearsed & Final live failure-path demo open & AN\\
+MAG-QR-01 & Zero over-limit leak under 100 concurrent threads & Implemented and locally verified & Three limiter strategies & \texttt{RateLimitConcurrencyStressTest} & 100 threads x 5 attempts per strategy; exactly 100 admitted, zero leak & Core 91.20\% lines; no soak test & AA\\
+MAG-QR-02 & Circuit opens, fails fast and recovers via HALF-OPEN & Implemented; WB-10 gap remains & \texttt{CircuitBreaker}; \texttt{HalfOpenState} & WB-06--11; M3-JS-BREAKER-01--04 & State, budget and recovery tests pass; no direct CAS-loser assertion & WB-10 open; deferred SpotBugs findings & JS\\
+MAG-QR-03 & Hanging upstream maps to 504 within timeout plus 200 ms & Partial & \texttt{SimpleHttpUpstreamClient}; \texttt{ResilientUpstreamClient} & BB-16; \texttt{mapsReadTimeoutToUpstreamTimeoutException} & Exception/status tests pass; final live gateway timing not rechecked & CAPA-MA-FRAMING and live timing evidence open & AN/JS\\
+MAG-QR-04 & Reject invalid config; keep prior snapshot; hot reload drops zero requests & Partial & \texttt{ConfigValidator}; \texttt{ConfigPublisher}; persistence adapter & \texttt{GatewayIntegrationTest.testInvalidRouteUpdateDoesNotChangeConfiguration} & Invalid TTL returns 400 and snapshot remains unchanged in mock profile; concurrent reload/data-loss test not evidenced & Docker-dependent DB migration/reload skipped; CAPA-MBE-POSTGRES & AA\\
+MAG-QR-05 & Reject expired, malformed, missing, bad-signature and unsecured JWTs & Implemented and locally verified & \texttt{JjwtTokenVerifier}; subject extractor & \texttt{JjwtTokenVerifierTest}; \texttt{RateLimitKeyExtractorTest} & Verifier/key-extractor tests pass & App 74.01\% lines; no separate security review & AA\\
+MAG-QR-06 & Prevent cross-user cache hits; do not log tokens & Partial & \texttt{CacheKey}; \texttt{CachingUpstreamClient} & M3-JS-CACHE-01; identity tests & Different auth identities do not share entries; no final token-log scan evidenced & Successful live path and log scan open & JS\\
+MAG-QR-07 & Admin API requires credential & Implemented and locally verified & Active admin endpoints & \texttt{GatewayIntegrationTest}; \texttt{AdminApiHttpTest} & Unauthorized admin requests rejected; app tests pass & Sanitized app Surefire XML & AA\\
+MAG-QR-08 & Added p99 latency <=10 ms at 500 req/s & Not verified & No M3 calibrated load-test artifact identified & No k6/load-test case or dataset in M3 evidence & No measured value; do not infer from unit tests & Add repeatable load plan/data/environment before claiming pass & Team\\
+MAG-QR-09 & Bound cache entries and evict idle client keys & Partial & \texttt{BoundedLruCache}; limiter key storage & M3-JS-CACHE-05; \texttt{testLruEviction} & Cache capacity/eviction test passes; idle client-key eviction/soak not evidenced & Core coverage; 15-minute soak absent & JS/AA\\
+MAG-QR-10 & >=60\% core coverage; injected time, no unit-test sleeps & Implemented for measured core coverage; sleep audit not recorded & JaCoCo report; injected \texttt{FakeClock} & Maven clean verify; TTL and breaker-boundary tests & Core 91.20\% line; deterministic boundary tests pass; repository-wide unit-test sleep scan not attached & Coverage gate passes locally; CI status unverified & JS/team\\
+MAG-QR-11 & Add limiter by class/registration without editing existing algorithms & Implemented and locally verified & Strategy implementations and \texttt{RateLimiterFactory} & \texttt{RateLimiterFactoryOcpTest} & OCP registration test passes & Core 91.20\% line coverage & AA\\
+MAG-QR-12 & Browser login via gateway to CrowdServe; cookies, redirects, assets & Not verified / external dependency & External CrowdServe demo, outside local fixture tests & No M3 CrowdServe login scenario recorded & No outcome claimed; verify availability and credentials before presentation & External demo not assured in M1 SQAP & AN/team\\
+MAG-QR-13 & Invalid admin payload reports field and reason & Implemented for tested invalid inputs & \texttt{AdminController} route parsing/update validation & \texttt{GatewayIntegrationTest.testAdminRouteCreationRejectsMissingUpstream}; invalid update test & 400 response identifies \texttt{upstreamUrls} or \texttt{cacheTtlSeconds}; broader malformed-payload matrix open & Sanitized app Surefire XML & AA\\\bottomrule
+\end{longtable}
 
-\begin{longtable}{L{2.2cm} L{3.1cm} L{3.4cm} L{3.2cm} L{3.2cm}}\toprule
+\subsection{SCM Quality-Gate Evidence}
+The table records observed branches, merged PRs, reviewer evidence, CI runs and tag status. Protection-rule details remain unavailable, and no tag was created or moved. PR \#17 is merged; Actions status for that merge was not independently retrieved.
+>>>>>>> Stashed changes
+
+\begin{longtable}{L{2.0cm} L{2.8cm} L{3.0cm} L{2.8cm} L{2.6cm}}\toprule
 \textbf{Evidence item} & \textbf{Expected practice} & \textbf{Actual evidence/link} & \textbf{Deviation / gap} & \textbf{Owner / status}\\\midrule\endhead
+<<<<<<< Updated upstream
 Branches and PRs & \todo{team policy} & \todo{actual branches/PRs} & \todo{gap or none} & \todo{name/status}\\
 Independent reviews & \todo{policy} & \todo{reviewer evidence} & \todo{gap or none} & \todo{name/status}\\
 CI quality gates & \todo{required checks} & \todo{run URLs and results} & \todo{gap or none} & \todo{name/status}\\
 Baseline/tag & \todo{approved convention} & \todo{tag/commit evidence} & \todo{gap or none} & \todo{name/status}\\
 Commit attribution/conventions & \todo{policy} & \todo{history evidence} & \todo{gap or none} & \todo{name/status}\\\bottomrule
+=======
+Branches and PRs & Feature branches to protected \texttt{main} by reviewed PR & PRs \#9--\#17 merged; evidence revision \texttt{0d8cbe6} & Earlier evidence records \texttt{main} protected; exact active ruleset details unavailable. & Team / partial\\
+Independent reviews & Non-author substantive review & Ahmad approved \#9/\#10/\#15; Jagtar approved \#11--\#14 & Several approval comments are brief or non-substantive; PR \#12 explicitly relies on Copilot & JS / partial\\
+CI quality gates & Passing required Maven check before merge & Runs \#29, \#25, \#22, \#19, \#16, \#10 and \#7 passed on prior revisions; PR \#11 initially failed and was corrected before merge & PR \#17 Actions result and required-check/blocking settings unverified; workflow omits coverage/static analysis & Team / partial\\
+Baseline/tag & Team-approved baseline; do not move shared tag & No local or remote tags; no \texttt{m2-baseline} or \texttt{m3-baseline} & No tag approval or release commit recorded & JS / absent\\
+Commit attribution/conventions & Scoped commits with \texttt{test:}/\texttt{fix:}/\texttt{refactor:}/\texttt{docs:} prefixes & PR history has merged owner branches and attributable commits & Prefix use is mixed; recent subjects lack prefixes, PR \#12 title is \texttt{Ahmed}, and issue list is empty & JS / partial\\\bottomrule
+>>>>>>> Stashed changes
 \end{longtable}
 
 \section{Phase 4 -- Final SQAP Consistency, Presentation and Submission}
 \subsection{Cross-Artifact Consistency Review}
+<<<<<<< Updated upstream
 Verify that this SQAP, the SCD report, RTM, risk register, test reports, static-analysis/inspection evidence, AI usage log, README and actual repository all describe the same candidate. List discrepancies and resolution evidence.
 
 \begin{longtable}{L{3.3cm} L{3.6cm} L{3.7cm} L{3.6cm}}\toprule
@@ -260,17 +443,44 @@ AI log and individual contributions & \todo{adopted material and verification} &
 \end{longtable}
 \subsubsection{Ahmad Nawaz Phase 4 Consistency Review}
 For AN-owned evidence, the construction report, SQA report, JaCoCo/Surefire reports, workflow and AI log agree on candidate \texttt{59a2f5f}: 184 passed / 187 total tests, 3 skipped, core 90.81\% line coverage, app 64.52\%, and no claim of a final integrated or Java 24 green CI run. The README distinguishes JDK 21 local verification, Temurin Java 24 Actions, mock/demo startup and PostgreSQL/Flyway startup. The local mock browser check displayed gateway metrics and configured routes; it does not verify PostgreSQL persistence. The Phase 4 construction report records the commands used to launch the mock services. Discrepancies remain where final evidence is unavailable: final integrated commit, corrected PR rerun, independent peer review and release tag. Ahmad Nawaz should reconcile these items when the team provides candidate and CI evidence.
+=======
+The consistency table compares the merged candidate evidence with the SCD report, RTM, risks, SCM, AI log and machine reports. Older AN/JS candidate values remain historical and are not substituted for current results.
+
+\begin{longtable}{L{3.3cm} L{3.6cm} L{3.7cm} L{3.6cm}}\toprule
+\textbf{Compared artifacts} & \textbf{Consistency check} & \textbf{Discrepancy / correction} & \textbf{Reviewer / evidence}\\\midrule\endhead
+SCD report and SQAP & Merged \texttt{0d8cbe6}; 205 tests, 204 passed, 1 skipped; matching JaCoCo coverage & Current local counts/coverage align; they are not represented as a Java 24 Actions result & Maven/JaCoCo XML; PR \#17\\
+RTM and test reports & Jagtar M-C/M-D rows link to current candidate and archived Surefire reports & Test results match; WB-10 CAS-loser and successful cache-route check remain open; the Phase 4 live check reproduced conflicting response framing & \texttt{docs/test-results/m3-2026-12-07}; CAPA-MA-FRAMING\\
+Risk/CAPA and repository & M3 embedded risk/CAPA rows compared with source and merge history & No baseline tag; formal M2 inspection and several CAPAs remain open; linked standalone risk/SCM markdown files are earlier snapshots & M3 Phase 3 tables; supporting docs require separate reconciliation\\
+AI log and individual contributions & M3-JS-04 records this Phase 4 work and actual verification & Exact underlying model unavailable; human adoption/review not yet evidenced & \texttt{docs/Milestone 3/M3_AI_Usage_Log.md}; independent review pending\\\bottomrule
+\end{longtable}
+\subsubsection{Ahmad Nawaz Phase 4 Consistency Review}
+AN's original branch metrics (candidate \texttt{59a2f5f}: 184/187 tests, 3 skipped; core 90.81\%, app 64.52\%) remain historical. The M-A changes were merged in PRs \#11--\#14 and are included in \texttt{0d8cbe6}; the latest local clean verification is reported above. The successful cacheable response path still needs direct validation, and no final-merge Actions result or release tag is claimed.
+
+\subsubsection{Jagtar Singh Phase 4 Consistency Review}
+Candidate \texttt{61fa22223122a1ed891ab534dd2249b77299edf2}, Run \#29 and the 187-test/184-pass result are historical. The integrated M-C/M-D changes are included in the later merge history, with final local verification and coverage recorded above. The earlier partial mock rehearsal observed dashboard root and expected 504, while \texttt{/api/fast} and \texttt{/api/cacheable} reproduced M-A response-framing failure. This does not establish a successful cache hit or complete final-candidate demo. WB-10, deferred findings, formal inspection, PDF review, deadline confirmation, individual oral rehearsal and final merge Actions status remain open. PR \#15's approval by Ahmad applies to that PR's evidence only.
+
+\subsubsection{Anamta Akmal Phase 4 SQA Consistency Review}
+The M3 SCD/SQA rows and AI-log reconciliation identify PR \#17 and merged candidate \texttt{0d8cbe6}. Standalone risk, SCM and static-analysis markdown reports are earlier snapshots and are not represented as final-merge evidence. JDK 21 \texttt{clean verify} passed 205 tests (204 passed, 1 skipped); JaCoCo reports core 91.20\% line / 78.23\% branch and app 74.01\% / 57.80\%. Checkstyle has 0 violations and 3 complexity warnings; SpotBugs has 16 findings and its configured checks fail in both modules. The Docker-dependent PostgreSQL integration test is skipped, so no migration/round-trip/restart claim is made. Final-candidate Actions status, formal review/inspection, exact deadline, PDF compilation, individual oral rehearsal and database-backed demo remain open.
+>>>>>>> Stashed changes
 
 \subsection{Individual Presentation and Q\&A}
 \begin{longtable}{L{2.0cm} L{3.5cm} L{3.5cm} L{3.5cm} L{2.0cm}}\toprule
 \textbf{Member} & \textbf{Quality work owned} & \textbf{Finding/measurement to defend} & \textbf{Evidence and limitation to explain} & \textbf{Rehearsed}\\\midrule\endhead
+<<<<<<< Updated upstream
 \ma & AN test execution, coverage, GQM, CI-failure disposition and M-A static-analysis triage & Phase 3 candidate passed locally: 184/187 tests passed, core 90.81\%, app 64.52\%, 0 Checkstyle violations; PR #11 CI failure was a missing UUID import and remains to be rerun; local evidence is Java 21, CI target is Java 24 & Branch candidate \texttt{59a2f5f}; JaCoCo XML, Surefire reports and PR #11 Actions run & No, rehearse against final candidate\\
 \mb & \todo{actual SQA contribution} & \todo{actual result} & \todo{link/limitation} & \todo{yes/no}\\
 \mc & \todo{actual SQA contribution} & \todo{actual result} & \todo{link/limitation} & \todo{yes/no}\\\bottomrule
+=======
+\ma & M-A pipeline, request/response behavior and CI failure correction & Shared header policy and typed 502/504 mapping; PR \#11 compile failure was the missing UUID import, corrected before merge & Integrated local suite is included in 205 total; final successful live cache response and PR \#17 Actions status are open & Not evidenced\\
+\mb & M-B/M-E test evidence, final SQAP/RTM integration, risks/CAPA and static-analysis triage & 205 tests, 204 passed, 1 PostgreSQL test skipped; core 91.20\%/78.23\%, app 74.01\%/57.80%; 0 Checkstyle violations, 3 warnings; 16 SpotBugs findings & Sanitized XML and current SQA/RTM; PostgreSQL integration, peer review, PR/CI and oral rehearsal are open & Written notes recorded; no oral rehearsal evidence\\
+\mc & M-C/M-D test execution, risk/CAPA, static-analysis triage and SCM/release evidence & Explain auth-identity cache isolation, bounded LRU/single-flight, breaker probe budgets, the dashboard refactor, and the framing failure without claiming it is fixed & Candidate \texttt{61fa222}; 187 tests, 184 passed, 3 skipped; core 90.81\% line coverage; 14 SpotBugs findings; dashboard root/504 observed; success-route framing failure, WB-10 and 9 deferred findings remain open & Prepared in documents; Jagtar's individual oral rehearsal is not evidenced\\\bottomrule
+>>>>>>> Stashed changes
 \end{longtable}
+The historical AN and JS candidate figures in the table above are not the current release-candidate measurements. The latest merged-candidate local result is 205 tests (204 passed, 1 skipped) with core/app line coverage of 91.20\%/74.01\%; no member has evidenced an individual oral rehearsal.
 
 \subsection{Submission Checklist}
 \begin{itemize}[leftmargin=*]
+<<<<<<< Updated upstream
 \item[$\square$] Exact Teams/instructor deadline and submission location verified.
 \item[$\square$] Final SQAP and SCD documents are consistent with the identified source commit.
 \item[$\square$] Raw test/coverage/analysis/CI evidence is retained and linked; results are actual, not estimated.
@@ -278,12 +488,30 @@ For AN-owned evidence, the construction report, SQA report, JaCoCo/Surefire repo
 \item[$\square$] AI usage log is updated and each member can defend their recorded work.
 \item[$\square$] Both LaTeX documents compile; exported PDFs were visually checked.
 \item[$\square$] Repository link, submission files and upload receipt are retained.
+=======
+\item[\textbf{OPEN}] Confirm official deadline, upload location, required naming/format, and whether both reports must be submitted as PDFs.
+\item[\textbf{READY FOR REVIEW}] SCD and SQA source documents record merged candidate \texttt{0d8cbe6}; final technical and submission gates remain explicit.
+\item[\textbf{READY FOR REVIEW}] Test execution, coverage, GQM measures, all 17 RTM entries, the embedded M3 risk register/audit/CAPA, SCM/defect traceability and AI usage log are included or linked.
+\item[\textbf{OPEN}] Verify current Actions checks on the final submitted commit; local verification does not substitute for CI evidence.
+\item[\textbf{OPEN}] Run Docker-enabled PostgreSQL migration/restart integration and successful-route/cache live demo; attach actual output.
+\item[\textbf{OPEN}] Resolve/accept and document SpotBugs findings, WB-10 and any required formal inspection evidence.
+\item[\textbf{OPEN}] Compile both LaTeX reports, visually inspect the PDFs and retain the final PDFs.
+\item[\textbf{OPEN}] Rehearse the presentation and each member's individual Q\&A; record only actual outcomes.
+\item[\textbf{SEPARATE SUBMISSION}] Submit the confidential peer-evaluation form through the instructor's designated private channel; do not include it in the public repository.
+\item[\textbf{OPEN}] Retain the final repository link, exact submitted revision, submission files and upload receipt.
+>>>>>>> Stashed changes
 \end{itemize}
 
 \section*{Final Quality Status}
 \addcontentsline{toc}{section}{Final Quality Status}
+<<<<<<< Updated upstream
 \textbf{Overall status:} \todo{state based on evidence; include release blockers}\\
 \textbf{Open defects or accepted risks:} \todo{list IDs, owners and reasons}\\
 \textbf{Final reviewer sign-off:} \todo{names, dates and evidence}
+=======
+\textbf{Overall status:} M3 documents and verified local results are reconciled to merged candidate \texttt{0d8cbe6}. This is not a claim that the assignment has been uploaded or all acceptance gates are satisfied; PostgreSQL, final-candidate CI, formal review/inspection, live demo, PDFs and oral Q\&A remain open.\\
+\textbf{Open defects or accepted risks:} one skipped PostgreSQL Testcontainers case; WB-10; successful cacheable-route body/framing check; MAG-QR-08 load evidence; MAG-QR-12 external CrowdServe demo; deferred SpotBugs findings; formal inspection evidence; exact deadline; PDF compilation/visual review; database-backed demo; individual Q\&A; no approved baseline tag.\\
+\textbf{Final reviewer sign-off:} Pending; no reviewer sign-off is claimed.
+>>>>>>> Stashed changes
 
 \end{document}

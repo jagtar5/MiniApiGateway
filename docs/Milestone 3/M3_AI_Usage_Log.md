@@ -2,6 +2,40 @@
 
 This log records only verified M3 AI-assisted activity. Each member should add and maintain their own entries. Do not copy M2 history into this file or claim human review, adoption, or verification without evidence.
 
+<<<<<<< Updated upstream
+=======
+## Status reconciliation - 2026-12-07
+
+The owner entries below preserve their original dates and branch/test snapshots. Subsequent repository history shows PRs #9--#17 merged to `main`, with PR #17 producing candidate `0d8cbe66b8f8058d300d1feba09d957be6a127aa`. Therefore, statements below that work was uncommitted/no PR describe the status at the time of those entries, not the current merge status. Current local verification of the merged candidate is 205 tests (204 passed, 1 skipped, 0 failures/errors), on Eclipse Temurin JDK 21.0.13.1 and Maven 3.9.9. The skipped test requires Docker/PostgreSQL. This is not a verified GitHub Actions result for PR #17. Do not interpret historical test/coverage values as measurements of the final merged candidate.
+
+## Anamta Akmal (2023113)
+
+### M3-AA-01 - Phases 1-4 M-B/M-E implementation and SQA evidence
+
+- **Date:** 2026-12-07
+- **Module / deliverables:** M-B rate-limit algorithms and key extraction; M-E configuration validation, admin updates, PostgreSQL persistence and migration; AA-owned M3 SQA/RTM evidence.
+- **AI tool / model version:** AI assistant using Copilot SDK in VS Code. The exact underlying model and version are not exposed in this session.
+- **Purpose and activity:** Complete the AA-owned M-B/M-E work in the execution plan, replace the three skipped rate-limit contracts with implementations, add boundary/negative-input and persistence tests, connect active admin mutations to the configured persistence adapter, refactor the complex `ConfigValidator`, and reconcile existing M3 evidence documents with actual local results.
+- **Material generated and retained:** Rate-limit algorithm/key-extractor implementation and tests; `ConfigurationPersistence`, in-memory and PostgreSQL adapters, persisted snapshot model and Flyway V2 migration; admin validation changes/tests; updates to the existing M3 SCD, SQA, risk, static-analysis, SCM and AI-log documents; sanitized Surefire, JaCoCo, Checkstyle and SpotBugs XML under the existing dated evidence folders.
+- **Human modifications / review:** No independent human edit, peer review or approval is evidenced. The changes remain uncommitted on `feature/aa-m3-phase1`, based on `main` at `7bd87f3`; no PR or CI run exists for this worktree.
+- **Verification performed:** `mvn -B -ntp clean verify` passed under Eclipse Temurin JDK 21.0.13.1 with 205 tests (204 passed, 0 failures/errors, 1 skipped). JaCoCo line coverage: core 91.20% (1,047/1,148), app 74.01% (484/654); branch coverage: core 78.23%, app 57.80%. The Java 24 workflow test command also passed with `-Dnet.bytebuddy.experimental=true`. Checkstyle: 0 violations, 3 complexity warnings. SpotBugs: 11 core and 5 app findings; the report goals succeeded and both configured `spotbugs:check` goals failed. The PostgreSQL Testcontainers integration test was skipped because Docker is unavailable; live database migration/round-trip behavior is not verified.
+- **Commands / versions:** Apache Maven 3.9.11; Eclipse Temurin JDK 21.0.13.1 for `mvn -B -ntp clean verify` and static analysis; Oracle JDK 24.0.2 for `mvn -B -ntp test -Dnet.bytebuddy.experimental=true`; JaCoCo 0.8.12; Checkstyle Maven plugin 3.5.0 / engine 9.3; SpotBugs Maven plugin 4.8.6.4 / engine 4.8.6.
+- **Commit / PR:** None. No commit, PR, peer review, merge or release tag is claimed.
+- **Open confirmation:** Run the PostgreSQL integration test in a Docker-enabled environment, obtain peer review, create a reviewed PR if the team approves, rerun CI on the proposed commit, and confirm the exact deadline/submission and PDF review status.
+
+### M3-AA-02 - Phase 4 evidence reconciliation and submission checklist
+
+- **Date:** 2026-12-07
+- **Module / deliverables:** Existing M3 Software Construction and Development report, Software Quality Assurance report, and this shared AI usage log.
+- **AI tool / model version:** AI assistant using Copilot SDK in VS Code. Exact underlying model and version are not exposed in this session.
+- **Purpose and activity:** Reconcile stale candidate/merge claims in the existing M3 reports to repository history; report current local test and coverage evidence; make all 17 requirement traceability entries explicit; distinguish measured results from unverified inspection, CI, database, demo, PDF, and presentation gates; and add a submission checklist mapped to SE423/SE431 deliverables.
+- **Material generated and retained:** Documentation updates only in the two existing M3 `.tex` reports and this log. No source code or additional README/report file was created.
+- **Human modifications / review:** No independent human review or approval of this documentation update is evidenced.
+- **Verification performed:** Used the existing dated Surefire, JaCoCo, Checkstyle and SpotBugs reports and the repository merge history. The recorded local clean verification on `0d8cbe6` is 205 tests (204 passed, 1 skipped); core line/branch coverage 91.20%/78.23%, app 74.01%/57.80%. The Docker-dependent PostgreSQL integration test remains skipped. The documented HTTP framing regression test covers an unauthorized 401 response, not a successful cacheable response.
+- **Commit / PR:** No commit or PR was created for this documentation update. PR #17 is the merge that produced the candidate described above.
+- **Open confirmation:** Run/retain the final candidate Actions result; run PostgreSQL migration/round-trip tests with Docker; verify successful-route response body and headers; confirm inspection/review and official submission deadline; compile and visually inspect PDFs; record individual Q&A and upload receipt.
+
+>>>>>>> Stashed changes
 ## Ahmad Nawaz (2023085)
 
 ### M3-AN-01 - Phase 1 M-A pipeline, forwarding and CI preparation
