@@ -3,7 +3,6 @@ package com.mag.core.ratelimit.algorithm;
 import com.mag.core.clock.FakeClock;
 import com.mag.core.ratelimit.RateLimitAlgorithm;
 import com.mag.core.ratelimit.RateLimitDecision;
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -12,12 +11,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * TODO(AA: implement the three strategies; these contracts exercise their current stubs).
- */
 class RateLimitAlgorithmLspContractTest {
 
     private static final int LIMIT = 5;
@@ -28,23 +25,14 @@ class RateLimitAlgorithmLspContractTest {
             String name, RateLimitAlgorithm algorithm) {
         int allowed = 0;
         for (int attempt = 0; attempt < LIMIT * 2; attempt++) {
-                RateLimitDecision decision;
-                try {
-                    decision = algorithm.tryAcquire("client-1");
-                } catch (UnsupportedOperationException e) {
-                    // Abort only for AA's explicit skeleton marker; other failures remain visible.
-                    String stubMessage = name + ".tryAcquire — implement in M2";
-                    if (stubMessage.equals(e.getMessage())) {
-                        Assumptions.abort(name + " contract awaits AA's implementation");
-                    }
-                    throw e;
-                }
-
+            RateLimitDecision decision = algorithm.tryAcquire("client-1");
             assertNotNull(decision, name);
-            assertTrue(decision.isAllowed() || decision.isDenied(), name);
-            assertTrue(decision.getRetryAfterSeconds() >= 0, name);
             if (decision.isAllowed()) {
+                assertEquals(0, decision.getRetryAfterSeconds(), name);
                 allowed++;
+            } else {
+                assertTrue(decision.isDenied(), name);
+                assertTrue(decision.getRetryAfterSeconds() > 0, name);
             }
         }
         assertTrue(allowed <= LIMIT, name);

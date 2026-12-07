@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.mag.core.filter.impl.RateLimitFilterTest" time="0.09" tests="7" errors="0" skipped="0" failures="0">
-  <testcase name="rejectsContextWithoutRouteId" classname="com.mag.core.filter.impl.RateLimitFilterTest" time="0.03"/>
-  <testcase name="allowsRequestsWithoutARuleAndContinuesTheChain" classname="com.mag.core.filter.impl.RateLimitFilterTest" time="0.009"/>
-  <testcase name="usesJwtSubjectForAuthRequiredRouteRateLimits" classname="com.mag.core.filter.impl.RateLimitFilterTest" time="0.025"/>
-  <testcase name="rejectsBlankRouteId" classname="com.mag.core.filter.impl.RateLimitFilterTest" time="0.003"/>
-  <testcase name="ignoresUnverifiedJwtSubjectForPublicRouteRateLimits" classname="com.mag.core.filter.impl.RateLimitFilterTest" time="0.002"/>
-  <testcase name="rejectsContextWithoutAuthenticationState" classname="com.mag.core.filter.impl.RateLimitFilterTest" time="0.004"/>
-  <testcase name="returns429AndShortCircuitsAfterTheConfiguredLimit" classname="com.mag.core.filter.impl.RateLimitFilterTest" time="0.002"/>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.mag.core.filter.impl.RateLimitFilterTest" time="0.117" tests="7" errors="0" skipped="0" failures="0">
+  
+  <testcase name="rejectsContextWithoutRouteId" classname="com.mag.core.filter.impl.RateLimitFilterTest" time="0.039" />
+  <testcase name="allowsRequestsWithoutARuleAndContinuesTheChain" classname="com.mag.core.filter.impl.RateLimitFilterTest" time="0.008" />
+  <testcase name="usesJwtSubjectForAuthRequiredRouteRateLimits" classname="com.mag.core.filter.impl.RateLimitFilterTest" time="0.033" />
+  <testcase name="rejectsBlankRouteId" classname="com.mag.core.filter.impl.RateLimitFilterTest" time="0.003" />
+  <testcase name="ignoresUnverifiedJwtSubjectForPublicRouteRateLimits" classname="com.mag.core.filter.impl.RateLimitFilterTest" time="0.002" />
+  <testcase name="rejectsContextWithoutAuthenticationState" classname="com.mag.core.filter.impl.RateLimitFilterTest" time="0.008" />
+  <testcase name="returns429AndShortCircuitsAfterTheConfiguredLimit" classname="com.mag.core.filter.impl.RateLimitFilterTest" time="0.003" />
 </testsuite>

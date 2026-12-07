@@ -1,5 +1,7 @@
 package com.mag.app.config;
 
+import com.mag.app.config.persistence.ConfigurationPersistence;
+import com.mag.app.config.persistence.PersistedConfiguration;
 import com.mag.app.upstream.SimpleHttpUpstreamClient;
 import com.mag.core.clock.Clock;
 import com.mag.core.clock.SystemClock;
@@ -21,6 +23,7 @@ import org.springframework.context.annotation.Configuration;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Spring wiring for infrastructure beans shared across modules.
@@ -72,10 +75,15 @@ public class InfrastructureConfig {
     }
 
     @Bean
-    public AtomicConfigStore configStore() {
+    public AtomicConfigStore configStore(ConfigurationPersistence persistence) {
         AtomicConfigStore store = new AtomicConfigStore();
 
-        // Seed with default routes for dummy upstream integration
+        java.util.Optional<PersistedConfiguration> existing = persistence.load();
+        if (existing.isPresent()) {
+            store.publish(existing.get().snapshot());
+            return store;
+        }
+
         List<RouteConfig> seedRoutes = List.of(
                 RouteConfig.builder()
                         .id("route-fast")
@@ -129,7 +137,9 @@ public class InfrastructureConfig {
                         .build()
         );
 
-        store.publish(new ConfigSnapshot(1L, seedRoutes));
+        ConfigSnapshot seed = new ConfigSnapshot(1L, seedRoutes);
+        persistence.save(new PersistedConfiguration(seed, Map.of()));
+        store.publish(seed);
         return store;
     }
 

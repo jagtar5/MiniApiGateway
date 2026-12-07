@@ -1,6 +1,7 @@
 package com.mag.core.ratelimit.algorithm;
 
 import com.mag.core.filter.GatewayContext;
+import com.mag.core.exception.AuthenticationException;
 import com.mag.core.ratelimit.KeyExtractor;
 
 /**
@@ -16,8 +17,10 @@ public class JwtSubjectKeyExtractor implements KeyExtractor {
 
     @Override
     public String extract(GatewayContext ctx) {
-        // TODO M2: retrieve ATTR_JWT_SUBJECT from ctx.getAttribute(ATTR_JWT_SUBJECT).
-        //          Throw AuthenticationException if absent (auth filter should have caught this).
-        throw new UnsupportedOperationException("JwtSubjectKeyExtractor.extract — implement in M2");
+        Object subject = ctx.getAttribute(ATTR_JWT_SUBJECT);
+        if (!(subject instanceof String value) || value.isBlank()) {
+            throw new AuthenticationException("Verified JWT subject is missing");
+        }
+        return "sub:" + value;
     }
 }

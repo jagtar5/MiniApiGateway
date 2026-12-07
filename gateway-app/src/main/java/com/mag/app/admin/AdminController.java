@@ -1,9 +1,12 @@
 package com.mag.app.admin;
 
 import com.mag.app.config.AtomicConfigStore;
+import com.mag.app.config.persistence.ConfigurationPersistence;
+import com.mag.app.config.persistence.PersistedConfiguration;
 import com.mag.app.metrics.GatewayMetrics;
 import com.mag.core.config.ConfigSnapshot;
 import com.mag.core.config.RouteConfig;
+import com.mag.core.exception.InvalidConfigurationException;
 import com.mag.core.resilience.CircuitBreaker;
 import com.mag.gateway.config.RateLimitRuleConfig;
 import com.mag.gateway.ratelimit.RateLimitConfig;
@@ -22,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.time.Duration;
 import java.util.HashMap;
@@ -43,6 +47,7 @@ public class AdminController {
     private final GatewayMetrics metrics;
     private final RateLimiterFactory rateLimiterFactory;
     private final RateLimiterRegistry rateLimiterRegistry;
+    private final ConfigurationPersistence persistence;
     private volatile Map<String, RateLimitRuleConfig> rateLimitRules = Map.of();
 
     @Value("${mag.admin.credential:change-me-before-production}")
@@ -53,12 +58,18 @@ public class AdminController {
             CircuitBreaker circuitBreaker,
             GatewayMetrics metrics,
             RateLimiterFactory rateLimiterFactory,
-            RateLimiterRegistry rateLimiterRegistry) {
+            RateLimiterRegistry rateLimiterRegistry,
+            ConfigurationPersistence persistence) {
         this.configStore = configStore;
         this.circuitBreaker = circuitBreaker;
         this.metrics = metrics;
         this.rateLimiterFactory = rateLimiterFactory;
         this.rateLimiterRegistry = rateLimiterRegistry;
+        this.persistence = persistence;
+        this.rateLimitRules = persistence.load()
+                .map(PersistedConfiguration::rateLimitRules)
+                .orElseGet(Map::of);
+        rateLimiterRegistry.replaceAll(toRateLimitConfigs(this.rateLimitRules));
     }
 
     private boolean isAuthorized(String authHeader) {
@@ -139,6 +150,7 @@ public class AdminController {
 
         Map<String, RateLimitRuleConfig> updated = new HashMap<>(rateLimitRules);
         updated.put(routeId, rule);
+        persistence.save(new PersistedConfiguration(configStore.getSnapshot(), updated));
         rateLimiterRegistry.replaceAll(toRateLimitConfigs(updated));
         rateLimitRules = Map.copyOf(updated);
         return ResponseEntity.ok(rule);
@@ -159,19 +171,24 @@ public class AdminController {
 
         Map<String, RateLimitRuleConfig> updated = new HashMap<>(rateLimitRules);
         updated.remove(routeId);
+        persistence.save(new PersistedConfiguration(configStore.getSnapshot(), updated));
         rateLimiterRegistry.replaceAll(toRateLimitConfigs(updated));
         rateLimitRules = Map.copyOf(updated);
         return ResponseEntity.ok(Map.of("deleted", routeId));
     }
 
     @PutMapping("/routes/{id}")
-    public ResponseEntity<?> updateRoute(
+    public synchronized ResponseEntity<?> updateRoute(
             @PathVariable("id") String id,
             @RequestBody Map<String, Object> payload,
             @RequestHeader(value = "Authorization", required = false) String authHeader) {
         if (!isAuthorized(authHeader)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("error", "Unauthorized: valid admin credential required (MAG-QR-07)"));
+        }
+        String payloadError = routeUpdatePayloadError(payload);
+        if (payloadError != null) {
+            return ResponseEntity.badRequest().body(Map.of("error", payloadError));
         }
 
         ConfigSnapshot currentSnapshot = configStore.getSnapshot();
@@ -180,23 +197,11 @@ public class AdminController {
 
         for (RouteConfig route : currentSnapshot.getRoutes()) {
             if (route.getId().equals(id)) {
-                long newTtl = payload.containsKey("cacheTtlSeconds")
-                        ? ((Number) payload.get("cacheTtlSeconds")).longValue()
-                        : route.getCacheTtlSeconds();
-                boolean cacheEnabled = payload.containsKey("cacheEnabled")
-                        ? (Boolean) payload.get("cacheEnabled")
-                        : route.isCacheEnabled();
-
-                updated = RouteConfig.builder()
-                        .id(route.getId())
-                        .pathPattern(route.getPathPattern())
-                        .upstreamUrls(route.getUpstreamUrls())
-                        .methods(route.getMethods())
-                        .authRequired(route.isAuthRequired())
-                        .cacheEnabled(cacheEnabled)
-                        .cacheTtlSeconds(newTtl)
-                        .priority(route.getPriority())
-                        .build();
+                try {
+                    updated = applyRouteUpdate(route, payload);
+                } catch (InvalidConfigurationException exception) {
+                    return ResponseEntity.badRequest().body(Map.of("error", exception.getMessage()));
+                }
                 updatedRoutes.add(updated);
             } else {
                 updatedRoutes.add(route);
@@ -208,13 +213,14 @@ public class AdminController {
                     .body(Map.of("error", "Route with ID " + id + " not found"));
         }
 
-        // Publish new immutable snapshot atomically
-        configStore.publish(new ConfigSnapshot(currentSnapshot.getVersion() + 1, updatedRoutes));
+        ConfigSnapshot snapshot = new ConfigSnapshot(currentSnapshot.getVersion() + 1, updatedRoutes);
+        persistence.save(new PersistedConfiguration(snapshot, rateLimitRules));
+        configStore.publish(snapshot);
         return ResponseEntity.ok(updated);
     }
 
     @PostMapping("/routes")
-    public ResponseEntity<?> createRoute(
+    public synchronized ResponseEntity<?> createRoute(
             @RequestBody Map<String, Object> payload,
             @RequestHeader(value = "Authorization", required = false) String authHeader) {
         if (!isAuthorized(authHeader)) {
@@ -222,33 +228,35 @@ public class AdminController {
                     .body(Map.of("error", "Unauthorized: valid admin credential required (MAG-QR-07)"));
         }
 
-        // Field validation (MAG-QR-13)
-        if (!payload.containsKey("id") || !payload.containsKey("pathPattern")) {
-            return ResponseEntity.badRequest()
-                    .body(Map.of("error", "Validation error: 'id' and 'pathPattern' are required (MAG-QR-13)"));
+        RouteParseResult parsed = parseRouteInput(payload);
+        if (parsed.input() == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", parsed.error()));
         }
-
-        RouteConfig newRoute = RouteConfig.builder()
-                .id((String) payload.get("id"))
-                .pathPattern((String) payload.get("pathPattern"))
-                .upstreamUrls(payload.containsKey("upstreamUrls") ? (List<String>) payload.get("upstreamUrls") : List.of())
-                .methods(payload.containsKey("methods") ? (List<String>) payload.get("methods") : List.of("GET"))
-                .authRequired(payload.containsKey("authRequired") && (Boolean) payload.get("authRequired"))
-                .cacheEnabled(payload.containsKey("cacheEnabled") && (Boolean) payload.get("cacheEnabled"))
-                .cacheTtlSeconds(payload.containsKey("cacheTtlSeconds") ? ((Number) payload.get("cacheTtlSeconds")).longValue() : 30)
-                .priority(payload.containsKey("priority") ? ((Number) payload.get("priority")).intValue() : 10)
-                .build();
+        RouteInput input = parsed.input();
 
         ConfigSnapshot current = configStore.getSnapshot();
+        if (current.getRoutes().stream().anyMatch(route -> route.getId().equals(input.id()))) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", "Route ID already exists"));
+        }
+
+        RouteConfig newRoute;
+        try {
+            newRoute = toRouteConfig(input);
+        } catch (InvalidConfigurationException exception) {
+            return ResponseEntity.badRequest().body(Map.of("error", exception.getMessage()));
+        }
+
         List<RouteConfig> list = new ArrayList<>(current.getRoutes());
         list.add(newRoute);
-        configStore.publish(new ConfigSnapshot(current.getVersion() + 1, list));
+        ConfigSnapshot snapshot = new ConfigSnapshot(current.getVersion() + 1, list);
+        persistence.save(new PersistedConfiguration(snapshot, rateLimitRules));
+        configStore.publish(snapshot);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(newRoute);
     }
 
     @DeleteMapping("/routes/{id}")
-    public ResponseEntity<?> deleteRoute(
+    public synchronized ResponseEntity<?> deleteRoute(
             @PathVariable("id") String id,
             @RequestHeader(value = "Authorization", required = false) String authHeader) {
         if (!isAuthorized(authHeader)) {
@@ -260,16 +268,170 @@ public class AdminController {
         List<RouteConfig> remaining = current.getRoutes().stream()
                 .filter(r -> !r.getId().equals(id))
                 .toList();
+        if (remaining.size() == current.getRoutes().size()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "Route with ID " + id + " not found"));
+        }
 
-        configStore.publish(new ConfigSnapshot(current.getVersion() + 1, remaining));
+        ConfigSnapshot snapshot = new ConfigSnapshot(current.getVersion() + 1, remaining);
+        Map<String, RateLimitRuleConfig> updated = new HashMap<>(rateLimitRules);
+        updated.remove(id);
+        persistence.save(new PersistedConfiguration(snapshot, updated));
         if (rateLimitRules.containsKey(id)) {
-            Map<String, RateLimitRuleConfig> updated = new HashMap<>(rateLimitRules);
-            updated.remove(id);
             rateLimiterRegistry.replaceAll(toRateLimitConfigs(updated));
             rateLimitRules = Map.copyOf(updated);
         }
+        configStore.publish(snapshot);
         return ResponseEntity.ok(Map.of("deleted", id));
     }
+
+    private static List<String> stringList(Object value) {
+        if (!(value instanceof List<?> values)
+                || values.stream().anyMatch(item -> !(item instanceof String))) {
+            return null;
+        }
+        return values.stream().map(String.class::cast).toList();
+    }
+
+    private static String routeUpdatePayloadError(Map<String, Object> payload) {
+        if (payload == null) {
+            return "request body must be an object";
+        }
+        if (payload.containsKey("cacheTtlSeconds")
+                && !(payload.get("cacheTtlSeconds") instanceof Number)) {
+            return "cacheTtlSeconds must be a number";
+        }
+        if (payload.containsKey("cacheEnabled")
+                && !(payload.get("cacheEnabled") instanceof Boolean)) {
+            return "cacheEnabled must be a boolean";
+        }
+        return null;
+    }
+
+    private static RouteConfig applyRouteUpdate(RouteConfig route, Map<String, Object> payload) {
+        long newTtl = payload.containsKey("cacheTtlSeconds")
+                ? ((Number) payload.get("cacheTtlSeconds")).longValue()
+                : route.getCacheTtlSeconds();
+        boolean cacheEnabled = payload.containsKey("cacheEnabled")
+                ? (Boolean) payload.get("cacheEnabled")
+                : route.isCacheEnabled();
+        return RouteConfig.builder()
+                .id(route.getId())
+                .pathPattern(route.getPathPattern())
+                .upstreamUrls(route.getUpstreamUrls())
+                .methods(route.getMethods())
+                .authRequired(route.isAuthRequired())
+                .cacheEnabled(cacheEnabled)
+                .cacheTtlSeconds(newTtl)
+                .priority(route.getPriority())
+                .build();
+    }
+
+    private static RouteParseResult parseRouteInput(Map<String, Object> payload) {
+        if (payload == null) {
+            return new RouteParseResult(null, "request body must be an object");
+        }
+        if (!(payload.get("id") instanceof String id)) {
+            return new RouteParseResult(null, "id must be a string");
+        }
+        if (!(payload.get("pathPattern") instanceof String pathPattern)) {
+            return new RouteParseResult(null, "pathPattern must be a string");
+        }
+
+        List<String> upstreamUrls = payload.containsKey("upstreamUrls")
+                ? stringList(payload.get("upstreamUrls"))
+                : List.of();
+        List<String> methods = payload.containsKey("methods")
+                ? stringList(payload.get("methods"))
+                : List.of("GET");
+        Object authRequiredValue = payload.getOrDefault("authRequired", Boolean.FALSE);
+        Object cacheEnabledValue = payload.getOrDefault("cacheEnabled", Boolean.FALSE);
+        Object cacheTtlValue = payload.getOrDefault("cacheTtlSeconds", 30);
+        Object priorityValue = payload.getOrDefault("priority", 10);
+        String inputError = createRouteInputError(
+                upstreamUrls, methods, authRequiredValue, cacheEnabledValue, cacheTtlValue, priorityValue);
+        if (inputError != null) {
+            return new RouteParseResult(null, inputError);
+        }
+
+        RouteInput input = new RouteInput(
+                id, pathPattern, upstreamUrls, methods, (Boolean) authRequiredValue, (Boolean) cacheEnabledValue,
+                ((Number) cacheTtlValue).longValue(), ((Number) priorityValue).intValue());
+        return new RouteParseResult(input, null);
+    }
+
+    private static String createRouteInputError(
+            List<String> upstreamUrls,
+            List<String> methods,
+            Object authRequired,
+            Object cacheEnabled,
+            Object cacheTtl,
+            Object priority) {
+        if (!isValidUpstreamUrls(upstreamUrls)) {
+            return "upstreamUrls must include at least one valid absolute HTTP(S) URL";
+        }
+        if (methods == null || methods.isEmpty() || methods.stream().anyMatch(String::isBlank)) {
+            return "methods must be a non-empty list of method names";
+        }
+        if (!(authRequired instanceof Boolean)) {
+            return "authRequired must be a boolean";
+        }
+        if (!(cacheEnabled instanceof Boolean)) {
+            return "cacheEnabled must be a boolean";
+        }
+        if (!(cacheTtl instanceof Number)) {
+            return "cacheTtlSeconds must be a number";
+        }
+        if (!(priority instanceof Number)) {
+            return "priority must be a number";
+        }
+        return null;
+    }
+
+    private static RouteConfig toRouteConfig(RouteInput input) {
+        return RouteConfig.builder()
+                .id(input.id())
+                .pathPattern(input.pathPattern())
+                .upstreamUrls(input.upstreamUrls())
+                .methods(input.methods())
+                .authRequired(input.authRequired())
+                .cacheEnabled(input.cacheEnabled())
+                .cacheTtlSeconds(input.cacheTtlSeconds())
+                .priority(input.priority())
+                .build();
+    }
+
+    private static boolean isValidUpstreamUrls(List<String> upstreamUrls) {
+        if (upstreamUrls == null || upstreamUrls.isEmpty()) {
+            return false;
+        }
+        for (String value : upstreamUrls) {
+            try {
+                URI uri = URI.create(value);
+                if (!uri.isAbsolute()
+                        || uri.getHost() == null
+                        || !("http".equalsIgnoreCase(uri.getScheme())
+                        || "https".equalsIgnoreCase(uri.getScheme()))) {
+                    return false;
+                }
+            } catch (IllegalArgumentException exception) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private record RouteInput(
+            String id,
+            String pathPattern,
+            List<String> upstreamUrls,
+            List<String> methods,
+            boolean authRequired,
+            boolean cacheEnabled,
+            long cacheTtlSeconds,
+            int priority) { }
+
+    private record RouteParseResult(RouteInput input, String error) { }
 
     private static Map<String, RateLimitConfig> toRateLimitConfigs(Map<String, RateLimitRuleConfig> rules) {
         Map<String, RateLimitConfig> configs = new HashMap<>();

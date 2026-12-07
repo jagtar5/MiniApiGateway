@@ -1,19 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.186" tests="16" errors="0" skipped="0" failures="0">
-  <testcase name="testSetCookieResponsesNeverCached" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.007"/>
-  <testcase name="testAuthenticatedIdentityTakesPrecedenceOverUserIdHeader" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.018"/>
-  <testcase name="testNonGetRequestsNeverCached" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.004"/>
-  <testcase name="testDifferentUsersNeverShareCachedResponses" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.007"/>
-  <testcase name="testSingleFlightDoesNotWrapErrors" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.003"/>
-  <testcase name="testPrivateResponsesNeverCached" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.006"/>
-  <testcase name="testCacheHitBypassesResilientUpstreamClient" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.007"/>
-  <testcase name="testFailedLoadCanBeRetried" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.005"/>
-  <testcase name="testCacheHitAndMiss" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.004"/>
-  <testcase name="testOversizedMaxAgeFallsBackToDefaultTtl" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.003"/>
-  <testcase name="testPrivateDirectiveUsesLocaleIndependentCaseMatching" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.003"/>
-  <testcase name="testTtlExpiry" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.005"/>
-  <testcase name="testCacheControlMaxAgeTtl" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.005"/>
-  <testcase name="testLruEviction" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.003"/>
-  <testcase name="testSingleFlight100ConcurrentRequests" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.077"/>
-  <testcase name="testNon200ResponsesNeverCached" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.005"/>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.272" tests="16" errors="0" skipped="0" failures="0">
+  
+  <testcase name="testSetCookieResponsesNeverCached" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.006" />
+  <testcase name="testAuthenticatedIdentityTakesPrecedenceOverUserIdHeader" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.079" />
+  <testcase name="testNonGetRequestsNeverCached" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.005" />
+  <testcase name="testDifferentUsersNeverShareCachedResponses" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.008" />
+  <testcase name="testSingleFlightDoesNotWrapErrors" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.004" />
+  <testcase name="testPrivateResponsesNeverCached" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.008" />
+  <testcase name="testCacheHitBypassesResilientUpstreamClient" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.005" />
+  <testcase name="testFailedLoadCanBeRetried" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.006" />
+  <testcase name="testCacheHitAndMiss" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.008" />
+  <testcase name="testOversizedMaxAgeFallsBackToDefaultTtl" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.003" />
+  <testcase name="testPrivateDirectiveUsesLocaleIndependentCaseMatching" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.008" />
+  <testcase name="testTtlExpiry" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.009" />
+  <testcase name="testCacheControlMaxAgeTtl" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.005" />
+  <testcase name="testLruEviction" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.005" />
+  <testcase name="testSingleFlight100ConcurrentRequests" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.088" />
+  <testcase name="testNon200ResponsesNeverCached" classname="com.mag.core.upstream.impl.CachingUpstreamClientTest" time="0.003" />
 </testsuite>

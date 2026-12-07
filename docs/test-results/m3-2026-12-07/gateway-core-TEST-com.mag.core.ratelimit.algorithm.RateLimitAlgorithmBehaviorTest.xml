@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.mag.core.ratelimit.algorithm.RateLimitAlgorithmBehaviorTest" time="0.112" tests="7" errors="0" skipped="0" failures="0">
+  
+  <testcase name="fixedWindowResetsAtItsBoundaryAndReportsRemainingTime" classname="com.mag.core.ratelimit.algorithm.RateLimitAlgorithmBehaviorTest" time="0.033" />
+  <testcase name="tokenBucketRefillsFractionallyAndReportsRetryTime" classname="com.mag.core.ratelimit.algorithm.RateLimitAlgorithmBehaviorTest" time="0.01" />
+  <testcase name="slidingWindowSmoothsTheBoundaryAndReportsWhenCapacityReturns" classname="com.mag.core.ratelimit.algorithm.RateLimitAlgorithmBehaviorTest" time="0.016" />
+  <testcase name="algorithmsRejectInvalidConfigurationAndKeys" classname="com.mag.core.ratelimit.algorithm.RateLimitAlgorithmBehaviorTest" time="0.004" />
+  <testcase name="concurrentRequestsDoNotExceedTheLimit(String, Function)[1]" classname="com.mag.core.ratelimit.algorithm.RateLimitAlgorithmBehaviorTest" time="0.022" />
+  <testcase name="concurrentRequestsDoNotExceedTheLimit(String, Function)[2]" classname="com.mag.core.ratelimit.algorithm.RateLimitAlgorithmBehaviorTest" time="0.004" />
+  <testcase name="concurrentRequestsDoNotExceedTheLimit(String, Function)[3]" classname="com.mag.core.ratelimit.algorithm.RateLimitAlgorithmBehaviorTest" time="0.004" />
+</testsuite>

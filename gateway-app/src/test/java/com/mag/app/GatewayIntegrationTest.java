@@ -1,5 +1,7 @@
 package com.mag.app;
 
+import com.mag.app.config.persistence.ConfigurationPersistence;
+import com.mag.app.config.persistence.PersistedConfiguration;
 import com.mag.core.resilience.CircuitBreaker;
 import com.mag.gateway.config.RateLimitRuleConfig;
 import org.junit.jupiter.api.DisplayName;
@@ -36,6 +38,9 @@ class GatewayIntegrationTest {
 
     @Autowired
     private CircuitBreaker circuitBreaker;
+
+    @Autowired
+    private ConfigurationPersistence persistence;
 
     private String getBaseUrl() {
         return "http://localhost:" + port;
@@ -96,6 +101,81 @@ class GatewayIntegrationTest {
         );
         assertEquals(HttpStatus.OK, putResp.getStatusCode());
         assertEquals(45, ((Number) putResp.getBody().get("cacheTtlSeconds")).intValue());
+        assertEquals(45, persistence.load().orElseThrow().snapshot().getRoutes().stream()
+                .filter(route -> route.getId().equals("route-cacheable"))
+                .findFirst()
+                .orElseThrow()
+                .getCacheTtlSeconds());
+    }
+
+    @Test
+    @DisplayName("Invalid admin route updates are rejected without changing persisted configuration")
+    void testInvalidRouteUpdateDoesNotChangeConfiguration() {
+        PersistedConfiguration before = persistence.load().orElseThrow();
+        Map<String, Object> updatePayload = Map.of("cacheTtlSeconds", -1);
+        HttpEntity<Map<String, Object>> putEntity = new HttpEntity<>(updatePayload, createAdminHeaders());
+
+        ResponseEntity<Map> response = restTemplate.exchange(
+                getBaseUrl() + "/admin/routes/route-cacheable",
+                HttpMethod.PUT,
+                putEntity,
+                Map.class);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertTrue(((String) response.getBody().get("error")).contains("cacheTtlSeconds"));
+        assertEquals(before, persistence.load().orElseThrow());
+    }
+
+    @Test
+    @DisplayName("Admin route creation and deletion persist the active route snapshot")
+    void testAdminRouteCreationAndDeletionArePersisted() {
+        String routeId = "route-" + UUID.randomUUID();
+        Map<String, Object> payload = Map.of(
+                "id", routeId,
+                "pathPattern", "/api/persisted",
+                "upstreamUrls", List.of("http://localhost:9090/fast"),
+                "methods", List.of("GET", "POST"),
+                "authRequired", true,
+                "cacheEnabled", false,
+                "cacheTtlSeconds", 30,
+                "priority", 10);
+        HttpEntity<Map<String, Object>> postEntity = new HttpEntity<>(payload, createAdminHeaders());
+
+        ResponseEntity<Map> created = restTemplate.exchange(
+                getBaseUrl() + "/admin/routes",
+                HttpMethod.POST,
+                postEntity,
+                Map.class);
+
+        assertEquals(HttpStatus.CREATED, created.getStatusCode());
+        assertTrue(persistence.load().orElseThrow().snapshot().getRoutes().stream()
+                .anyMatch(route -> route.getId().equals(routeId)));
+
+        ResponseEntity<Map> deleted = restTemplate.exchange(
+                getBaseUrl() + "/admin/routes/" + routeId,
+                HttpMethod.DELETE,
+                new HttpEntity<>(createAdminHeaders()),
+                Map.class);
+
+        assertEquals(HttpStatus.OK, deleted.getStatusCode());
+        assertFalse(persistence.load().orElseThrow().snapshot().getRoutes().stream()
+                .anyMatch(route -> route.getId().equals(routeId)));
+    }
+
+    @Test
+    @DisplayName("Admin route creation rejects routes without valid upstreams")
+    void testAdminRouteCreationRejectsMissingUpstream() {
+        Map<String, Object> payload = Map.of("id", "invalid-route", "pathPattern", "/api/invalid");
+        HttpEntity<Map<String, Object>> postEntity = new HttpEntity<>(payload, createAdminHeaders());
+
+        ResponseEntity<Map> response = restTemplate.exchange(
+                getBaseUrl() + "/admin/routes",
+                HttpMethod.POST,
+                postEntity,
+                Map.class);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertTrue(((String) response.getBody().get("error")).contains("upstreamUrls"));
     }
 
     @Test
@@ -109,6 +189,7 @@ class GatewayIntegrationTest {
                 entity,
                 RateLimitRuleConfig.class);
         assertEquals(HttpStatus.OK, configured.getStatusCode());
+        assertEquals(rule, persistence.load().orElseThrow().rateLimitRules().get("route-fast"));
 
         ResponseEntity<String> first = restTemplate.getForEntity(getBaseUrl() + "/api/fast", String.class);
         ResponseEntity<String> second = restTemplate.getForEntity(getBaseUrl() + "/api/fast", String.class);
@@ -121,6 +202,7 @@ class GatewayIntegrationTest {
                 HttpMethod.DELETE,
                 new HttpEntity<>(createAdminHeaders()),
                 Map.class);
+        assertFalse(persistence.load().orElseThrow().rateLimitRules().containsKey("route-fast"));
     }
 
     @Test

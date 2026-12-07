@@ -2,6 +2,21 @@
 
 This log records only verified M3 AI-assisted activity. Each member should add and maintain their own entries. Do not copy M2 history into this file or claim human review, adoption, or verification without evidence.
 
+## Anamta Akmal (2023113)
+
+### M3-AA-01 - Phases 1-4 M-B/M-E implementation and SQA evidence
+
+- **Date:** 2026-12-07
+- **Module / deliverables:** M-B rate-limit algorithms and key extraction; M-E configuration validation, admin updates, PostgreSQL persistence and migration; AA-owned M3 SQA/RTM evidence.
+- **AI tool / model version:** AI assistant using Copilot SDK in VS Code. The exact underlying model and version are not exposed in this session.
+- **Purpose and activity:** Complete the AA-owned M-B/M-E work in the execution plan, replace the three skipped rate-limit contracts with implementations, add boundary/negative-input and persistence tests, connect active admin mutations to the configured persistence adapter, refactor the complex `ConfigValidator`, and reconcile existing M3 evidence documents with actual local results.
+- **Material generated and retained:** Rate-limit algorithm/key-extractor implementation and tests; `ConfigurationPersistence`, in-memory and PostgreSQL adapters, persisted snapshot model and Flyway V2 migration; admin validation changes/tests; updates to the existing M3 SCD, SQA, risk, static-analysis, SCM and AI-log documents; sanitized Surefire, JaCoCo, Checkstyle and SpotBugs XML under the existing dated evidence folders.
+- **Human modifications / review:** No independent human edit, peer review or approval is evidenced. The changes remain uncommitted on `feature/aa-m3-phase1`, based on `main` at `7bd87f3`; no PR or CI run exists for this worktree.
+- **Verification performed:** `mvn -B -ntp clean verify` passed under Eclipse Temurin JDK 21.0.13.1 with 205 tests (204 passed, 0 failures/errors, 1 skipped). JaCoCo line coverage: core 91.20% (1,047/1,148), app 74.01% (484/654); branch coverage: core 78.23%, app 57.80%. The Java 24 workflow test command also passed with `-Dnet.bytebuddy.experimental=true`. Checkstyle: 0 violations, 3 complexity warnings. SpotBugs: 11 core and 5 app findings; the report goals succeeded and both configured `spotbugs:check` goals failed. The PostgreSQL Testcontainers integration test was skipped because Docker is unavailable; live database migration/round-trip behavior is not verified.
+- **Commands / versions:** Apache Maven 3.9.11; Eclipse Temurin JDK 21.0.13.1 for `mvn -B -ntp clean verify` and static analysis; Oracle JDK 24.0.2 for `mvn -B -ntp test -Dnet.bytebuddy.experimental=true`; JaCoCo 0.8.12; Checkstyle Maven plugin 3.5.0 / engine 9.3; SpotBugs Maven plugin 4.8.6.4 / engine 4.8.6.
+- **Commit / PR:** None. No commit, PR, peer review, merge or release tag is claimed.
+- **Open confirmation:** Run the PostgreSQL integration test in a Docker-enabled environment, obtain peer review, create a reviewed PR if the team approves, rerun CI on the proposed commit, and confirm the exact deadline/submission and PDF review status.
+
 ## Ahmad Nawaz (2023085)
 
 ### M3-AN-01 - Phase 1 M-A pipeline, forwarding and CI preparation

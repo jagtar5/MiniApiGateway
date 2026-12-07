@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.mag.gateway.ratelimit.EdgeBurstTest" time="0.036" tests="3" errors="0" skipped="0" failures="0">
-  <testcase name="fixedWindowAllowsDoubleBurstAtBoundary" classname="com.mag.gateway.ratelimit.EdgeBurstTest" time="0.002"/>
-  <testcase name="slidingWindowAbsorbsTheBoundaryBurst" classname="com.mag.gateway.ratelimit.EdgeBurstTest" time="0.017"/>
-  <testcase name="tokenBucketAbsorbsTheBoundaryBurst" classname="com.mag.gateway.ratelimit.EdgeBurstTest" time="0.012"/>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.mag.gateway.ratelimit.EdgeBurstTest" time="0.054" tests="3" errors="0" skipped="0" failures="0">
+  
+  <testcase name="fixedWindowAllowsDoubleBurstAtBoundary" classname="com.mag.gateway.ratelimit.EdgeBurstTest" time="0.004" />
+  <testcase name="slidingWindowAbsorbsTheBoundaryBurst" classname="com.mag.gateway.ratelimit.EdgeBurstTest" time="0.032" />
+  <testcase name="tokenBucketAbsorbsTheBoundaryBurst" classname="com.mag.gateway.ratelimit.EdgeBurstTest" time="0.014" />
 </testsuite>
