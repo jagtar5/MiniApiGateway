@@ -1,7 +1,7 @@
 # M3 Static Analysis Report
 
 Audit date: 2026-12-07
-Candidate: `main` at `b7813301f582a331b165d3ff89f03f22d5777b8b`
+Candidate: `main` at `61fa22223122a1ed891ab534dd2249b77299edf2`
 Audited modules: `gateway-core`, `gateway-app`
 
 ## Environment and commands
@@ -12,22 +12,21 @@ Audited modules: `gateway-core`, `gateway-app`
 - SpotBugs Maven plugin 4.8.6.4; SpotBugs engine 4.8.6
 - JaCoCo 0.8.12
 
-Commands run from the repository root:
+Commands rerun from the repository root on the current Phase 4 candidate:
 
 ```powershell
 mvn -B -ntp clean verify
-mvn -B -ntp -pl gateway-core,gateway-app checkstyle:check
-mvn -B -ntp -pl gateway-core,gateway-app spotbugs:spotbugs
+mvn -B -ntp -pl gateway-core,gateway-app checkstyle:check spotbugs:spotbugs
 mvn -B -ntp -pl gateway-core,gateway-app spotbugs:check
 ```
 
 Local analysis used JDK 21 because the configured JaCoCo 0.8.12 and SpotBugs 4.8.6 toolchain cannot analyze Java 24 class-file version 68. The GitHub Actions workflow still uses Java 24 for Maven tests.
 
-`clean verify` succeeded, including the configured JaCoCo 60% gate. Checkstyle completed successfully with warnings. SpotBugs generated reports without missing classes or analysis errors, but `spotbugs:check` failed because findings remain in both modules. The app analysis initially saw a stale locally installed core JAR without `HeaderPolicy`; the current core artifact was installed locally and the app analysis rerun. The archived app report has `missingClasses=0`. No dependency manifest was changed. The GitHub Actions workflow runs Maven tests only; it does not run Checkstyle, SpotBugs, or JaCoCo.
+`clean verify` succeeded on `61fa222`, including the configured JaCoCo 60% gate: 187 tests, 184 passed, 3 skipped, 0 failures/errors. Checkstyle completed successfully with four complexity warnings and zero violations. `spotbugs:spotbugs` generated reports with no analysis errors: 11 core findings and 3 app findings. The configured `spotbugs:check` failed on the core module's 11 findings and stopped the reactor before the app check; the app's three findings are from the successful report goal. The archived app report has `missingClasses=0`. No dependency manifest was changed. The GitHub Actions workflow runs Maven tests only; it does not run Checkstyle, SpotBugs, or JaCoCo. The source code is unchanged from the earlier `b781330` candidate; PRs #13–#15 changed documentation/evidence only.
 
-## Raw machine reports
+## Machine-generated report copies
 
-All files below are copied unchanged from Maven's generated output:
+The reports below were refreshed from Maven output for the current candidate. Local user-home and repository-root path prefixes are replaced with `%USERPROFILE%` and `%REPOSITORY_ROOT%`; report counts, finding details, source locations and coverage counters are retained. The unmodified tool outputs remain in the local module `target` directories.
 
 - [gateway-core Checkstyle XML](raw/m3-2026-12-07/gateway-core-checkstyle.xml)
 - [gateway-app Checkstyle XML](raw/m3-2026-12-07/gateway-app-checkstyle.xml)
@@ -36,7 +35,7 @@ All files below are copied unchanged from Maven's generated output:
 - [gateway-core JaCoCo XML](raw/m3-2026-12-07/gateway-core-jacoco.xml)
 - [gateway-app JaCoCo XML](raw/m3-2026-12-07/gateway-app-jacoco.xml)
 
-Surefire XML reports are retained under [`docs/test-results/m3-2026-12-07`](../test-results/m3-2026-12-07/).
+Surefire XML reports, with environment properties removed and local paths redacted, are retained under [`docs/test-results/m3-2026-12-07`](../test-results/m3-2026-12-07/).
 
 ## Findings and disposition
 
