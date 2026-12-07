@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.mag.gateway.config.AdminServiceTest" time="0.076" tests="13" errors="0" skipped="0" failures="0">
-  <testcase name="deletingARouteThatStillHasARuleIsRejected" classname="com.mag.gateway.config.AdminServiceTest" time="0.012"/>
-  <testcase name="nullBodyIsRejected" classname="com.mag.gateway.config.AdminServiceTest" time="0.002"/>
-  <testcase name="invalidChangeLeavesLiveAndStoredConfigUntouched" classname="com.mag.gateway.config.AdminServiceTest" time="0.001"/>
-  <testcase name="createRoutePersistsAndGoesLive" classname="com.mag.gateway.config.AdminServiceTest" time="0.001"/>
-  <testcase name="pathIdMustMatchBodyId" classname="com.mag.gateway.config.AdminServiceTest" time="0.004"/>
-  <testcase name="missingRequiredFieldIsRejected" classname="com.mag.gateway.config.AdminServiceTest" time="0.002"/>
-  <testcase name="databaseFailureLeavesLiveConfigUntouched" classname="com.mag.gateway.config.AdminServiceTest" time="0.004"/>
-  <testcase name="createRuleForExistingRoute" classname="com.mag.gateway.config.AdminServiceTest" time="0.003"/>
-  <testcase name="duplicateRouteIsRejected" classname="com.mag.gateway.config.AdminServiceTest" time="0.002"/>
-  <testcase name="badPayloadErrorNamesTheFieldAndTheReason" classname="com.mag.gateway.config.AdminServiceTest" time="0.002"/>
-  <testcase name="unknownRouteIsNotFound" classname="com.mag.gateway.config.AdminServiceTest" time="0.004"/>
-  <testcase name="updateRuleLimitIsVisibleImmediately" classname="com.mag.gateway.config.AdminServiceTest" time="0.002"/>
-  <testcase name="negativeLimitIsRejectedWithFieldName" classname="com.mag.gateway.config.AdminServiceTest" time="0.002"/>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.mag.gateway.config.AdminServiceTest" time="0.086" tests="13" errors="0" skipped="0" failures="0">
+  
+  <testcase name="deletingARouteThatStillHasARuleIsRejected" classname="com.mag.gateway.config.AdminServiceTest" time="0.018" />
+  <testcase name="nullBodyIsRejected" classname="com.mag.gateway.config.AdminServiceTest" time="0.002" />
+  <testcase name="invalidChangeLeavesLiveAndStoredConfigUntouched" classname="com.mag.gateway.config.AdminServiceTest" time="0.006" />
+  <testcase name="createRoutePersistsAndGoesLive" classname="com.mag.gateway.config.AdminServiceTest" time="0.002" />
+  <testcase name="pathIdMustMatchBodyId" classname="com.mag.gateway.config.AdminServiceTest" time="0.002" />
+  <testcase name="missingRequiredFieldIsRejected" classname="com.mag.gateway.config.AdminServiceTest" time="0.002" />
+  <testcase name="databaseFailureLeavesLiveConfigUntouched" classname="com.mag.gateway.config.AdminServiceTest" time="0.002" />
+  <testcase name="createRuleForExistingRoute" classname="com.mag.gateway.config.AdminServiceTest" time="0.002" />
+  <testcase name="duplicateRouteIsRejected" classname="com.mag.gateway.config.AdminServiceTest" time="0.002" />
+  <testcase name="badPayloadErrorNamesTheFieldAndTheReason" classname="com.mag.gateway.config.AdminServiceTest" time="0.002" />
+  <testcase name="unknownRouteIsNotFound" classname="com.mag.gateway.config.AdminServiceTest" time="0.004" />
+  <testcase name="updateRuleLimitIsVisibleImmediately" classname="com.mag.gateway.config.AdminServiceTest" time="0.002" />
+  <testcase name="negativeLimitIsRejectedWithFieldName" classname="com.mag.gateway.config.AdminServiceTest" time="0.001" />
 </testsuite>

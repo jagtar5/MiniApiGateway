@@ -26,62 +26,8 @@ public class ConfigValidator {
         List<FieldError> errors = new ArrayList<>();
         Set<String> routeIds = new HashSet<>();
 
-        List<RouteConfig> routes = snapshot.routes();
-        for (int i = 0; i < routes.size(); i++) {
-            RouteConfig r = routes.get(i);
-            String p = "routes[" + i + "].";
-            if (isBlank(r.id())) {
-                errors.add(new FieldError(p + "id", "must not be blank"));
-            } else if (!routeIds.add(r.id())) {
-                errors.add(new FieldError(p + "id", "duplicate route id '" + r.id() + "'"));
-            }
-            if (isBlank(r.pathPattern())) {
-                errors.add(new FieldError(p + "pathPattern", "must not be blank"));
-            } else if (!r.pathPattern().startsWith("/")) {
-                errors.add(new FieldError(p + "pathPattern", "must start with '/'"));
-            }
-            if (isBlank(r.upstreamUrl())) {
-                errors.add(new FieldError(p + "upstreamUrl", "must not be blank"));
-            } else if (!isHttpUrl(r.upstreamUrl())) {
-                errors.add(new FieldError(p + "upstreamUrl", "must be an absolute http(s) URL"));
-            }
-            if (r.cacheTtlSeconds() < 0) {
-                errors.add(new FieldError(p + "cacheTtlSeconds", "must be >= 0 (0 disables caching)"));
-            }
-            if (r.timeoutMs() <= 0) {
-                errors.add(new FieldError(p + "timeoutMs", "must be > 0"));
-            }
-        }
-
-        Set<String> known = lower(knownAlgorithms.get());
-        Set<String> ruledRoutes = new HashSet<>();
-        List<RateLimitRuleConfig> rules = snapshot.rules();
-        for (int i = 0; i < rules.size(); i++) {
-            RateLimitRuleConfig r = rules.get(i);
-            String p = "rules[" + i + "].";
-            if (isBlank(r.routeId())) {
-                errors.add(new FieldError(p + "routeId", "must not be blank"));
-            } else {
-                if (!routeIds.contains(r.routeId())) {
-                    errors.add(new FieldError(p + "routeId", "references unknown route '" + r.routeId() + "'"));
-                }
-                if (!ruledRoutes.add(r.routeId())) {
-                    errors.add(new FieldError(p + "routeId", "route '" + r.routeId() + "' already has a rule"));
-                }
-            }
-            if (isBlank(r.algorithm())) {
-                errors.add(new FieldError(p + "algorithm", "must not be blank"));
-            } else if (!known.contains(r.algorithm().trim().toLowerCase(Locale.ROOT))) {
-                errors.add(new FieldError(p + "algorithm",
-                        "unknown algorithm '" + r.algorithm() + "', expected one of " + known));
-            }
-            if (r.limit() <= 0) {
-                errors.add(new FieldError(p + "limit", "must be > 0"));
-            }
-            if (r.windowSeconds() <= 0) {
-                errors.add(new FieldError(p + "windowSeconds", "must be > 0"));
-            }
-        }
+        validateRoutes(snapshot.routes(), routeIds, errors);
+        validateRules(snapshot.rules(), routeIds, errors);
         return List.copyOf(errors);
     }
 
@@ -94,6 +40,78 @@ public class ConfigValidator {
 
     private static boolean isBlank(String s) {
         return s == null || s.isBlank();
+    }
+
+    private static void validateRoutes(List<RouteConfig> routes, Set<String> routeIds, List<FieldError> errors) {
+        for (int i = 0; i < routes.size(); i++) {
+            validateRoute(routes.get(i), "routes[" + i + "].", routeIds, errors);
+        }
+    }
+
+    private static void validateRoute(
+            RouteConfig route, String prefix, Set<String> routeIds, List<FieldError> errors) {
+        if (isBlank(route.id())) {
+            errors.add(new FieldError(prefix + "id", "must not be blank"));
+        } else if (!routeIds.add(route.id())) {
+            errors.add(new FieldError(prefix + "id", "duplicate route id '" + route.id() + "'"));
+        }
+        if (isBlank(route.pathPattern())) {
+            errors.add(new FieldError(prefix + "pathPattern", "must not be blank"));
+        } else if (!route.pathPattern().startsWith("/")) {
+            errors.add(new FieldError(prefix + "pathPattern", "must start with '/'"));
+        }
+        if (isBlank(route.upstreamUrl())) {
+            errors.add(new FieldError(prefix + "upstreamUrl", "must not be blank"));
+        } else if (!isHttpUrl(route.upstreamUrl())) {
+            errors.add(new FieldError(prefix + "upstreamUrl", "must be an absolute http(s) URL"));
+        }
+        if (route.cacheTtlSeconds() < 0) {
+            errors.add(new FieldError(prefix + "cacheTtlSeconds", "must be >= 0 (0 disables caching)"));
+        }
+        if (route.timeoutMs() <= 0) {
+            errors.add(new FieldError(prefix + "timeoutMs", "must be > 0"));
+        }
+    }
+
+    private void validateRules(List<RateLimitRuleConfig> rules, Set<String> routeIds, List<FieldError> errors) {
+        Set<String> known = lower(knownAlgorithms.get());
+        Set<String> ruledRoutes = new HashSet<>();
+        for (int i = 0; i < rules.size(); i++) {
+            validateRule(rules.get(i), "rules[" + i + "].", routeIds, ruledRoutes, known, errors);
+        }
+    }
+
+    private static void validateRule(
+            RateLimitRuleConfig rule,
+            String prefix,
+            Set<String> routeIds,
+            Set<String> ruledRoutes,
+            Set<String> known,
+            List<FieldError> errors) {
+        if (isBlank(rule.routeId())) {
+            errors.add(new FieldError(prefix + "routeId", "must not be blank"));
+        } else {
+            if (!routeIds.contains(rule.routeId())) {
+                errors.add(new FieldError(
+                        prefix + "routeId", "references unknown route '" + rule.routeId() + "'"));
+            }
+            if (!ruledRoutes.add(rule.routeId())) {
+                errors.add(new FieldError(
+                        prefix + "routeId", "route '" + rule.routeId() + "' already has a rule"));
+            }
+        }
+        if (isBlank(rule.algorithm())) {
+            errors.add(new FieldError(prefix + "algorithm", "must not be blank"));
+        } else if (!known.contains(rule.algorithm().trim().toLowerCase(Locale.ROOT))) {
+            errors.add(new FieldError(prefix + "algorithm",
+                    "unknown algorithm '" + rule.algorithm() + "', expected one of " + known));
+        }
+        if (rule.limit() <= 0) {
+            errors.add(new FieldError(prefix + "limit", "must be > 0"));
+        }
+        if (rule.windowSeconds() <= 0) {
+            errors.add(new FieldError(prefix + "windowSeconds", "must be > 0"));
+        }
     }
 
     private static boolean isHttpUrl(String s) {

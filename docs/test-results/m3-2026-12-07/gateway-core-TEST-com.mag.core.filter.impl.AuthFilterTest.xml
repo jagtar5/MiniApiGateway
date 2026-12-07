@@ -1,12 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.mag.core.filter.impl.AuthFilterTest" time="3.297" tests="3" errors="0" skipped="0" failures="0">
-  <testcase name="verifiesBearerTokenStoresClaimsAndContinuesTheChain" classname="com.mag.core.filter.impl.AuthFilterTest" time="2.988">
-    <system-err><![CDATA[WARNING: A Java agent has been loaded dynamically (%USERPROFILE%\.m2\repository\net\bytebuddy\byte-buddy-agent\1.14.19\byte-buddy-agent-1.14.19.jar)
-WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
-WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
-WARNING: Dynamic loading of agents will be disallowed by default in a future release
-]]></system-err>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.mag.core.filter.impl.AuthFilterTest" time="2.796" tests="3" errors="0" skipped="0" failures="0">
+  
+  <testcase name="verifiesBearerTokenStoresClaimsAndContinuesTheChain" classname="com.mag.core.filter.impl.AuthFilterTest" time="2.55">
+    
   </testcase>
-  <testcase name="missingOrMalformedBearerHeadersAreRejectedBeforeVerification" classname="com.mag.core.filter.impl.AuthFilterTest" time="0.014"/>
-  <testcase name="verifierRejectionsDoNotReachTheForwardFilter" classname="com.mag.core.filter.impl.AuthFilterTest" time="0.285"/>
+  <testcase name="missingOrMalformedBearerHeadersAreRejectedBeforeVerification" classname="com.mag.core.filter.impl.AuthFilterTest" time="0.011" />
+  <testcase name="verifierRejectionsDoNotReachTheForwardFilter" classname="com.mag.core.filter.impl.AuthFilterTest" time="0.227" />
 </testsuite>

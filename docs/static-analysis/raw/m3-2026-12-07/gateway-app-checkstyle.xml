@@ -8,6 +8,14 @@
 </file>
 <file name="%REPOSITORY_ROOT%\gateway-app\src\main\java\com\mag\app\config\InfrastructureConfig.java">
 </file>
+<file name="%REPOSITORY_ROOT%\gateway-app\src\main\java\com\mag\app\config\persistence\ConfigurationPersistence.java">
+</file>
+<file name="%REPOSITORY_ROOT%\gateway-app\src\main\java\com\mag\app\config\persistence\InMemoryConfigurationPersistence.java">
+</file>
+<file name="%REPOSITORY_ROOT%\gateway-app\src\main\java\com\mag\app\config\persistence\PersistedConfiguration.java">
+</file>
+<file name="%REPOSITORY_ROOT%\gateway-app\src\main\java\com\mag\app\config\persistence\PostgresConfigurationPersistence.java">
+</file>
 <file name="%REPOSITORY_ROOT%\gateway-app\src\main\java\com\mag\app\GatewayApplication.java">
 </file>
 <file name="%REPOSITORY_ROOT%\gateway-app\src\main\java\com\mag\app\metrics\GatewayMetrics.java">

@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.mag.core.upstream.impl.ResilientUpstreamClientTest" time="0.038" tests="5" errors="0" skipped="0" failures="0">
-  <testcase name="testCircuitRecoversViaProbe" classname="com.mag.core.upstream.impl.ResilientUpstreamClientTest" time="0.01"/>
-  <testcase name="testNullUpstreamResponse" classname="com.mag.core.upstream.impl.ResilientUpstreamClientTest" time="0.005"/>
-  <testcase name="testNormalExecution" classname="com.mag.core.upstream.impl.ResilientUpstreamClientTest" time="0.005"/>
-  <testcase name="testTripCircuitBreakerFailsFast" classname="com.mag.core.upstream.impl.ResilientUpstreamClientTest" time="0.007"/>
-  <testcase name="testUpstream5xxRecordsFailure" classname="com.mag.core.upstream.impl.ResilientUpstreamClientTest" time="0.003"/>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.mag.core.upstream.impl.ResilientUpstreamClientTest" time="0.042" tests="5" errors="0" skipped="0" failures="0">
+  
+  <testcase name="testCircuitRecoversViaProbe" classname="com.mag.core.upstream.impl.ResilientUpstreamClientTest" time="0.009" />
+  <testcase name="testNullUpstreamResponse" classname="com.mag.core.upstream.impl.ResilientUpstreamClientTest" time="0.01" />
+  <testcase name="testNormalExecution" classname="com.mag.core.upstream.impl.ResilientUpstreamClientTest" time="0.003" />
+  <testcase name="testTripCircuitBreakerFailsFast" classname="com.mag.core.upstream.impl.ResilientUpstreamClientTest" time="0.006" />
+  <testcase name="testUpstream5xxRecordsFailure" classname="com.mag.core.upstream.impl.ResilientUpstreamClientTest" time="0.003" />
 </testsuite>
