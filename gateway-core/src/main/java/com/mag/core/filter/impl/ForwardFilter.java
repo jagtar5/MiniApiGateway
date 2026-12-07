@@ -3,6 +3,7 @@ package com.mag.core.filter.impl;
 import com.mag.core.filter.FilterChain;
 import com.mag.core.filter.GatewayContext;
 import com.mag.core.filter.GatewayFilter;
+import com.mag.core.config.RouteConfig;
 import com.mag.core.http.HeaderPolicy;
 import com.mag.core.model.GatewayRequest;
 import com.mag.core.model.GatewayResponse;
@@ -27,9 +28,15 @@ import java.util.Objects;
 public class ForwardFilter implements GatewayFilter {
 
     private final UpstreamClient upstreamClient;
+    private final RouteConfig routeConfig;
 
     public ForwardFilter(UpstreamClient upstreamClient) {
+        this(upstreamClient, null);
+    }
+
+    public ForwardFilter(UpstreamClient upstreamClient, RouteConfig routeConfig) {
         this.upstreamClient = Objects.requireNonNull(upstreamClient);
+        this.routeConfig = routeConfig;
     }
 
     @Override
@@ -37,7 +44,8 @@ public class ForwardFilter implements GatewayFilter {
         String requestId = ctx.getAttribute(RequestIdFilter.HEADER_REQUEST_ID);
         GatewayRequest request = requestWithRequestId(ctx.getRequest(), requestId);
         UpstreamResponse upstreamResponse = Objects.requireNonNull(
-                upstreamClient.execute(request), "upstream response must not be null");
+                routeConfig == null ? upstreamClient.execute(request) : upstreamClient.execute(request, routeConfig),
+                "upstream response must not be null");
 
         GatewayResponse.Builder response = GatewayResponse.builder()
                 .statusCode(upstreamResponse.getStatusCode())
@@ -57,7 +65,8 @@ public class ForwardFilter implements GatewayFilter {
     private GatewayRequest requestWithRequestId(GatewayRequest original, String requestId) {
         GatewayRequest.Builder request = GatewayRequest.builder()
                 .method(original.getMethod())
-                .path(original.getPath());
+                .path(original.getPath())
+                .body(original.getBody());
         for (Map.Entry<String, String> header : original.getHeaders().entrySet()) {
             if (!HeaderPolicy.isHopByHop(header.getKey())
                     && !RequestIdFilter.HEADER_REQUEST_ID.equalsIgnoreCase(header.getKey())) {
@@ -67,7 +76,8 @@ public class ForwardFilter implements GatewayFilter {
         if (requestId != null) {
             request.header(RequestIdFilter.HEADER_REQUEST_ID, requestId);
         }
-        original.getQueryParams().forEach(request::queryParam);
+        original.getQueryParams().forEach((name, values) ->
+                values.forEach(value -> request.queryParam(name, value)));
         return request.build();
     }
 }

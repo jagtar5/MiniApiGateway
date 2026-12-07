@@ -3,6 +3,7 @@ package com.mag.core.upstream.impl;
 import com.mag.core.exception.CircuitOpenException;
 import com.mag.core.exception.GatewayException;
 import com.mag.core.exception.UpstreamUnavailableException;
+import com.mag.core.config.RouteConfig;
 import com.mag.core.model.GatewayRequest;
 import com.mag.core.resilience.CircuitBreaker;
 import com.mag.core.upstream.UpstreamClient;
@@ -31,6 +32,11 @@ public class ResilientUpstreamClient implements UpstreamClient {
 
     @Override
     public UpstreamResponse execute(GatewayRequest request) {
+        return execute(request, null);
+    }
+
+    @Override
+    public UpstreamResponse execute(GatewayRequest request, RouteConfig route) {
         Objects.requireNonNull(request, "request");
 
         // 1. Fail fast if circuit breaker rejects the call
@@ -41,7 +47,7 @@ public class ResilientUpstreamClient implements UpstreamClient {
         // 2. Delegate execution to underlying upstream client
         UpstreamResponse response;
         try {
-            response = delegate.execute(request);
+            response = route == null ? delegate.execute(request) : delegate.execute(request, route);
         } catch (RuntimeException t) {
             circuitBreaker.onFailure();
             if (t instanceof GatewayException ge) {

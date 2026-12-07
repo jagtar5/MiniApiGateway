@@ -2,6 +2,7 @@ package com.mag.app.upstream;
 
 import com.mag.core.exception.UpstreamTimeoutException;
 import com.mag.core.exception.UpstreamUnavailableException;
+import com.mag.core.config.RouteConfig;
 import com.mag.core.http.HeaderPolicy;
 import com.mag.core.model.GatewayRequest;
 import com.mag.core.upstream.UpstreamClient;
@@ -13,9 +14,15 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * M-A / Integration Scaffolding: Real HTTP Upstream Client.
@@ -28,6 +35,7 @@ public class SimpleHttpUpstreamClient implements UpstreamClient {
     private final HttpClient httpClient;
     private final String defaultBaseUrl;
     private final Duration readTimeout;
+    private final ConcurrentHashMap<String, AtomicInteger> upstreamIndexes = new ConcurrentHashMap<>();
 
     public SimpleHttpUpstreamClient(String defaultBaseUrl, Duration connectTimeout, Duration readTimeout) {
         this.defaultBaseUrl = Objects.requireNonNull(defaultBaseUrl, "defaultBaseUrl");
@@ -40,8 +48,24 @@ public class SimpleHttpUpstreamClient implements UpstreamClient {
     @Override
     public UpstreamResponse execute(GatewayRequest request) {
         Objects.requireNonNull(request, "request");
+        return execute(request, resolveTargetUrl(request));
+    }
 
-        String targetUrl = resolveTargetUrl(request);
+    @Override
+    public UpstreamResponse execute(GatewayRequest request, RouteConfig route) {
+        Objects.requireNonNull(request, "request");
+        Objects.requireNonNull(route, "route");
+        List<String> upstreamUrls = route.getUpstreamUrls();
+        if (upstreamUrls.isEmpty()) {
+            return execute(request);
+        }
+        int index = Math.floorMod(
+                upstreamIndexes.computeIfAbsent(route.getId(), ignored -> new AtomicInteger()).getAndIncrement(),
+                upstreamUrls.size());
+        return execute(request, appendQueryParameters(upstreamUrls.get(index), request));
+    }
+
+    private UpstreamResponse execute(GatewayRequest request, String targetUrl) {
         HttpRequest.Builder reqBuilder = HttpRequest.newBuilder()
                 .uri(URI.create(targetUrl))
                 .timeout(readTimeout);
@@ -55,14 +79,11 @@ public class SimpleHttpUpstreamClient implements UpstreamClient {
         }
 
         // Method
-        String method = request.getMethod().toUpperCase();
-        if ("GET".equals(method)) {
-            reqBuilder.GET();
-        } else if ("DELETE".equals(method)) {
-            reqBuilder.DELETE();
-        } else {
-            reqBuilder.method(method, HttpRequest.BodyPublishers.noBody());
-        }
+        String method = request.getMethod().toUpperCase(Locale.ROOT);
+        byte[] body = request.getBody();
+        reqBuilder.method(method, body.length == 0
+                ? HttpRequest.BodyPublishers.noBody()
+                : HttpRequest.BodyPublishers.ofByteArray(body));
 
         try {
             HttpResponse<String> httpResponse = httpClient.send(reqBuilder.build(), HttpResponse.BodyHandlers.ofString());
@@ -97,22 +118,38 @@ public class SimpleHttpUpstreamClient implements UpstreamClient {
             subPath = "/" + subPath;
         }
 
-        StringBuilder sb = new StringBuilder(base).append(subPath);
-        if (!request.getQueryParams().isEmpty()) {
-            sb.append("?");
-            boolean first = true;
-            for (Map.Entry<String, String> qp : request.getQueryParams().entrySet()) {
+        return appendQueryParameters(new StringBuilder(base).append(subPath).toString(), request);
+    }
+
+    private String appendQueryParameters(String target, GatewayRequest request) {
+        if (request.getQueryParams().isEmpty()) {
+            return target;
+        }
+        StringBuilder result = new StringBuilder(target);
+        result.append(target.contains("?") ? "&" : "?");
+        boolean first = true;
+        for (Map.Entry<String, List<String>> entry : request.getQueryParams().entrySet()) {
+            for (String value : entry.getValue()) {
                 if (!first) {
-                    sb.append("&");
+                    result.append("&");
                 }
-                sb.append(qp.getKey()).append("=").append(qp.getValue());
+                result.append(encodeQueryComponent(entry.getKey()))
+                        .append("=")
+                        .append(encodeQueryComponent(value));
                 first = false;
             }
         }
-        return sb.toString();
+        return result.toString();
+    }
+
+    private String encodeQueryComponent(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
     }
 
     private boolean isRestrictedHeader(String name) {
-        return "host".equalsIgnoreCase(name) || HeaderPolicy.isHopByHop(name);
+        return "host".equalsIgnoreCase(name)
+                || "content-length".equalsIgnoreCase(name)
+                || "expect".equalsIgnoreCase(name)
+                || HeaderPolicy.isHopByHop(name);
     }
 }

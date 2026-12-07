@@ -43,7 +43,7 @@ class GatewayIntegrationTest {
 
     private HttpHeaders createAdminHeaders() {
         HttpHeaders headers = new HttpHeaders();
-        headers.set("Authorization", "Bearer change-me-before-production");
+        headers.set("Authorization", "Bearer mock-admin-credential");
         return headers;
     }
 
@@ -66,6 +66,15 @@ class GatewayIntegrationTest {
         // Without auth -> 401
         ResponseEntity<Map> unauth = restTemplate.getForEntity(getBaseUrl() + "/admin/metrics", Map.class);
         assertEquals(HttpStatus.UNAUTHORIZED, unauth.getStatusCode());
+
+        HttpHeaders insecureDefault = new HttpHeaders();
+        insecureDefault.set("Authorization", "Bearer change-me-before-production");
+        ResponseEntity<Map> defaultCredential = restTemplate.exchange(
+                getBaseUrl() + "/admin/metrics",
+                HttpMethod.GET,
+                new HttpEntity<>(insecureDefault),
+                Map.class);
+        assertEquals(HttpStatus.UNAUTHORIZED, defaultCredential.getStatusCode());
 
         // With auth -> 200 OK
         HttpEntity<?> entity = new HttpEntity<>(createAdminHeaders());

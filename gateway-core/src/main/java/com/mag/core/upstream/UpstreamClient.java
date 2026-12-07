@@ -1,6 +1,7 @@
 package com.mag.core.upstream;
 
 import com.mag.core.model.GatewayRequest;
+import com.mag.core.config.RouteConfig;
 
 /**
  * M-A / M-C / M-D: Core upstream abstraction (Proxy pattern)
@@ -27,4 +28,12 @@ public interface UpstreamClient {
      * @throws com.mag.core.exception.UpstreamUnavailableException on HTTP error
      */
     UpstreamResponse execute(GatewayRequest request);
+
+    /**
+     * Execute a request using the matched route's upstream and policy settings.
+     * Existing clients remain compatible by defaulting to their request-only behavior.
+     */
+    default UpstreamResponse execute(GatewayRequest request, RouteConfig route) {
+        return execute(request);
+    }
 }

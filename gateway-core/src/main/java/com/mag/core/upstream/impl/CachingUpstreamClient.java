@@ -4,11 +4,13 @@ import com.mag.core.cache.BoundedLruCache;
 import com.mag.core.cache.CacheEntry;
 import com.mag.core.cache.CacheKey;
 import com.mag.core.clock.Clock;
+import com.mag.core.config.RouteConfig;
 import com.mag.core.model.GatewayRequest;
 import com.mag.core.upstream.UpstreamClient;
 import com.mag.core.upstream.UpstreamResponse;
 
 import java.time.Duration;
+import java.time.DateTimeException;
 import java.time.Instant;
 import java.util.Locale;
 import java.util.Map;
@@ -61,14 +63,19 @@ public class CachingUpstreamClient implements UpstreamClient {
 
     @Override
     public UpstreamResponse execute(GatewayRequest request) {
+        return execute(request, null);
+    }
+
+    @Override
+    public UpstreamResponse execute(GatewayRequest request, RouteConfig route) {
         Objects.requireNonNull(request, "request");
 
-        // Step 1: Bypass cache for non-GET methods
-        if (!"GET".equalsIgnoreCase(request.getMethod())) {
-            return delegate.execute(request);
+        if (!isCacheEnabled(request, route)) {
+            return executeDelegate(request, route);
         }
 
-        CacheKey key = CacheKey.fromRequest(request);
+        String routeScope = routeScope(route);
+        CacheKey key = CacheKey.fromRequest(request, routeScope);
 
         // Step 2: Check cache for valid (non-expired) entry
         CacheEntry cached = cache.get(key);
@@ -77,10 +84,10 @@ public class CachingUpstreamClient implements UpstreamClient {
         }
 
         // Step 3: Single-flight loading on cache miss
-        return executeSingleFlight(key, request);
+        return executeSingleFlight(key, request, route);
     }
 
-    private UpstreamResponse executeSingleFlight(CacheKey key, GatewayRequest request) {
+    private UpstreamResponse executeSingleFlight(CacheKey key, GatewayRequest request, RouteConfig route) {
         CompletableFuture<UpstreamResponse> future = new CompletableFuture<>();
         CompletableFuture<UpstreamResponse> leader = inFlight.putIfAbsent(key, future);
 
@@ -97,9 +104,11 @@ public class CachingUpstreamClient implements UpstreamClient {
                 return doubleCheck.getResponse();
             }
 
-            UpstreamResponse response = delegate.execute(request);
+            UpstreamResponse response = executeDelegate(request, route);
             if (isCacheable(request, response)) {
-                Instant expiresAt = calculateExpiry(response);
+                Instant expiresAt = route == null
+                        ? calculateExpiry(response)
+                        : calculateExpiry(response, Duration.ofSeconds(route.getCacheTtlSeconds()));
                 cache.put(key, new CacheEntry(response, expiresAt));
             }
             future.complete(response);
@@ -110,6 +119,33 @@ public class CachingUpstreamClient implements UpstreamClient {
         } finally {
             inFlight.remove(key, future);
         }
+    }
+
+    private UpstreamResponse executeDelegate(GatewayRequest request, RouteConfig route) {
+        return route == null ? delegate.execute(request) : delegate.execute(request, route);
+    }
+
+    private boolean isCacheEnabled(GatewayRequest request, RouteConfig route) {
+        if (!"GET".equalsIgnoreCase(request.getMethod())) {
+            return false;
+        }
+        return route == null || (route.isCacheEnabled() && route.getCacheTtlSeconds() > 0);
+    }
+
+    private String routeScope(RouteConfig route) {
+        if (route == null) {
+            return "default";
+        }
+        return route.getId() + "\u0000" + route.getCacheTtlSeconds()
+                + "\u0000" + String.join("\u0000", route.getUpstreamUrls());
+    }
+
+    public boolean isCached(GatewayRequest request, RouteConfig route) {
+        if (!isCacheEnabled(request, route)) {
+            return false;
+        }
+        CacheEntry entry = cache.get(CacheKey.fromRequest(request, routeScope(route)));
+        return entry != null && !entry.isExpired(clock);
     }
 
     private UpstreamResponse joinLeader(CompletableFuture<UpstreamResponse> leader) {
@@ -144,9 +180,12 @@ public class CachingUpstreamClient implements UpstreamClient {
         String cacheControl = getHeaderValue(response, "Cache-Control");
         if (cacheControl != null) {
             String lower = cacheControl.toLowerCase(Locale.ROOT);
-            return !lower.contains("private") && !lower.contains("no-store");
+            if (lower.contains("private") || lower.contains("no-store") || lower.contains("no-cache")) {
+                return false;
+            }
         }
-        return true;
+        String vary = getHeaderValue(response, "Vary");
+        return vary == null || !"*".equals(vary.trim());
     }
 
     public Instant calculateExpiry(UpstreamResponse response) {
@@ -156,13 +195,37 @@ public class CachingUpstreamClient implements UpstreamClient {
             if (matcher.find()) {
                 try {
                     long maxAgeSeconds = Long.parseLong(matcher.group(1));
-                    return clock.now().plusSeconds(maxAgeSeconds);
+                    return expiresAfter(Duration.ofSeconds(maxAgeSeconds));
                 } catch (NumberFormatException | ArithmeticException ignored) {
-                    return clock.now().plus(defaultTtl);
+                    return expiresAfter(defaultTtl);
                 }
             }
         }
-        return clock.now().plus(defaultTtl);
+        return expiresAfter(defaultTtl);
+    }
+
+    private Instant calculateExpiry(UpstreamResponse response, Duration routeTtl) {
+        String cacheControl = getHeaderValue(response, "Cache-Control");
+        if (cacheControl != null) {
+            Matcher matcher = MAX_AGE_PATTERN.matcher(cacheControl);
+            if (matcher.find()) {
+                try {
+                    long maxAgeSeconds = Long.parseLong(matcher.group(1));
+                    return expiresAfter(Duration.ofSeconds(Math.min(maxAgeSeconds, routeTtl.toSeconds())));
+                } catch (NumberFormatException | ArithmeticException ignored) {
+                    return expiresAfter(routeTtl);
+                }
+            }
+        }
+        return expiresAfter(routeTtl);
+    }
+
+    private Instant expiresAfter(Duration ttl) {
+        try {
+            return clock.now().plus(ttl);
+        } catch (ArithmeticException | DateTimeException overflow) {
+            return Instant.MAX;
+        }
     }
 
     private boolean hasHeader(UpstreamResponse response, String headerName) {

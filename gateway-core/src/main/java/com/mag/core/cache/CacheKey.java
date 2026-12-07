@@ -5,7 +5,9 @@ import com.mag.core.model.GatewayRequest;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -26,22 +28,47 @@ public final class CacheKey {
 
     private final String method;
     private final String path;
-    private final Map<String, String> queryParams;
+    private final Map<String, List<String>> queryParams;
     private final String userScope;
+    private final String routeScope;
 
-    public CacheKey(String method, String path, Map<String, String> queryParams, String userScope) {
+    public CacheKey(String method, String path, Map<String, ?> queryParams, String userScope) {
+        this(method, path, queryParams, userScope, "default");
+    }
+
+    public CacheKey(String method, String path, Map<String, ?> queryParams, String userScope, String routeScope) {
         this.method = Objects.requireNonNull(method, "method").toUpperCase(Locale.ROOT);
         this.path = Objects.requireNonNull(path, "path");
-        this.queryParams = (queryParams == null || queryParams.isEmpty())
-                ? Collections.emptyMap()
-                : Collections.unmodifiableMap(new TreeMap<>(queryParams));
+        if (queryParams == null || queryParams.isEmpty()) {
+            this.queryParams = Collections.emptyMap();
+        } else {
+            Map<String, List<String>> copied = new TreeMap<>();
+            queryParams.forEach((name, value) -> copied.put(name, valuesOf(value)));
+            this.queryParams = Collections.unmodifiableMap(copied);
+        }
         this.userScope = (userScope == null || userScope.isBlank()) ? "public" : userScope;
+        this.routeScope = (routeScope == null || routeScope.isBlank()) ? "default" : routeScope;
     }
 
     public static CacheKey fromRequest(GatewayRequest request) {
+        return fromRequest(request, "default");
+    }
+
+    public static CacheKey fromRequest(GatewayRequest request, String routeScope) {
         Objects.requireNonNull(request, "request");
         String userScope = extractUserScope(request);
-        return new CacheKey(request.getMethod(), request.getPath(), request.getQueryParams(), userScope);
+        return new CacheKey(request.getMethod(), request.getPath(), request.getQueryParams(), userScope, routeScope);
+    }
+
+    private static List<String> valuesOf(Object value) {
+        if (value instanceof List<?> values) {
+            List<String> copied = new ArrayList<>(values.size());
+            for (Object item : values) {
+                copied.add(Objects.toString(item));
+            }
+            return List.copyOf(copied);
+        }
+        return List.of(Objects.toString(value));
     }
 
     private static String extractUserScope(GatewayRequest request) {
@@ -88,7 +115,7 @@ public final class CacheKey {
         return path;
     }
 
-    public Map<String, String> getQueryParams() {
+    public Map<String, List<String>> getQueryParams() {
         return queryParams;
     }
 
@@ -107,17 +134,20 @@ public final class CacheKey {
         return method.equals(other.method)
                 && path.equals(other.path)
                 && queryParams.equals(other.queryParams)
-                && userScope.equals(other.userScope);
+                && userScope.equals(other.userScope)
+                && routeScope.equals(other.routeScope);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(method, path, queryParams, userScope);
+        return Objects.hash(method, path, queryParams, userScope, routeScope);
     }
 
     @Override
     public String toString() {
         String displayScope = "public".equals(userScope) ? "public" : "[USER_SCOPED]";
-        return "CacheKey{" + method + " " + path + ", params=" + queryParams + ", scope=" + displayScope + "}";
+        return "CacheKey{" + method + " " + path + ", params=" + queryParams
+                + ", scope=" + displayScope
+                + ", route=" + ("default".equals(routeScope) ? "default" : "[ROUTE_SCOPED]") + "}";
     }
 }

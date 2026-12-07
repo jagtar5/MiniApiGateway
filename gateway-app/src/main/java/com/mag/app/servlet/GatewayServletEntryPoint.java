@@ -27,6 +27,8 @@ import java.io.IOException;
 import java.util.Enumeration;
 import java.util.Map;
 import java.util.UUID;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 
 /**
  * Servlet entry point — maps incoming gateway requests to the upstream decorator chain.
@@ -70,7 +72,8 @@ public class GatewayServletEntryPoint {
         // 1. Build GatewayRequest from HttpServletRequest
         GatewayRequest.Builder reqBuilder = GatewayRequest.builder()
                 .method(method)
-                .path(path);
+                .path(path)
+                .body(httpRequest.getInputStream().readAllBytes());
 
         // Headers
         Enumeration<String> headerNames = httpRequest.getHeaderNames();
@@ -82,11 +85,14 @@ public class GatewayServletEntryPoint {
             }
         }
 
-        // Query parameters
-        for (Map.Entry<String, String[]> entry : httpRequest.getParameterMap().entrySet()) {
-            if (entry.getValue() != null && entry.getValue().length > 0) {
-                reqBuilder.queryParam(entry.getKey(), entry.getValue()[0]);
-            }
+        try {
+            addQueryParameters(httpRequest.getQueryString(), reqBuilder);
+        } catch (IllegalArgumentException malformedQuery) {
+            httpResponse.setStatus(400);
+            httpResponse.setContentType("application/json");
+            httpResponse.setHeader(HEADER_REQUEST_ID, UUID.randomUUID().toString());
+            httpResponse.getWriter().write("{\"error\":\"400 Bad Request: malformed query string\"}");
+            return;
         }
 
         GatewayRequest gatewayRequest = reqBuilder.build();
@@ -96,7 +102,7 @@ public class GatewayServletEntryPoint {
         if (matchingRoute == null) {
             httpResponse.setStatus(404);
             httpResponse.setHeader(HEADER_REQUEST_ID, UUID.randomUUID().toString());
-            httpResponse.getWriter().write("{\"error\": \"404 Not Found: No matching route for " + path + "\"}");
+            httpResponse.getWriter().write("{\"error\":\"404 Not Found: No matching route\"}");
             return;
         }
 
@@ -110,9 +116,7 @@ public class GatewayServletEntryPoint {
             if (upstreamClient instanceof CachingUpstreamClient cachingClient) {
                 if ("GET".equalsIgnoreCase(method)) {
                     // Pre-check if entry was already present to count cache hits
-                    wasCached = cachingClient.getCache().containsKey(
-                            com.mag.core.cache.CacheKey.fromRequest(gatewayRequest)
-                    );
+                    wasCached = cachingClient.isCached(gatewayRequest, matchingRoute);
                 }
             }
 
@@ -120,7 +124,7 @@ public class GatewayServletEntryPoint {
                     .withRequestId(new RequestIdFilter())
                     .withAuth(new AuthFilter(tokenVerifier))
                     .withRateLimit(new RateLimitFilter(rateLimitGuard))
-                    .withForward(new ForwardFilter(upstreamClient))
+                    .withForward(new ForwardFilter(upstreamClient, matchingRoute))
                     .build()
                     .proceed(context);
 
@@ -129,11 +133,14 @@ public class GatewayServletEntryPoint {
                 throw new IllegalStateException("Gateway pipeline completed without a response");
             }
 
-            if (wasCached) {
-                metrics.recordCacheHit();
-            } else {
-                metrics.recordCacheMiss();
-                metrics.recordAllowed();
+            metrics.recordAllowed();
+            if (matchingRoute.isCacheEnabled() && matchingRoute.getCacheTtlSeconds() > 0
+                    && "GET".equalsIgnoreCase(method)) {
+                if (wasCached) {
+                    metrics.recordCacheHit();
+                } else {
+                    metrics.recordCacheMiss();
+                }
             }
 
             writeResponse(httpResponse, response, context.getAttribute(RequestIdFilter.HEADER_REQUEST_ID));
@@ -162,26 +169,46 @@ public class GatewayServletEntryPoint {
 
 
     private RouteConfig findMatchingRoute(String path, String method) {
+        RouteConfig selected = null;
         for (RouteConfig route : configStore.getSnapshot().getRoutes()) {
-            String pattern = route.getPathPattern();
-            if (matchesPattern(path, pattern)) {
-                if (route.getMethods().isEmpty() || route.getMethods().contains(method.toUpperCase())) {
-                    return route;
-                }
+            if (matchesPattern(path, route.getPathPattern())
+                    && (route.getMethods().isEmpty()
+                    || route.getMethods().stream().anyMatch(allowed -> allowed.equalsIgnoreCase(method)))
+                    && (selected == null || route.getPriority() > selected.getPriority())) {
+                selected = route;
             }
         }
-        return null;
+        return selected;
     }
 
     private boolean matchesPattern(String path, String pattern) {
         if (pattern.endsWith("/**")) {
             String prefix = pattern.substring(0, pattern.length() - 3);
-            return path.startsWith(prefix);
+            return path.equals(prefix) || path.startsWith(prefix + "/");
         }
         if (pattern.endsWith("/*")) {
             String prefix = pattern.substring(0, pattern.length() - 2);
-            return path.startsWith(prefix);
+            String segmentPrefix = prefix + "/";
+            if (!path.startsWith(segmentPrefix)) {
+                return false;
+            }
+            String remainder = path.substring(segmentPrefix.length());
+            return !remainder.isEmpty() && !remainder.contains("/");
         }
         return path.equals(pattern);
+    }
+
+    private void addQueryParameters(String queryString, GatewayRequest.Builder request) {
+        if (queryString == null || queryString.isEmpty()) {
+            return;
+        }
+        for (String pair : queryString.split("&", -1)) {
+            int separator = pair.indexOf('=');
+            String name = separator < 0 ? pair : pair.substring(0, separator);
+            String value = separator < 0 ? "" : pair.substring(separator + 1);
+            request.queryParam(
+                    URLDecoder.decode(name, StandardCharsets.UTF_8),
+                    URLDecoder.decode(value, StandardCharsets.UTF_8));
+        }
     }
 }

@@ -4,6 +4,7 @@ import com.mag.core.cache.BoundedLruCache;
 import com.mag.core.cache.CacheEntry;
 import com.mag.core.cache.CacheKey;
 import com.mag.core.clock.FakeClock;
+import com.mag.core.config.RouteConfig;
 import com.mag.core.model.GatewayRequest;
 import com.mag.core.upstream.UpstreamClient;
 import com.mag.core.upstream.UpstreamResponse;
@@ -415,6 +416,67 @@ class CachingUpstreamClientTest {
         client.execute(reqNoStore);
 
         verify(mockDelegate, times(2)).execute(reqNoStore);
+    }
+
+    @Test
+    @DisplayName("Route cache settings control bypass and route TTL")
+    void routeCachePolicyControlsBypassAndTtl() {
+        AtomicInteger calls = new AtomicInteger();
+        UpstreamClient delegate = new UpstreamClient() {
+            @Override
+            public UpstreamResponse execute(GatewayRequest request) {
+                return response();
+            }
+
+            @Override
+            public UpstreamResponse execute(GatewayRequest request, RouteConfig route) {
+                return response();
+            }
+
+            private UpstreamResponse response() {
+                return UpstreamResponse.builder()
+                        .statusCode(200)
+                        .header("Cache-Control", "public, max-age=60")
+                        .body("response-" + calls.incrementAndGet())
+                        .build();
+            }
+        };
+        CachingUpstreamClient client = new CachingUpstreamClient(delegate, fakeClock);
+        GatewayRequest request = GatewayRequest.builder().method("GET").path("/api/policy").build();
+        RouteConfig disabled = RouteConfig.builder().id("disabled").pathPattern("/api/policy")
+                .cacheEnabled(false).cacheTtlSeconds(60).build();
+        RouteConfig enabled = RouteConfig.builder().id("enabled").pathPattern("/api/policy")
+                .cacheEnabled(true).cacheTtlSeconds(20).build();
+
+        client.execute(request, disabled);
+        client.execute(request, disabled);
+        assertEquals(2, calls.get());
+
+        assertEquals("response-3", client.execute(request, enabled).getBody());
+        assertEquals("response-3", client.execute(request, enabled).getBody());
+        fakeClock.advance(Duration.ofSeconds(21));
+        assertEquals("response-4", client.execute(request, enabled).getBody());
+        assertEquals(4, calls.get());
+    }
+
+    @Test
+    @DisplayName("no-cache and Vary star responses are not stored")
+    void noCacheAndVaryStarResponsesAreNeverCached() {
+        CachingUpstreamClient client = new CachingUpstreamClient(mockDelegate, fakeClock);
+        GatewayRequest noCache = GatewayRequest.builder().method("GET").path("/no-cache").build();
+        GatewayRequest varyStar = GatewayRequest.builder().method("GET").path("/vary-star").build();
+        when(mockDelegate.execute(noCache)).thenReturn(UpstreamResponse.builder()
+                .statusCode(200).header("Cache-Control", "no-cache").body("uncached").build());
+        when(mockDelegate.execute(varyStar)).thenReturn(UpstreamResponse.builder()
+                .statusCode(200).header("Vary", "*").body("uncached").build());
+
+        client.execute(noCache);
+        client.execute(noCache);
+        client.execute(varyStar);
+        client.execute(varyStar);
+
+        verify(mockDelegate, times(2)).execute(noCache);
+        verify(mockDelegate, times(2)).execute(varyStar);
     }
 
     @Test

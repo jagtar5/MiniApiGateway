@@ -22,6 +22,9 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.annotation.PostConstruct;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.time.Duration;
 import java.util.HashMap;
@@ -45,7 +48,7 @@ public class AdminController {
     private final RateLimiterRegistry rateLimiterRegistry;
     private volatile Map<String, RateLimitRuleConfig> rateLimitRules = Map.of();
 
-    @Value("${mag.admin.credential:change-me-before-production}")
+    @Value("${mag.admin.credential:}")
     private String adminCredential;
 
     public AdminController(
@@ -61,12 +64,21 @@ public class AdminController {
         this.rateLimiterRegistry = rateLimiterRegistry;
     }
 
+    @PostConstruct
+    void validateAdminCredential() {
+        if (adminCredential == null || adminCredential.isBlank()) {
+            throw new IllegalStateException("Set MAG_ADMIN_CREDENTIAL to enable the admin API");
+        }
+    }
+
     private boolean isAuthorized(String authHeader) {
-        if (authHeader == null || authHeader.isBlank()) {
+        if (adminCredential == null || adminCredential.isBlank() || authHeader == null || authHeader.isBlank()) {
             return false;
         }
         String token = authHeader.startsWith("Bearer ") ? authHeader.substring(7).trim() : authHeader.trim();
-        return adminCredential.equals(token);
+        return MessageDigest.isEqual(
+                adminCredential.getBytes(StandardCharsets.UTF_8),
+                token.getBytes(StandardCharsets.UTF_8));
     }
 
     // ---- Metrics ---------------------------------------------------------
