@@ -2,12 +2,12 @@
 
 Audit date: 2026-12-07
 Repository: `jagtar5/MiniApiGateway`
-Integrated candidate: `main` at `b7813301f582a331b165d3ff89f03f22d5777b8b`
-Current evidence branch: `feature/js-m3-phase3-evidence`, created from that candidate; no PR has been opened for this evidence work.
+Integrated candidate: `main` at `61fa22223122a1ed891ab534dd2249b77299edf2`
+Current Phase 4 branch: `feature/js-m3-phase4-current`, created from the latest fetched `main`; no Phase 4 PR has been opened.
 
 ## Branch and pull-request evidence
 
-The GitHub branch listing reports `main` at `b781330` as protected. Other observed branches include `ahmed`, `feature/aa-config-admin`, `feature/aa-rate-limiting`, `feature/js-integration`, and `feature/js-m3-phase1-verification`.
+The GitHub branch listing reports `main` at `61fa222` as protected. Other observed branches include `ahmed`, `feature/aa-config-admin`, `feature/aa-rate-limiting`, `feature/js-integration`, and `feature/js-m3-phase1-verification`.
 
 | PR | Author / merged revision | Review evidence | Assessment |
 |---|---|---|---|
@@ -15,16 +15,22 @@ The GitHub branch listing reports `main` at `b781330` as protected. Other observ
 | [#10](https://github.com/jagtar5/MiniApiGateway/pull/10) | Jagtar; merged to `main` at `716a0cf` | Ahmad Nawaz submitted an approval and a comment. | Independent review recorded; review depth is limited. |
 | [#11](https://github.com/jagtar5/MiniApiGateway/pull/11) | Ahmad Nawaz; merged at `64fc23f` | Jagtar submitted an approval. | Reviewer differs from author; approval is brief. |
 | [#12](https://github.com/jagtar5/MiniApiGateway/pull/12) | Ahmad Nawaz; merged at `b781330` | Jagtar submitted an approval, but the review text says the change was trusted because Copilot produced it. | Approval exists, but it does not demonstrate substantive independent review. |
+| [#13](https://github.com/jagtar5/MiniApiGateway/pull/13) | Ahmad Nawaz; merged at `6247d54` | Jagtar approved with “Well Documented”. | Approval recorded; the comment does not describe technical review. |
+| [#14](https://github.com/jagtar5/MiniApiGateway/pull/14) | Ahmad Nawaz; merged at `0307f03` | Jagtar approved with “Well documented”. | Approval recorded; the comment does not describe technical review. |
+| [#15](https://github.com/jagtar5/MiniApiGateway/pull/15) | Jagtar; merged at `61fa222` | Ahmad Nawaz approved with “kya baat hai jagtar”. | Independent approval exists, but its text does not demonstrate substantive technical review. |
 
 The PR history demonstrates use of feature branches and PR merges. The evidence does not establish that every change received substantive independent review.
 
 ## CI evidence
 
-The repository has a `Maven Tests` workflow. GitHub lists 19 runs: 16 succeeded and 3 failed. Selected runs:
+The repository has a `Maven Tests` workflow. The latest observed run on `main` is #29. Selected runs:
 
 | Run | Event / commit | Result | Evidence |
 |---|---|---|---|
-| [#19](https://github.com/jagtar5/MiniApiGateway/actions/runs/47703482660) | Push to `main`, `b781330` | Success; latest run on the audited candidate. | Maven Tests |
+| [#29](https://github.com/jagtar5/MiniApiGateway/actions/runs/47706949658) | Push to `main`, `61fa222` | Success; latest observed run on the audited candidate. | Maven Tests; merged PR #15 |
+| [#25](https://github.com/jagtar5/MiniApiGateway/actions/runs/47705503731) | Push to `main`, `0307f03` | Success after PR #14. | Maven Tests |
+| [#22](https://github.com/jagtar5/MiniApiGateway/actions/runs/47704886013) | Push to `main`, `6247d54` | Success after PR #13. | Maven Tests |
+| [#19](https://github.com/jagtar5/MiniApiGateway/actions/runs/47703482660) | Push to `main`, `b781330` | Success after PR #12. | Maven Tests |
 | [#16](https://github.com/jagtar5/MiniApiGateway/actions/runs/47702157910) | Push to `main`, `64fc23f` | Success after PR #11. | Maven Tests |
 | [#10](https://github.com/jagtar5/MiniApiGateway/actions/runs/47696431702) | Push to `main`, `716a0cf` | Success after PR #10. | Maven Tests |
 | [#7](https://github.com/jagtar5/MiniApiGateway/actions/runs/47682587809) | Push to `main`, `3e52cbc` | Success after PR #9. | Maven Tests |
@@ -37,8 +43,8 @@ PR #11 and #12 status checks expose the context `Run tests`, and their listed ch
 
 | Rule / practice | Evidence | Finding |
 |---|---|---|
-| Feature branches and PRs to `main` | Merged PRs #9–#12; branch list includes feature branches. | Demonstrated for these contributions. |
-| Independent review | PR #9/#10 approvals by Ahmad; PR #11/#12 approvals by Jagtar. | Approval records exist. PR #12's comment explicitly relies on Copilot rather than describing human review. |
+| Feature branches and PRs to `main` | Merged PRs #9–#15; branch list includes feature branches. | Demonstrated for these contributions; Phase 4 branch still needs a PR. |
+| Independent review | PR #9/#10 approvals by Ahmad; PR #11–#14 by Jagtar; PR #15 by Ahmad. | Approval records exist. Several comments are generic; PR #12 explicitly relies on Copilot rather than describing human review. |
 | Protected `main` | Branch listing reports `protected: true`. | Protection is reported as enabled. |
 | Required status context and failing-check prevention | `Run tests` appears on PR #11/#12; initial failing runs preceded later success and merge. | Exact active ruleset details, whether `Run tests` is required, strict/stale-review behavior, bypass actors, and proof that a failing check blocks merge could not be fetched (GitHub API returned 403 for ruleset details). Do not claim these settings are verified. |
 | Merge method | PRs are merged, with merge commits visible in history. | Actual examples are consistent with merge commits; repository-wide squash policy/settings were not verified. |
@@ -51,6 +57,7 @@ PR #11 and #12 status checks expose the context `Run tests`, and their listed ch
 1. Obtain administrator-visible evidence of the active `main` ruleset and verify required status checks, stale-review handling, bypass policy, strictness, and merge methods.
 2. Require and retain substantive human review comments; an approval alone is not proof of a meaningful review.
 3. Decide whether the team will track the remaining static-analysis and SCM deviations as GitHub issues.
-4. Create a baseline tag only after team approval of the release commit.
+4. Create a baseline tag only after team approval of the release commit; no local or remote tags exist at this audit.
+5. Open a reviewed PR for the Phase 4 documentation after human consistency review.
 
 The old M2 SCM report remains a historical audit. Its branch-protection and CI observations predate the current `main.protected: true` state and the Maven Tests workflow; this M3 report records the newer evidence without rewriting the earlier audit.

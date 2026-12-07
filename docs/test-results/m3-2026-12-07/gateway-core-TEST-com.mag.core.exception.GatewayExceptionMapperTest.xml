@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.mag.core.exception.GatewayExceptionMapperTest" time="0.091" tests="8" errors="0" skipped="0" failures="0">
-  <testcase name="mapsRateLimitExceededExceptionTo429" classname="com.mag.core.exception.GatewayExceptionMapperTest" time="0.018"/>
-  <testcase name="mapsUpstreamTimeoutExceptionTo504" classname="com.mag.core.exception.GatewayExceptionMapperTest" time="0.024"/>
-  <testcase name="mapsAuthenticationExceptionTo401" classname="com.mag.core.exception.GatewayExceptionMapperTest" time="0.002"/>
-  <testcase name="mapsAuthorizationExceptionTo403" classname="com.mag.core.exception.GatewayExceptionMapperTest" time="0.003"/>
-  <testcase name="mapsCircuitOpenExceptionTo503" classname="com.mag.core.exception.GatewayExceptionMapperTest" time="0.002"/>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.mag.core.exception.GatewayExceptionMapperTest" time="0.065" tests="8" errors="0" skipped="0" failures="0">
+  <testcase name="mapsRateLimitExceededExceptionTo429" classname="com.mag.core.exception.GatewayExceptionMapperTest" time="0.014"/>
+  <testcase name="mapsUpstreamTimeoutExceptionTo504" classname="com.mag.core.exception.GatewayExceptionMapperTest" time="0.021"/>
+  <testcase name="mapsAuthenticationExceptionTo401" classname="com.mag.core.exception.GatewayExceptionMapperTest" time="0.004"/>
+  <testcase name="mapsAuthorizationExceptionTo403" classname="com.mag.core.exception.GatewayExceptionMapperTest" time="0.002"/>
+  <testcase name="mapsCircuitOpenExceptionTo503" classname="com.mag.core.exception.GatewayExceptionMapperTest" time="0.001"/>
   <testcase name="mapsInvalidConfigurationExceptionTo400" classname="com.mag.core.exception.GatewayExceptionMapperTest" time="0.002"/>
   <testcase name="retainsRateLimitRetryAfterHeader" classname="com.mag.core.exception.GatewayExceptionMapperTest" time="0.002"/>
-  <testcase name="mapsUpstreamUnavailableExceptionTo502" classname="com.mag.core.exception.GatewayExceptionMapperTest" time="0.001"/>
+  <testcase name="mapsUpstreamUnavailableExceptionTo502" classname="com.mag.core.exception.GatewayExceptionMapperTest" time="0.003"/>
 </testsuite>
